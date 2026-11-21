@@ -29,16 +29,18 @@ import useFollowStatus from './hooks/useFollowStatus';
 import useUserFollow from './hooks/useUserFollow';
 import useUserProfile from './hooks/useUserProfile';
 
-// 나를 차단한 회원의 프로필에 고정으로 보여주는 닉네임 · 아이디
-const UNKNOWN_USER_NICKNAME = '알 수 없는 사용자';
+// 탈퇴한 회원의 프로필에 고정으로 보여주는 닉네임
+const WITHDRAWN_USER_NICKNAME = '(탈퇴한 회원)';
+// 탈퇴한 회원 · 나를 차단한 회원의 프로필에 고정으로 보여주는 아이디
 const UNKNOWN_USER_CODE = 'unknown';
 
 // 다른 사람 프로필. 이름 + 사용자 정보 + 팔로우 버튼 + 그 사람이 프로필에 올린 노래 커버.
 // 이용 제한된 회원이면 닉네임·아이디를 fgDisabled 로, 사진을 제한 이미지로, 팔로우 버튼을 Disabled 로 바꾸고
 // 게시물 대신 Empty 를 보여준다 (서버도 게시물을 빈 목록으로 준다)
 // 내가 차단한 회원이면 팔로우 버튼 자리에 '차단 해제'(Weak)를 두고 게시물 대신 Empty 를 보여준다
-// 나를 차단한 회원이면 '알 수 없는 사용자' · '@unknown' · 탈퇴 회원 이미지로 고정하고
+// 탈퇴한 회원 · 나를 차단한 회원이면 '@unknown' · 탈퇴 회원 이미지로 고정하고
 // 팔로우 버튼을 Disabled 로, 게시물 대신 이용 제한과 같은 Empty 를 보여준다 (이용 제한 · 내 차단보다 먼저)
+// 닉네임만 다르다: 탈퇴한 회원은 '(탈퇴한 회원)', 나를 차단한 회원은 그 사람의 닉네임
 // route params: { userId } (프로필 주인의 publicId)
 const UserProfileScreen = () => {
   const navigation = useNavigation();
@@ -61,8 +63,9 @@ const UserProfileScreen = () => {
 
   const { toggleFollow, isTargetPending } = useUserFollow({ userId });
 
-  // 나를 차단한 회원. 누구인지 알 수 없게 보여준다 (서버도 닉네임 · 아이디 · 사진을 비워서 준다)
-  const isUnknown = Boolean(user?.hasBlockedMe);
+  // 탈퇴한 회원 · 나를 차단한 회원. 닉네임 말고는 같은 모양으로 보여준다
+  const isWithdrawn = Boolean(user?.isWithdrawn);
+  const isUnknown = isWithdrawn || Boolean(user?.hasBlockedMe);
   const isRestricted = !isUnknown && Boolean(user?.isRestricted);
   const isBlocked = !isUnknown && Boolean(followStatus?.isBlocked);
   const isFollowing = Boolean(followStatus?.isFollowing);
@@ -72,7 +75,7 @@ const UserProfileScreen = () => {
   const isUnavailable = isUnknown || isRestricted;
   // 내 프로필 · 이용 제한 · 내가 차단 · 나를 차단한 계정이면 케밥을 숨긴다
   const showMore = !followStatus?.isMe && !hidesPosts;
-  const nickname = isUnknown ? UNKNOWN_USER_NICKNAME : (user?.nickname ?? '');
+  const nickname = isWithdrawn ? WITHDRAWN_USER_NICKNAME : (user?.nickname ?? '');
   const userCode = isUnknown ? UNKNOWN_USER_CODE : user?.userCode;
   // 팔로우해야 하면 '팔로우'(Solid), 팔로우 중이면 '팔로잉'(Ghost). 피드 ProfileBar 와 같다
   const followVariant = isFollowing ? BUTTON_VARIANT.GHOST : BUTTON_VARIANT.SOLID;
