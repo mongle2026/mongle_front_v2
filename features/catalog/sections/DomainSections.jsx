@@ -90,7 +90,7 @@ const NOTIFICATION_SAMPLES = [
   { type: NOTIFICATION_TYPE.FEED, status: NOTIFICATION_STATUS.COMMENT, name: 'user_001', content: '이 노래 저도 정말 좋아해요! 추천 감사합니다' },
   { type: NOTIFICATION_TYPE.FEED, status: NOTIFICATION_STATUS.REPLY, name: 'user_002', content: '그쵸 ㅎㅎ' },
   { type: NOTIFICATION_TYPE.NEWS, status: NOTIFICATION_STATUS.SYSTEM },
-  { type: NOTIFICATION_TYPE.NEWS, status: NOTIFICATION_STATUS.EVENT, eventTitle: '가을 우표' },
+  { type: NOTIFICATION_TYPE.NEWS, status: NOTIFICATION_STATUS.EVENT, noticeTitle: '가을 우표 이벤트', content: '가을 우표를 모으면 선물을 드려요.\n지금 바로 참여해 보세요.' },
   { type: NOTIFICATION_TYPE.NEWS, status: NOTIFICATION_STATUS.REPORT_RESOLVED, targetType: REPORT_TARGET_TYPE.FEED },
   { type: NOTIFICATION_TYPE.NEWS, status: NOTIFICATION_STATUS.REPORT_REJECTED, targetType: REPORT_TARGET_TYPE.COMMENT },
   { type: NOTIFICATION_TYPE.NEWS, status: NOTIFICATION_STATUS.POLICY_NOTICE, targetType: REPORT_TARGET_TYPE.LETTER },
