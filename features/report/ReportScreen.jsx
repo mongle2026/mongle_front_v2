@@ -23,6 +23,8 @@ import TextField from '../../shared/components/input/TextField';
 import { useKeyboardHeight } from '../../shared/hooks/useFloatingBottomOffset';
 import useScrollFocusedFieldToCenter from '../../shared/hooks/useScrollFocusedFieldToCenter';
 import { getApiErrorMessage } from '../../shared/api/client';
+import { MAIN_TAB_ROUTES } from '../../shared/components/navigation/bottomnavigation/routeNames';
+import { useReportedFeedStore } from '../feed/store/useReportedFeedStore';
 import { useGlobalOverlay } from '../../shared/providers/GlobalOverlayProvider';
 
 import { colors } from '../../shared/styles/color';
@@ -92,6 +94,21 @@ const ReportScreen = () => {
     return index >= 2 && routes[index - 1]?.name === detailRouteName;
   };
 
+  // 상세를 닫고 돌아갈 화면이 피드 홈인지. 하단 탭 상태가 아직 없으면 첫 탭(피드)이다
+  const returnsToFeedHome = () => {
+    const { routes, index } = navigation.getState();
+    const previousRoute = routes[index - 2];
+
+    if (previousRoute?.name !== 'MainTabs') return false;
+
+    const tabState = previousRoute.state;
+    const activeTabName = tabState?.routes?.[tabState.index ?? 0]?.name ?? MAIN_TAB_ROUTES.FEED;
+
+    return activeTabName === MAIN_TAB_ROUTES.FEED;
+  };
+
+  const setReportedFeedId = useReportedFeedStore(state => state.setReportedFeedId);
+
   const { report, isReporting } = useReport({
     // 이전 화면으로 돌아가서 결과를 Toast로 알린다.
     // 이미 신고한 대상이면 서버가 다시 저장하지 않고 isAlreadyReported: true 로 응답한다
@@ -99,6 +116,11 @@ const ReportScreen = () => {
       let resultToastBottomOffset = toastBottomOffset;
 
       if (leavesDetail()) {
+        // 피드 홈으로 돌아가면 신고한 글을 위로 넘기고 다음 글을 보여준다
+        if (type === REPORT_TARGET_TYPE.FEED && returnsToFeedHome()) {
+          setReportedFeedId(targetId);
+        }
+
         navigation.dispatch(StackActions.pop(2));
         resultToastBottomOffset = insets.bottom;
       } else {
