@@ -24,6 +24,7 @@ const HEADER_TEXT = '계정 정보';
 const PROVIDER_CAPTION = {
   KAKAO: '카카오 로그인',
   APPLE: '애플 로그인',
+  REVIEW: '심사용 계정',
 };
 
 // '카카오 로그인 / 이메일'. 이메일이 없으면 로그인 종류만, 둘 다 없으면 캡션 없음

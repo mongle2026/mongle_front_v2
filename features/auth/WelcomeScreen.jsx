@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Pressable } from 'react-native-gesture-handler';
 import {
   SafeAreaView,
@@ -17,6 +17,7 @@ import { useGlobalOverlay } from '../../shared/providers/GlobalOverlayProvider';
 import { getApiErrorMessage } from '../../shared/api/client';
 import useKakaoLogin from './hooks/useKakaoLogin';
 import useAppleLogin from './hooks/useAppleLogin';
+import useReviewLogin from './hooks/useReviewLogin';
 import { shouldAskNotificationPermission } from '../notification/push/registerPushToken';
 
 import { colors } from '../../shared/styles/color';
@@ -25,6 +26,13 @@ import { gap, padding, radius } from '../../shared/styles/token';
 
 // 재가입 제한 중인 소셜 계정으로 로그인하면 서버가 403 과 함께 주는 code. 응답의 rejoinAvailableAt 으로 재가입 차단 화면을 띄운다
 const ACCOUNT_BANNED_ERROR_CODE = 'ACCOUNT_BANNED';
+
+// 앱 심사용 로그인 입력창. 로고를 이 시간 안에 이 횟수만큼 누르면 연다.
+// 심사 제출 때 App Review 메모 · Play Console 앱 액세스에 여는 방법과 아이디/비밀번호를 적는다
+const REVIEW_LOGIN_TAP_COUNT = 7;
+const REVIEW_LOGIN_TAP_WINDOW_MS = 3000;
+// TODO(심사 로그인): App Store Connect 의 App Review Information, Play Console 의 앱 액세스에
+//   '로그인 화면 로고를 3초 안에 7번 누르기' 와 아이디/비밀번호 적기
 
 // 로고 모션은 원본(120 × 50)을 비율대로 줄여서 보여 준다
 const LOGO_WIDTH = 104;
@@ -126,8 +134,45 @@ const WelcomeScreen = () => {
     onError: error => handleLoginError(error, 'Apple로 로그인하지 못했습니다.'),
   });
 
+  const { loginForReview, isLoggingIn: isReviewLoggingIn } = useReviewLogin({
+    onBeforeSignIn: handleBeforeSignIn,
+    onError: error => handleLoginError(error, '로그인하지 못했습니다.'),
+  });
+
   // 한쪽 로그인이 진행 중이면 다른 버튼도 막는다
-  const isLoggingIn = isKakaoLoggingIn || isAppleLoggingIn;
+  const isLoggingIn = isKakaoLoggingIn || isAppleLoggingIn || isReviewLoggingIn;
+
+  // 로고를 연속으로 누른 시각들. REVIEW_LOGIN_TAP_WINDOW_MS 안에 REVIEW_LOGIN_TAP_COUNT 번이면 심사용 입력창을 연다
+  const logoTapTimesRef = useRef([]);
+  const [isReviewFormVisible, setIsReviewFormVisible] = useState(false);
+  const [reviewLoginId, setReviewLoginId] = useState('');
+  const [reviewPassword, setReviewPassword] = useState('');
+
+  const handleLogoPress = () => {
+    if (isReviewFormVisible) return;
+
+    const now = Date.now();
+    const recentTaps = [...logoTapTimesRef.current, now].filter(
+      time => now - time <= REVIEW_LOGIN_TAP_WINDOW_MS,
+    );
+
+    if (recentTaps.length >= REVIEW_LOGIN_TAP_COUNT) {
+      logoTapTimesRef.current = [];
+      setIsReviewFormVisible(true);
+      return;
+    }
+
+    logoTapTimesRef.current = recentTaps;
+  };
+
+  const canSubmitReviewLogin =
+    reviewLoginId.trim().length > 0 && reviewPassword.length > 0;
+
+  const handleReviewLoginPress = () => {
+    if (isLoggingIn || !canSubmitReviewLogin) return;
+
+    loginForReview({ loginId: reviewLoginId.trim(), password: reviewPassword });
+  };
 
   const handleKakaoPress = () => {
     if (isLoggingIn) return;
@@ -150,13 +195,56 @@ const WelcomeScreen = () => {
       />
 
       <View style={styles.hero}>
-        <LottieView
-          source={logoSymbolMotion}
-          autoPlay
-          loop={false}
-          style={styles.logo}
-        />
+        {/* 로고를 여러 번 누르면 심사용 로그인 입력창이 열린다 (REVIEW_LOGIN_TAP_COUNT) */}
+        <Pressable onPress={handleLogoPress}>
+          <LottieView
+            source={logoSymbolMotion}
+            autoPlay
+            loop={false}
+            style={styles.logo}
+          />
+        </Pressable>
         <Text style={styles.tagline}>당신의 추억이 음악으로 남는 곳</Text>
+
+        {/* TODO(심사 로그인): 작은 화면에서 키보드가 입력창을 가리는지 확인하고, 가리면 KeyboardAvoidingView 로 감싸기 */}
+        {isReviewFormVisible && (
+          <View style={styles.reviewForm}>
+            <TextInput
+              value={reviewLoginId}
+              onChangeText={setReviewLoginId}
+              placeholder="아이디"
+              placeholderTextColor={colors.fgNeutralTertiary}
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="off"
+              returnKeyType="next"
+              style={styles.reviewInput}
+            />
+            <TextInput
+              value={reviewPassword}
+              onChangeText={setReviewPassword}
+              placeholder="비밀번호"
+              placeholderTextColor={colors.fgNeutralTertiary}
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="off"
+              returnKeyType="done"
+              onSubmitEditing={handleReviewLoginPress}
+              style={styles.reviewInput}
+            />
+            <Pressable
+              accessibilityRole="button"
+              onPress={handleReviewLoginPress}
+              style={[
+                styles.reviewButton,
+                !canSubmitReviewLogin && styles.reviewButtonDisabled,
+              ]}
+            >
+              <Text style={styles.reviewButtonLabel}>로그인</Text>
+            </Pressable>
+          </View>
+        )}
       </View>
 
       <View style={styles.footer}>
@@ -217,6 +305,42 @@ const styles = StyleSheet.create({
     ...typo.suitBodyLarge600,
     color: colors.fgNeutralPrimary,
     textAlign: 'center',
+  },
+
+  // 심사용 로그인 입력창. 심사자만 보는 화면이라 디자인 시스템 컴포넌트 대신 단순하게 그린다
+  reviewForm: {
+    alignSelf: 'stretch',
+    paddingHorizontal: padding.L,
+    gap: gap.M,
+  },
+
+  // iOS 한 줄 입력창은 lineHeight 를 주면 글자가 아래로 밀려서 글꼴 · 크기만 쓴다 (TextField 참고)
+  reviewInput: {
+    fontFamily: typo.suitBodyLarge400.fontFamily,
+    fontSize: typo.suitBodyLarge400.fontSize,
+    height: 48,
+    paddingHorizontal: padding.L,
+    borderWidth: 1,
+    borderColor: colors.strokeNeutralSecondary,
+    borderRadius: radius.XL,
+    color: colors.fgNeutralPrimary,
+  },
+
+  reviewButton: {
+    height: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: radius.XL,
+    backgroundColor: colors.fgNeutralPrimary,
+  },
+
+  reviewButtonDisabled: {
+    opacity: 0.4,
+  },
+
+  reviewButtonLabel: {
+    ...typo.suitBodyLarge600,
+    color: colors.bgSurface,
   },
 
   footer: {
