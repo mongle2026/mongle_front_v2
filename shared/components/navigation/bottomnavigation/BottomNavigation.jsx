@@ -4,10 +4,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Item from './Item';
 
-import IcFeed from '../../../../assets/icons/ic_feed.svg';
-import IcLetter from '../../../../assets/icons/ic_letter.svg';
-import IcArchive from '../../../../assets/icons/ic_archive.svg';
-import IcProfile from '../../../../assets/icons/ic_profile.svg';
 
 import { colors } from '../../../styles/color';
 import { padding } from '../../../styles/token';
@@ -74,19 +70,19 @@ export const useBottomNavigationWindowTop = () => {
 const TAB_CONFIG = {
   [MAIN_TAB_ROUTES.FEED]: {
     label: '피드',
-    Icon: IcFeed,
+    icon: { name: 'feed', variant: 'filled' },
   },
   [MAIN_TAB_ROUTES.LETTER]: {
     label: '편지함',
-    Icon: IcLetter,
+    icon: { name: 'letter', variant: 'filled' },
   },
   [MAIN_TAB_ROUTES.ARCHIVE]: {
     label: '보관함',
-    Icon: IcArchive,
+    icon: { name: 'archive', variant: 'filled' },
   },
   [MAIN_TAB_ROUTES.PROFILE]: {
     label: '프로필',
-    Icon: IcProfile,
+    icon: { name: 'profile', variant: 'filled' },
   },
 };
 
@@ -135,7 +131,7 @@ const BottomNavigation = ({
           return null;
         }
 
-        const { label, Icon } = tabConfig;
+        const { label, icon } = tabConfig;
         const options = descriptors[route.key]?.options ?? {};
         const isActive = state.index === index;
 
@@ -168,7 +164,7 @@ const BottomNavigation = ({
           <Item
             key={route.key}
             label={label}
-            icon={Icon}
+            icon={icon}
             isActive={isActive}
             onPress={handlePress}
             onLongPress={handleLongPress}

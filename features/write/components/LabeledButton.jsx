@@ -9,6 +9,7 @@ import {
 import { colors } from '../../../shared/styles/color';
 import { padding, radius } from '../../../shared/styles/token';
 import { typo } from '../../../shared/styles/typo';
+import { renderIcon } from '../../../shared/components/icon';
 
 const ICON_SIZE = 14;
 
@@ -27,14 +28,8 @@ const LabeledButton = ({
   const resolvedColor = disabled ? colors.fgDisabled : color;
   const resolvedIconColor = disabled ? colors.fgDisabled : iconColor;
 
-  const renderedIcon = React.isValidElement(icon)
-    ? React.cloneElement(icon, {
-      width: ICON_SIZE,
-      height: ICON_SIZE,
-      color: resolvedIconColor,
-      fill: resolvedIconColor,
-    })
-    : null;
+  // icon은 아이콘 이름 또는 { name, variant }
+  const renderedIcon = renderIcon(icon, { size: ICON_SIZE, color: resolvedIconColor });
 
   return (
     <Pressable

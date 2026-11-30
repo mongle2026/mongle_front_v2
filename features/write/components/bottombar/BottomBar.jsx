@@ -12,11 +12,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 
-import IcCamera from '../../../../assets/icons/ic_camera.svg';
-import IcImage from '../../../../assets/icons/ic_image.svg';
-import IcFont from '../../../../assets/icons/ic_font.svg';
-import IcArrowLeft from '../../../../assets/icons/ic_arrow_left.svg';
-import IcHideKeyboard from '../../../../assets/icons/ic_hidekeyboard.svg';
 
 import IconButton from '../../../../shared/components/action/IconButton';
 import Item from './Item';
@@ -70,7 +65,7 @@ const BottomBarActions = ({
           <>
             <IconButton
               size="XL"
-              icon={IcCamera}
+              icon="camera"
               color={colors.fgNeutralSecondary}
               onPress={onPressCamera}
               disabled={imageDisabled}
@@ -79,7 +74,7 @@ const BottomBarActions = ({
 
             <IconButton
               size="XL"
-              icon={IcImage}
+              icon="image"
               color={colors.fgNeutralSecondary}
               onPress={onPressImage}
               disabled={imageDisabled}
@@ -88,7 +83,7 @@ const BottomBarActions = ({
 
             <IconButton
               size="XL"
-              icon={IcFont}
+              icon="font"
               color={colors.fgNeutralSecondary}
               onPress={onPressFont}
               accessibilityLabel="폰트 선택"
@@ -104,7 +99,7 @@ const BottomBarActions = ({
         >
           <IconButton
             size="L"
-            icon={IcHideKeyboard}
+            icon="keyboard_hide"
             color={colors.fgNeutralPrimary}
             onPress={onPressHideKeyboard}
             accessibilityLabel="키보드 숨기기"
@@ -135,7 +130,7 @@ const FontSelector = ({
     <>
       <IconButton
         size="XL"
-        icon={IcArrowLeft}
+        icon="chevron_left"
         color={colors.fgNeutralQuaternary}
         onPress={onPressBack}
         accessibilityLabel="폰트 선택 닫기"

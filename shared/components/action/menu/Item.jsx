@@ -13,6 +13,7 @@ import * as Haptics from 'expo-haptics';
 import { colors } from '../../../styles/color';
 import { gap, padding } from '../../../styles/token';
 import { typo } from '../../../styles/typo';
+import { renderIcon } from '../../icon';
 
 const ICON_SIZE = 16;
 
@@ -30,12 +31,11 @@ const playPressHaptic = () => {
 };
 
 const Item = ({
-  icon: Icon,
+  icon,
   label,
   color = colors.fgNeutralPrimary,
   onPress,
   disabled = false,
-  iconProps,
   style,
   textStyle,
   accessibilityLabel = label,
@@ -92,15 +92,9 @@ const Item = ({
       ]}
     >
       <Animated.View style={[styles.content, contentAnimatedStyle]}>
-        {Icon && (
+        {icon && (
           <View style={styles.iconContainer}>
-            <Icon
-              width={ICON_SIZE}
-              height={ICON_SIZE}
-              color={contentColor}
-              fill={contentColor}
-              {...iconProps}
-            />
+            {renderIcon(icon, { size: ICON_SIZE, color: contentColor })}
           </View>
         )}
         <Text

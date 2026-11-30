@@ -6,8 +6,6 @@ import {
   View,
 } from 'react-native';
 
-import IcComment from '../../../../assets/icons/ic_comment.svg';
-import IcKebab from '../../../../assets/icons/ic_kebab.svg';
 
 import IconButton from '../../../../shared/components/action/IconButton';
 import LabeledButton from '../../../../shared/components/action/LabeledButton';
@@ -145,7 +143,7 @@ const Comment = ({
             {!isReply && !isBlinded && (
               <LabeledButton
                 label="답글 달기"
-                icon={IcComment}
+                icon="comment"
                 size="S"
                 color={colors.fgNeutralQuaternary}
                 iconColor={colors.fgNeutralQuaternary}
@@ -166,7 +164,7 @@ const Comment = ({
           >
             <IconButton
               size="S"
-              icon={IcKebab}
+              icon="kebab"
               color={colors.fgNeutralQuaternary}
               onPress={handlePressMenu}
               accessibilityLabel="댓글 메뉴"

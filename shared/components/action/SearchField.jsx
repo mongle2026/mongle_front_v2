@@ -15,8 +15,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { colors, toTransparent } from '../../styles/color';
 import { padding, gap, radius } from '../../styles/token';
 import { typo } from '../../styles/typo';
+import Icon from '../icon';
 
-import IcSearch from '../../../assets/icons/ic_search.svg';
 
 const COLLAPSE_DURATION = 200;
 
@@ -126,9 +126,9 @@ const SearchField = ({
             searchFieldStyle,
           ]}
         >
-          <IcSearch
-            width={16}
-            height={16}
+          <Icon
+            name="search"
+            size={16}
             color={foregroundColor}
           />
 

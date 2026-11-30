@@ -2,11 +2,11 @@ import React, { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from 'react-native-gesture-handler';
 
-import IcChevron from '../../../assets/icons/ic_chevron.svg';
 
 import { colors } from '../../styles/color';
 import { gap, padding } from '../../styles/token';
 import { typo } from '../../styles/typo';
+import Icon from '../icon';
 
 const ListControlBar = ({
   text = '',
@@ -26,9 +26,9 @@ const ListControlBar = ({
           {text}
         </Text>
 
-        <IcChevron
-          width={14}
-          height={14}
+        <Icon
+          name="caret_down"
+          size={14}
           color={colors.fgNeutralTertiary}
         />
       </Pressable>

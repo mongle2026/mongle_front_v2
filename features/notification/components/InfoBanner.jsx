@@ -1,11 +1,11 @@
 import React, { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import IcFilledAlert from '../../../assets/icons/ic_filledalert.svg';
 
 import { colors } from '../../../shared/styles/color';
 import { padding, gap } from '../../../shared/styles/token';
 import { typo } from '../../../shared/styles/typo';
+import Icon from '../../../shared/components/icon';
 
 const DEFAULT_LABEL = '최근 30일 동안의 알림만 확인할 수 있어요.';
 
@@ -13,9 +13,10 @@ const DEFAULT_LABEL = '최근 30일 동안의 알림만 확인할 수 있어요.
 const InfoBanner = ({ label = DEFAULT_LABEL }) => {
   return (
     <View style={styles.container}>
-      <IcFilledAlert
-        width={16}
-        height={16}
+      <Icon
+        name="circleexclamation"
+        variant="filled"
+        size={16}
         color={colors.fgNeutralTertiary}
         style={styles.icon}
       />

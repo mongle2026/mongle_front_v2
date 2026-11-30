@@ -2,11 +2,6 @@ import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
-import IcHeartFill from '../../../assets/icons/ic_heart_fill.svg';
-import IcHeartStroke from '../../../assets/icons/ic_heart_stroke.svg';
-import IcPencil from '../../../assets/icons/ic_pencil.svg';
-import IcShare from '../../../assets/icons/ic_share.svg';
-import IcTrash from '../../../assets/icons/ic_trash.svg';
 
 import { colors } from '../../../shared/styles/color';
 import { gap } from '../../../shared/styles/token';
@@ -170,7 +165,7 @@ const ActionSection = () => {
           <View key={spec.size} style={[styles.sizeRow, index > 0 && styles.sizeRowDivider]}>
             <Text style={styles.sizeName}>{spec.size}</Text>
             <View style={styles.sizeButtonCell}>
-              <IconButton icon={IcShare} color={colors.fgNeutralPrimary} size={spec.size} onPress={noop} />
+              <IconButton icon={{ name: 'share', variant: 'filled' }} color={colors.fgNeutralPrimary} size={spec.size} onPress={noop} />
             </View>
             <View style={styles.sizeSpecCell}>
               <SpecLine label="icon" value={spec.icon} />
@@ -186,17 +181,17 @@ const ActionSection = () => {
         {ICON_BUTTON_SIZE_SPECS.map(spec => (
           <View key={spec.size} style={styles.row}>
             <Text style={styles.sizeName}>{spec.size}</Text>
-            <IconButton icon={IcShare} color={colors.fgNeutralPrimary} size={spec.size} onPress={noop} />
-            <IconButton icon={IcShare} color={colors.fgNeutralPrimary} size={spec.size} disabled />
+            <IconButton icon={{ name: 'share', variant: 'filled' }} color={colors.fgNeutralPrimary} size={spec.size} onPress={noop} />
+            <IconButton icon={{ name: 'share', variant: 'filled' }} color={colors.fgNeutralPrimary} size={spec.size} disabled />
           </View>
         ))}
       </Specimen>
 
       <Specimen name="LabeledButton" note="size: S / M · disabled">
         <View style={styles.row}>
-          <LabeledButton icon={IcPencil} label="수정" size="S" onPress={noop} />
-          <LabeledButton icon={IcPencil} label="수정" size="M" onPress={noop} />
-          <LabeledButton icon={IcTrash} label="삭제" size="M" disabled />
+          <LabeledButton icon={{ name: 'pencil', variant: 'filled' }} label="수정" size="S" onPress={noop} />
+          <LabeledButton icon={{ name: 'pencil', variant: 'filled' }} label="수정" size="M" onPress={noop} />
+          <LabeledButton icon={{ name: 'trash', variant: 'filled' }} label="삭제" size="M" disabled />
         </View>
       </Specimen>
 
@@ -205,8 +200,8 @@ const ActionSection = () => {
           <AnimatedLabeledButton
             label="12"
             isActive={isLiked}
-            activeIcon={IcHeartFill}
-            inactiveIcon={IcHeartStroke}
+            activeIcon={{ name: 'heart', variant: 'filled' }}
+            inactiveIcon="heart"
             activeColor={colors.fgLikeActive}
             animationType={ANIMATION_TYPE.LIKE}
             onPress={() => setIsLiked(value => !value)}
@@ -258,10 +253,10 @@ const ActionSection = () => {
       </Specimen>
 
       <Specimen name="Menu Item" note="아이콘 있음 / 없음 · color · disabled" contentStyle={stretch} dark>
-        <MenuItem icon={IcPencil} label="수정" onPress={noop} />
+        <MenuItem icon={{ name: 'pencil', variant: 'filled' }} label="수정" onPress={noop} />
         <MenuItem label="최신순" onPress={noop} />
-        <MenuItem icon={IcTrash} label="삭제" color={colors.fgCritical} onPress={noop} />
-        <MenuItem icon={IcTrash} label="삭제" color={colors.fgCritical} disabled />
+        <MenuItem icon={{ name: 'trash', variant: 'filled' }} label="삭제" color={colors.fgCritical} onPress={noop} />
+        <MenuItem icon={{ name: 'trash', variant: 'filled' }} label="삭제" color={colors.fgCritical} disabled />
       </Specimen>
 
       <Specimen name="FAB" note="닫힘 / 열림 (open 고정)" contentStyle={stretch} dark>

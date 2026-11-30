@@ -2,7 +2,6 @@ import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
-import IcBell from '../../../../assets/icons/ic_bell.svg';
 
 import { colors } from '../../../styles/color';
 import { gap, padding } from '../../../styles/token';
@@ -30,7 +29,7 @@ const TopNavigation = ({
   activeTab = tabs[0]?.key,
   onChangeTab,
   title,
-  icon = IcBell,
+  icon = 'bell',
   buttonAccessibilityLabel = '알림 보기',
   onPressButton,
   onLongPressButton,

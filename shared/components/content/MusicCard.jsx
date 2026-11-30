@@ -3,8 +3,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Pressable as GesturePressable } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 
-import IcMusicPlay from '../../../assets/icons/ic_musicplay.svg';
-import IcMusicStop from '../../../assets/icons/ic_musicstop.svg';
 
 import { colors } from '../../styles/color';
 import { FONT } from '../../styles/fontType';
@@ -14,6 +12,7 @@ import { typo } from '../../styles/typo';
 
 import MusicCoverImg from '../atomic/MusicCoverImg';
 import FontFallbackText from '../atomic/FontFallbackText';
+import Icon from '../icon';
 
 const TITLE_TYPOGRAPHY = Object.freeze({
   [FONT.KYOBO]: typo.kyoboBodyLarge,
@@ -44,7 +43,7 @@ const MusicCard = ({
   coverSize,
   style,
 }) => {
-  const PlaybackIcon = isPlaying ? IcMusicStop : IcMusicPlay;
+  const playbackIconName = isPlaying ? 'pause' : 'play';
 
   const accessibilityTitle = title || '음악';
   const titleTypography = TITLE_TYPOGRAPHY[font] ?? TITLE_TYPOGRAPHY[FONT.KYOBO];
@@ -117,11 +116,11 @@ const MusicCard = ({
           style={[styles.playButton, disabled && styles.playButtonDisabled]}
         >
           <View pointerEvents="none" style={styles.playIcon}>
-            <PlaybackIcon
-              width={PLAY_ICON_SIZE}
-              height={PLAY_ICON_SIZE}
+            <Icon
+              name={playbackIconName}
+              variant="filled"
+              size={PLAY_ICON_SIZE}
               color={colors.fgNeutralPrimary}
-              fill={colors.fgNeutralPrimary}
             />
           </View>
         </GesturePressable>

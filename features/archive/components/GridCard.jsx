@@ -2,13 +2,13 @@ import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import IcArrowRight from '../../../assets/icons/ic_arrow_right.svg';
 import MusicCoverImg from '../../../shared/components/atomic/MusicCoverImg';
 import usePressAnimation from '../../../shared/hooks/usePressAnimation';
 
 import { colors } from '../../../shared/styles/color';
 import { gap, padding, radius } from '../../../shared/styles/token';
 import { typo } from '../../../shared/styles/typo';
+import Icon from '../../../shared/components/icon';
 
 const COVER_SIZE = 32;
 const ICON_SIZE = 14;
@@ -35,11 +35,10 @@ const GridCard = ({ title, imageSource, onPress, style }) => {
           {title}
         </Text>
 
-        <IcArrowRight
-          width={ICON_SIZE}
-          height={ICON_SIZE}
+        <Icon
+          name="chevron_right"
+          size={ICON_SIZE}
           color={colors.fgDisabled}
-          fill={colors.fgDisabled}
         />
       </Pressable>
     </Animated.View>

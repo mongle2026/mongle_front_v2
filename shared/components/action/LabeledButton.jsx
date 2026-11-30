@@ -9,6 +9,7 @@ import {
 import { colors } from '../../styles/color';
 import { gap, padding, radius } from '../../styles/token';
 import { typo } from '../../styles/typo';
+import { renderIcon as renderIconProp } from '../icon';
 
 const SIZE_CONFIG = {
   S: {
@@ -32,7 +33,7 @@ const SIZE_CONFIG = {
 
 const LabeledButton = ({
   label,
-  icon: Icon,
+  icon,
   renderIcon,
   size = 'M',
 
@@ -55,20 +56,11 @@ const LabeledButton = ({
     label !== null &&
     label !== '';
 
-  // icon은 SVG 컴포넌트 참조를 받아 size/iconColor를 직접 주입합니다.
+  // icon은 아이콘 이름('pencil') 또는 { name, variant }를 받아 size/iconColor를 주입합니다.
   // 애니메이션 등 아이콘을 감싸는 마크업이 필요하면 renderIcon을 사용합니다.
   const renderedIcon = renderIcon
     ? renderIcon({ size: currentSize.iconSize, color: iconColor })
-    : Icon
-      ? (
-        <Icon
-          width={currentSize.iconSize}
-          height={currentSize.iconSize}
-          fill={iconColor}
-          color={iconColor}
-        />
-      )
-      : null;
+    : renderIconProp(icon, { size: currentSize.iconSize, color: iconColor });
 
   const resolvedAccessibilityLabel =
     accessibilityLabel ??

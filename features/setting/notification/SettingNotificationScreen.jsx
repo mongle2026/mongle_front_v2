@@ -3,8 +3,6 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 
-import IcArrowLeft from '../../../assets/icons/ic_arrow_left.svg';
-import IcArrowUpRight from '../../../assets/icons/ic_arrow_up_right.svg';
 
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
 
@@ -49,7 +47,7 @@ const SettingNotificationScreen = () => {
     <SafeAreaView style={styles.container}>
       <TopSubNavigation
         type="text"
-        leftIcon={IcArrowLeft}
+        leftIcon="chevron_left"
         leftAccessibilityLabel="뒤로가기"
         headerText={HEADER_TEXT}
         onPressClose={navigation.goBack}
@@ -62,7 +60,7 @@ const SettingNotificationScreen = () => {
           <ListRow
             text="푸시 알림 사용"
             showArrow
-            arrowIcon={IcArrowUpRight}
+            arrowIcon="arrow_outward"
             onPress={turnOnNotifications}
           />
         ) : null}

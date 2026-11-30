@@ -3,7 +3,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
-import IcArrowLeft from '../../../assets/icons/ic_arrow_left.svg';
 
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import Empty from '../../../shared/components/content/Empty';
@@ -218,6 +217,7 @@ const UserProfileScreen = () => {
 
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
+<<<<<<< Updated upstream
       <TopSubNavigation
         leftIcon={IcArrowLeft}
         leftAccessibilityLabel="뒤로가기"
@@ -227,6 +227,29 @@ const UserProfileScreen = () => {
         showMore={!followStatus?.isMe && !isRestricted}
         onPressMore={handlePressMore}
       />
+=======
+      <View style={styles.topNavigationContainer}>
+        <TopSubNavigation
+          leftIcon="chevron_left"
+          leftAccessibilityLabel="뒤로가기"
+          onPressClose={navigation.goBack}
+          showShare={false}
+          showMore={showMore}
+          onPressMore={handlePressMore}
+        />
+
+        {isMenuOpen && showMore && (
+          <Menu
+            style={styles.menu}
+            showReport
+            showEdit={false}
+            showDelete={false}
+            onPressReport={handlePressReport}
+            onPressBlock={handlePressBlock}
+          />
+        )}
+      </View>
+>>>>>>> Stashed changes
 
       {hidesPosts ? (
         // 게시물은 모두 숨기고 남은 자리 가운데에 Empty 를 둔다

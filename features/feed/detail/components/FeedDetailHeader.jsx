@@ -5,8 +5,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import TopSubNavigation from '../../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import Menu from '../../../../shared/components/action/menu/Menu';
 
-import IcArrowLeft from '../../../../assets/icons/ic_arrow_left.svg';
-import IcX from '../../../../assets/icons/ic_x.svg';
 
 import { colors } from '../../../../shared/styles/color';
 import { padding } from '../../../../shared/styles/token';
@@ -36,7 +34,7 @@ const FeedDetailHeader = ({
   >
     <View style={styles.topNavigationContainer}>
       <TopSubNavigation
-        leftIcon={isBlinded ? IcX : IcArrowLeft}
+        leftIcon={isBlinded ? 'x' : 'chevron_left'}
         leftAccessibilityLabel={isBlinded ? '닫기' : '뒤로가기'}
         showShare={!isBlinded}
         showMore={!isBlinded}

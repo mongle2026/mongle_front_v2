@@ -4,8 +4,6 @@ import { Pressable } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 
-import IcArrowLeft from '../../../assets/icons/ic_arrow_left.svg';
-import IcArrowUpRight from '../../../assets/icons/ic_arrow_up_right.svg';
 
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import IconButton from '../../../shared/components/action/IconButton';
@@ -126,7 +124,7 @@ const ProfileFeedEditScreen = () => {
             />
 
             <IconButton
-              icon={IcArrowUpRight}
+              icon="arrow_outward"
               size="M"
               color={colors.fgNeutralInverted}
               accessibilityLabel={`${cover.title || '게시글'} 보러 가기`}
@@ -145,7 +143,7 @@ const ProfileFeedEditScreen = () => {
     <SafeAreaView style={styles.screen}>
       <TopSubNavigation
         type="text"
-        leftIcon={IcArrowLeft}
+        leftIcon="chevron_left"
         leftAccessibilityLabel="뒤로가기"
         headerText={HEADER_TEXT}
         nextText={NEXT_TEXT}

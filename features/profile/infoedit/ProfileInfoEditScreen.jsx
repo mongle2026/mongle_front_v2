@@ -6,7 +6,6 @@ import {
 } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 
-import IcArrowLeft from '../../../assets/icons/ic_arrow_left.svg';
 
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import LoadStateView from '../../../shared/components/feedback/LoadStateView';
@@ -108,7 +107,7 @@ const ProfileInfoEditForm = ({ currentUser }) => {
     <SafeAreaView style={styles.container}>
       <TopSubNavigation
         type="text"
-        leftIcon={IcArrowLeft}
+        leftIcon="chevron_left"
         leftAccessibilityLabel="뒤로가기"
         headerText={HEADER_TEXT}
         nextText={NEXT_TEXT}
@@ -135,7 +134,7 @@ const ProfileInfoEditScreen = () => {
       <SafeAreaView style={styles.container}>
         <TopSubNavigation
           type="text"
-          leftIcon={IcArrowLeft}
+          leftIcon="chevron_left"
           leftAccessibilityLabel="뒤로가기"
           headerText={HEADER_TEXT}
           nextText={NEXT_TEXT}

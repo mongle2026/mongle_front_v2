@@ -3,8 +3,6 @@ import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Icons
-import IcProfile from '../../../assets/icons/ic_profile.svg';
-import IcCalendar from '../../../assets/icons/ic_calendar.svg';
 
 // Shared Components & Providers
 import { Divider } from '../../../shared/components/atomic/Divider';
@@ -275,7 +273,7 @@ const RecordScreen = ({ navigation, route }) => {
           </Pressable>
         ) : (
           <LabeledButton
-            icon={<IcProfile />}
+            icon={{ name: 'profile', variant: 'filled' }}
             label="수신인 선택"
             typography={typo.suitBodyMedium600}
             color={colors.fgNeutralSecondary}
@@ -298,7 +296,7 @@ const RecordScreen = ({ navigation, route }) => {
           </Pressable>
         ) : (
           <LabeledButton
-            icon={<IcCalendar />}
+            icon={{ name: 'calendar', variant: 'filled' }}
             label="도착일 선택"
             typography={typo.suitBodyMedium600}
             color={colors.fgNeutralSecondary}

@@ -2,11 +2,11 @@ import React, { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from 'react-native-gesture-handler';
 
-import IcFilledCheck from '../../../assets/icons/ic_filledcheck.svg';
 
 import { colors } from '../../styles/color';
 import { gap, padding, radius } from '../../styles/token';
 import { typo } from '../../styles/typo';
+import Icon from '../icon';
 
 const CHECK_ICON_SIZE = 16;
 
@@ -18,9 +18,10 @@ export const CHECK_POSITION = Object.freeze({
 
 const CheckIcon = ({ selected }) =>
   selected ? (
-    <IcFilledCheck
-      width={CHECK_ICON_SIZE}
-      height={CHECK_ICON_SIZE}
+    <Icon
+      name="circlecheck"
+      variant="filled"
+      size={CHECK_ICON_SIZE}
       color={colors.fgNeutralPrimary}
       style={styles.icon}
     />

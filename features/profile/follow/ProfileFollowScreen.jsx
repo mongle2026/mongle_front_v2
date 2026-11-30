@@ -3,7 +3,6 @@ import { FlatList, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 
-import IcArrowLeft from '../../../assets/icons/ic_arrow_left.svg';
 
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import TabBar from '../../../shared/components/navigation/tabbar/TabBar';
@@ -54,7 +53,7 @@ const ProfileFollowScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <TopSubNavigation
-        leftIcon={IcArrowLeft}
+        leftIcon="chevron_left"
         leftAccessibilityLabel="뒤로가기"
         onPressClose={navigation.goBack}
         showShare={false}

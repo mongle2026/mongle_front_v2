@@ -8,10 +8,10 @@ import { Pressable } from 'react-native-gesture-handler';
 
 import ToggleButton from './ToggleButton';
 
-import IcArrowRight from '../../../assets/icons/ic_arrow_right.svg';
 import { colors } from '../../../shared/styles/color';
 import { gap, padding } from '../../../shared/styles/token';
 import { typo } from '../../../shared/styles/typo';
+import Icon from '../../../shared/components/icon';
 
 const ARROW_SIZE = 16;
 
@@ -27,7 +27,7 @@ const ListRow = ({
 
   // 화살표를 켜거나 onPress 를 주면 행 전체를 누를 수 있다
   showArrow = false,
-  arrowIcon: ArrowIcon = IcArrowRight,
+  arrowIcon = 'chevron_right',
   onPress,
 
   showToggle = false,
@@ -71,11 +71,10 @@ const ListRow = ({
       </View>
 
       {showArrow ? (
-        <ArrowIcon
-          width={ARROW_SIZE}
-          height={ARROW_SIZE}
+        <Icon
+          name={arrowIcon}
+          size={ARROW_SIZE}
           color={colors.fgNeutralPrimary}
-          fill={colors.fgNeutralPrimary}
           style={styles.arrow}
         />
       ) : null}

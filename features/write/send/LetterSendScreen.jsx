@@ -5,9 +5,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BlurMask, Canvas, Oval } from '@shopify/react-native-skia';
 
-import IcArrowUp from '../../../assets/icons/ic_arrowup.svg';
 import IlLetterSuccess from '../../../assets/illustrations/il_letter_success.svg';
-import IcFilledAlert from '../../../assets/icons/ic_filledalert.svg';
 
 import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../../shared/components/action/Button';
 
@@ -31,6 +29,7 @@ import { BODY_ASPECT_RATIO } from './data/sendEnvelopeData';
 import SendEnvelope from './components/SendEnvelope';
 import SendContentCard from './components/SendContentCard';
 import useLetterSendAnimation from './hooks/useLetterSendAnimation';
+import Icon from '../../../shared/components/icon';
 
 const ENVELOPE_WIDTH_RATIO = 0.72;
 const ENVELOPE_MAX_WIDTH = 320;
@@ -352,7 +351,7 @@ const LetterSendScreen = ({ navigation }) => {
                   {isSent ? (
                     <Animated.View style={[styles.hintContent, hintStyle]}>
                       <Animated.View style={arrowStyle}>
-                        <IcArrowUp width={24} height={24} color={colors.fgNeutralQuaternary} />
+                        <Icon name="arrow_up" size={24} color={colors.fgNeutralQuaternary} />
                       </Animated.View>
                       <Text style={styles.hintText}>위로 올려서 편지 날리기</Text>
                     </Animated.View>
@@ -377,7 +376,7 @@ const LetterSendFailed = ({ onClose, onWriteNewLetter }) => (
   <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
     <Animated.View entering={FadeIn.duration(400)} style={styles.done}>
       <View style={styles.failedIcon}>
-        <IcFilledAlert width={FAILED_ICON_SIZE} height={FAILED_ICON_SIZE} color={colors.fillCriticalStrong} />
+        <Icon name="circleexclamation" variant="filled" size={FAILED_ICON_SIZE} color={colors.fillCriticalStrong} />
       </View>
 
       <View style={styles.doneTextGroup}>

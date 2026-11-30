@@ -14,8 +14,6 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
-import IcArrowLeft from '../../../../assets/icons/ic_arrow_left.svg';
-import IcArrowRight from '../../../../assets/icons/ic_arrow_right.svg';
 
 import { colors } from '../../../../shared/styles/color';
 import { padding } from '../../../../shared/styles/token';
@@ -296,7 +294,7 @@ const Calendar = ({
       <View style={styles.month}>
         <IconButton
           size="M"
-          icon={IcArrowLeft}
+          icon="chevron_left"
           color={colors.fgNeutralTertiary}
           onPress={handlePressPrevious}
           disabled={isFirstMonth}
@@ -310,7 +308,7 @@ const Calendar = ({
 
         <IconButton
           size="M"
-          icon={IcArrowRight}
+          icon="chevron_right"
           color={colors.fgNeutralTertiary}
           onPress={handlePressNext}
           disabled={isLastMonth}

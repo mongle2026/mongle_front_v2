@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
-import IcPencil from '../../../assets/icons/ic_pencil.svg';
 
 import { gap } from '../../../shared/styles/token';
 import { FONT } from '../../../shared/styles/fontType';
@@ -335,8 +334,8 @@ const WriteSection = () => {
     <CatalogSection title="Write">
       <Specimen name="LabeledButton (write)" note="icon 은 엘리먼트로 넘긴다 · 기본 / disabled">
         <View style={styles.row}>
-          <WriteLabeledButton icon={<IcPencil />} label="수정" onPress={noop} />
-          <WriteLabeledButton icon={<IcPencil />} label="수정" disabled />
+          <WriteLabeledButton icon={{ name: 'pencil', variant: 'filled' }} label="수정" onPress={noop} />
+          <WriteLabeledButton icon={{ name: 'pencil', variant: 'filled' }} label="수정" disabled />
         </View>
       </Specimen>
 

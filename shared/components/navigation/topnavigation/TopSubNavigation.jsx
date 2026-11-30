@@ -5,14 +5,11 @@ import { Pressable } from 'react-native-gesture-handler';
 import IconButton from '../../action/IconButton';
 import ButtonText from '../../action/ButtonText';
 
-import IcX from '../../../../assets/icons/ic_x.svg';
-import IcShare from '../../../../assets/icons/ic_share.svg';
-import IcKebab from '../../../../assets/icons/ic_kebab.svg';
-import IcChevron from '../../../../assets/icons/ic_chevron.svg';
 
 import { colors } from '../../../styles/color';
 import { gap, padding } from '../../../styles/token';
 import { typo } from '../../../styles/typo';
+import Icon from '../../icon';
 
 // Figma 컴포넌트: navigation/TopSubNavigation (type icon / text)
 // 아이콘 버튼은 모두 IconButton L, 아이콘 색 fgNeutralPrimary
@@ -22,7 +19,7 @@ const TopSubNavigation = ({
   headerText = '',
   nextText = '다음',
 
-  leftIcon = IcX,
+  leftIcon = 'x',
   leftAccessibilityLabel = '닫기',
 
   onPressClose,
@@ -86,9 +83,9 @@ const TopSubNavigation = ({
             </Text>
 
             {showChevron && (
-              <IcChevron
-                width={12}
-                height={12}
+              <Icon
+                name="caret_down"
+                size={12}
                 color={colors.fgNeutralPrimary}
               />
             )}
@@ -139,7 +136,7 @@ const TopSubNavigation = ({
           <View style={styles.tail}>
             {showShare && (
               <IconButton
-                icon={IcShare}
+                icon={{ name: 'share', variant: 'filled' }}
                 color={colors.fgNeutralPrimary}
                 size="L"
                 onPress={onPressShare}
@@ -149,7 +146,7 @@ const TopSubNavigation = ({
 
             {showMore && (
               <IconButton
-                icon={IcKebab}
+                icon="kebab"
                 color={colors.fgNeutralPrimary}
                 size="L"
                 onPress={onPressMore}

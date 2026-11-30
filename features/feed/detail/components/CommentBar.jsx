@@ -13,7 +13,6 @@ import ProfileImg from '../../../../shared/components/atomic/ProfileImg';
 import IconButton from '../../../../shared/components/action/IconButton';
 import CommentSendButton from './CommentSendButton';
 
-import IcArrowUp from '../../../../assets/icons/ic_arrowup.svg';
 
 import { colors } from '../../../../shared/styles/color';
 import {
@@ -285,7 +284,7 @@ const CommentBar = ({
 
             <IconButton
               size="M"
-              icon={IcArrowUp}
+              icon="arrow_up"
               color={colors.fgDisabled}
               disabled
               style={styles.submitButton}

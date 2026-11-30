@@ -5,8 +5,6 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import * as WebBrowser from 'expo-web-browser';
 
-import IcX from '../../../assets/icons/ic_x.svg';
-import IcArrowUpRight from '../../../assets/icons/ic_arrow_up_right.svg';
 
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import IconButton from '../../../shared/components/action/IconButton';
@@ -91,7 +89,7 @@ const TermsScreen = () => {
       <TopSubNavigation
         type="text"
         headerText={HEADER_TEXT}
-        leftIcon={IcX}
+        leftIcon="x"
         onPressClose={navigation.goBack}
         showNext={false}
       />
@@ -113,7 +111,7 @@ const TermsScreen = () => {
 
               {url && (
                 <IconButton
-                  icon={IcArrowUpRight}
+                  icon="arrow_outward"
                   size="M"
                   color={colors.fgNeutralTertiary}
                   onPress={() => WebBrowser.openBrowserAsync(url)}

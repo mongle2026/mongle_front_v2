@@ -2,10 +2,6 @@ import React, { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, Keyframe } from 'react-native-reanimated';
 
-import IcBlock from '../../../../assets/icons/ic_block.svg';
-import IcPencil from '../../../../assets/icons/ic_pencil.svg';
-import IcReport from '../../../../assets/icons/ic_report.svg';
-import IcTrash from '../../../../assets/icons/ic_trash.svg';
 
 import { colors, shadow } from '../../../styles/color';
 import { gap, radius } from '../../../styles/token';
@@ -97,22 +93,33 @@ const Menu = ({
         {showReport && (
           <>
             <Item
-              icon={IcReport}
+              icon={{ name: 'flag', variant: 'filled' }}
               label="신고"
               color={colors.fgNeutralPrimary}
               onPress={onPressReport}
             />
+<<<<<<< Updated upstream
             <Item
               icon={IcBlock}
               label="차단"
               color={colors.fgNeutralPrimary}
               onPress={onPressBlock}
             />
+=======
+            {showBlock && (
+              <Item
+                icon="block"
+                label="차단"
+                color={colors.fgNeutralPrimary}
+                onPress={onPressBlock}
+              />
+            )}
+>>>>>>> Stashed changes
           </>
         )}
         {showEdit && (
           <Item
-            icon={IcPencil}
+            icon={{ name: 'pencil', variant: 'filled' }}
             label="수정"
             color={colors.fgNeutralPrimary}
             onPress={onPressEdit}
@@ -122,7 +129,7 @@ const Menu = ({
         )}
         {showDelete && (
           <Item
-            icon={IcTrash}
+            icon={{ name: 'trash', variant: 'filled' }}
             label={deleteLabel}
             color={colors.fgCritical}
             onPress={onPressDelete}

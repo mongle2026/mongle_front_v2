@@ -12,7 +12,10 @@ import IlEmptyLogin from '../../../assets/illustrations/il_empty_login.svg';
 import IlEmptyFollowingFeed from '../../../assets/illustrations/il_empty_followingfeed.svg';
 import IlEmptyRestricted from '../../../assets/illustrations/il_empty_restricted.svg';
 import IlEmptyBlock from '../../../assets/illustrations/il_empty_block.svg';
+<<<<<<< Updated upstream
 import IcFilledAlert from '../../../assets/icons/ic_filledalert.svg';
+=======
+>>>>>>> Stashed changes
 
 import {
   Button,
@@ -24,6 +27,7 @@ import { colors } from '../../styles/color';
 import { gap, padding } from '../../styles/token';
 import { typo } from '../../styles/typo';
 import { FONT } from '../../styles/fontType';
+import Icon from '../icon';
 
 const ALERT_ICON_SIZE = 24;
 
@@ -83,8 +87,40 @@ const Empty = ({
 
   const Illustration = getIllustration();
 
+<<<<<<< Updated upstream
   // 계정 이용 제한처럼 경고로 알릴 때. 일러스트 대신 경고 아이콘을 쓰고 제목을 강조색으로 쓴다
   const isAlert = type === 'alert';
+=======
+  // 계정 이용 제한처럼 경고로 알릴 때. 일러스트 대신 경고 아이콘을 쓰고 제목을 강조색으로 쓴다.
+  // warning(경고 1회 안내)은 같은 모양에 아이콘 · 제목만 기본색으로 쓴다.
+  // positive(이용 제한 해제 안내)는 같은 모양에 체크 아이콘을 쓰고 제목은 기본색으로 쓴다
+  const isWarning = type === 'warning';
+  const isPositive = type === 'positive';
+  const isAlert = type === 'alert' || isWarning || isPositive;
+  const isNeutralTitle = isWarning || isPositive;
+
+  const getAlertIcon = () => {
+    if (isPositive) {
+      return (
+        <Icon
+          name="circlecheck"
+          variant="filled"
+          size={ALERT_ICON_SIZE}
+          color={colors.fgPositive}
+        />
+      );
+    }
+
+    return (
+      <Icon
+        name="circleexclamation"
+        variant="filled"
+        size={ALERT_ICON_SIZE}
+        color={isWarning ? colors.fgNeutralPrimary : colors.fgCritical}
+      />
+    );
+  };
+>>>>>>> Stashed changes
 
   return (
     <View style={[styles.container, isAlert && styles.alertContainer]}>

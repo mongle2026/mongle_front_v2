@@ -12,9 +12,9 @@ import * as Haptics from 'expo-haptics';
 
 import IconButton from '../../../../shared/components/action/IconButton';
 
-import IcArrowUp from '../../../../assets/icons/ic_arrowup.svg';
 
 import { colors } from '../../../../shared/styles/color';
+import Icon from '../../../../shared/components/icon';
 
 // IconButton size M 의 아이콘 크기와 같게 그린다
 const ICON_SIZE = 18;
@@ -84,19 +84,17 @@ const CommentSendButton = ({
       size="M"
       icon={
         <Animated.View style={[styles.arrow, arrowStyle]}>
-          <IcArrowUp
-            width={ICON_SIZE}
-            height={ICON_SIZE}
+          <Icon
+            name="arrow_up"
+            size={ICON_SIZE}
             color={colors.fgDisabled}
-            fill={colors.fgDisabled}
           />
 
           <Animated.View style={[StyleSheet.absoluteFill, activeArrowStyle]}>
-            <IcArrowUp
-              width={ICON_SIZE}
-              height={ICON_SIZE}
+            <Icon
+              name="arrow_up"
+              size={ICON_SIZE}
               color={colors.fgNeutralPrimary}
-              fill={colors.fgNeutralPrimary}
             />
           </Animated.View>
         </Animated.View>

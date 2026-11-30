@@ -2,7 +2,6 @@ import React, { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 // Icons
-import IcX from '../../../../assets/icons/ic_x.svg';
 
 // Shared Components
 import IconButton from '../../../../shared/components/action/IconButton';
@@ -36,7 +35,7 @@ const SelectedImageList = ({ images = [], onRemove }) => {
 
             <IconButton
               size="L"
-              icon={IcX}
+              icon="x"
               color={colors.fgNeutralInverted}
               onPress={() => onRemove?.(image)}
               accessibilityLabel={`첨부 이미지 ${index + 1} 삭제`}

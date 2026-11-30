@@ -3,7 +3,6 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 
-import IcArrowLeft from '../../../../assets/icons/ic_arrow_left.svg';
 
 import TopSubNavigation from '../../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import useCurrentUser from '../../../../shared/hooks/useCurrentUser';
@@ -44,7 +43,7 @@ const GenreScreen = ({ navigation }) => {
     <SafeAreaView style={styles.screen} edges={['top']}>
       <TopSubNavigation
         type="text"
-        leftIcon={IcArrowLeft}
+        leftIcon="chevron_left"
         leftAccessibilityLabel="뒤로가기"
         headerText="장르별 기록"
         showNext={false}

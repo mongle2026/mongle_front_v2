@@ -3,8 +3,6 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 
-import IcSettingStroke from '../../assets/icons/ic_setting_stroke.svg';
-import IcPersonList from '../../assets/icons/ic_personlist.svg';
 
 import TopNavigation from '../../shared/components/navigation/topnavigation/TopNavigation';
 import IconButton from '../../shared/components/action/IconButton';
@@ -95,7 +93,7 @@ const ProfileScreen = () => {
 
         <IconButton
           size="XXL"
-          icon={IcPersonList}
+          icon={{ name: 'personlist', variant: 'filled' }}
           color={colors.fgNeutralSecondary}
           accessibilityLabel="팔로우/팔로잉 목록"
           style={styles.personListButton}
@@ -109,7 +107,7 @@ const ProfileScreen = () => {
     <SafeAreaView edges={['top']} style={styles.screen}>
       <TopNavigation
         title={currentUser?.nickname ?? ''}
-        icon={IcSettingStroke}
+        icon="settings"
         buttonAccessibilityLabel="설정"
         onPressButton={handlePressSetting}
         onLongPressButton={__DEV__ ? handleLongPressSetting : undefined}

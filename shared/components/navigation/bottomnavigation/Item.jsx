@@ -17,6 +17,7 @@ import usePressAnimation from '../../../hooks/usePressAnimation';
 import { colors } from '../../../styles/color';
 import { gap, padding } from '../../../styles/token';
 import { typo } from '../../../styles/typo';
+import { renderIcon } from '../../icon';
 
 const ICON_SIZE = 22;
 
@@ -31,7 +32,7 @@ const playSelectionHaptic = () => {
 
 const Item = ({
   label,
-  icon: Icon,
+  icon,
   isActive = false,
   onPress,
   accessibilityLabel = label,
@@ -77,18 +78,10 @@ const Item = ({
         style={styles.container}
       >
         <View style={styles.iconContainer}>
-          <Icon
-            width={ICON_SIZE}
-            height={ICON_SIZE}
-            color={colors.fgDisabled}
-          />
+          {renderIcon(icon, { size: ICON_SIZE, color: colors.fgDisabled })}
 
           <Animated.View style={[StyleSheet.absoluteFill, activeIconStyle]}>
-            <Icon
-              width={ICON_SIZE}
-              height={ICON_SIZE}
-              color={colors.fgNeutralSecondary}
-            />
+            {renderIcon(icon, { size: ICON_SIZE, color: colors.fgNeutralSecondary })}
           </Animated.View>
         </View>
 
