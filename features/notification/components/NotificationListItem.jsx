@@ -36,6 +36,9 @@ const toUserCode = userCode =>
 
 const NO_VIOLATION_SUFFIX = '\n운영정책 위반 사항은 확인되지 않았어요.';
 
+// 이의 신청 결과 알림 제목. 푸시 문구(백엔드 notification-message.util)와 같다
+const APPEAL_RESULT_TITLE = '이의 신청 결과 안내';
+
 // 신고 처리 알림 본문. 대상 종류(targetType)마다 다르다. 푸시 문구(백엔드 notification-message.util)와 같다
 const REPORT_NOTICE_BODIES = {
   [NOTIFICATION_STATUS.REPORT_RESOLVED]: {
@@ -100,14 +103,17 @@ const NOTIFICATION_CONTENT = {
     }),
   },
   [NOTIFICATION_TYPE.NEWS]: {
-    [NOTIFICATION_STATUS.SYSTEM]: () => ({
-      title: '시스템 개선',
-      body: '더 편리하게 이용할 수 있도록 개선했습니다.\n새롭게 달라진 기능을 확인해 보세요.',
+    // noticeTitle / content: 공지 제목 · 내용. 제목 · 내용을 저장하기 전에 보낸 예전 공지는 null이라 기본 문구를 보여준다
+    // 푸시 문구(백엔드 notification-message.util)와 같다
+    [NOTIFICATION_STATUS.SYSTEM]: ({ noticeTitle, content }) => ({
+      title: noticeTitle || '시스템 개선',
+      body: content || '더 편리하게 이용할 수 있도록 개선했습니다.\n새롭게 달라진 기능을 확인해 보세요.',
       showLogo: true,
     }),
-    [NOTIFICATION_STATUS.EVENT]: ({ eventTitle }) => ({
-      title: '이벤트 알림',
-      body: `${eventTitle} 이벤트가 시작됐습니다.\n지금 바로 참여해 보세요.`,
+    // noticeTitle / content: 이벤트 제목 · 내용 (푸시 제목에만 (광고)가 붙는다)
+    [NOTIFICATION_STATUS.EVENT]: ({ noticeTitle, content }) => ({
+      title: noticeTitle,
+      body: content,
       showLogo: true,
     }),
     // targetType: 신고한 대상 종류
@@ -118,6 +124,21 @@ const NOTIFICATION_CONTENT = {
     // targetType: 운영정책에 따라 처리된 내 글(또는 계정) 종류
     [NOTIFICATION_STATUS.POLICY_NOTICE]: ({ targetType }) =>
       getReportNoticeContent('운영정책 안내', NOTIFICATION_STATUS.POLICY_NOTICE, targetType),
+    [NOTIFICATION_STATUS.APPEAL_ACCEPTED]: () => ({
+      title: APPEAL_RESULT_TITLE,
+      body: '이의 신청이 받아들여져 이용 정지가 해제되었어요.',
+      profileColor: colors.fgNeutralTertiary,
+    }),
+    [NOTIFICATION_STATUS.APPEAL_REJECTED]: () => ({
+      title: APPEAL_RESULT_TITLE,
+      body: '검토 결과 위반이 확인되어 이용 정지가 유지돼요.',
+      profileColor: colors.fgNeutralTertiary,
+    }),
+    [NOTIFICATION_STATUS.RESTRICTION_EXPIRED]: () => ({
+      title: '이용 정지 해제 안내',
+      body: '이용 정지 기간이 끝났어요. 다시 몽글에서 만나요.',
+      profileColor: colors.fgNeutralTertiary,
+    }),
   },
 };
 
@@ -132,10 +153,10 @@ const NotificationListItem = ({
   profileImageUrl,
   // 알림을 일으킨 사람이 탈퇴한 회원이면 프로필 사진을 탈퇴 회원 이미지로 고정한다
   isActorWithdrawn = false,
-  // feed: 댓글/답글 내용
+  // feed: 댓글/답글 내용, news/system · event: 공지 · 이벤트 내용
   content,
-  // news/event: 이벤트 제목
-  eventTitle,
+  // news/system · event: 공지 · 이벤트 제목
+  noticeTitle,
   // news/report_resolved · report_rejected · policy_notice: 신고 대상 종류
   targetType,
   // letter/receive: 나에게 보낸 편지인지
@@ -157,7 +178,7 @@ const NotificationListItem = ({
     nameNode,
     userCodeNode,
     content,
-    eventTitle,
+    noticeTitle,
     targetType,
     isToSelf,
   });

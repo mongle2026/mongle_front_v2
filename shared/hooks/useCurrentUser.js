@@ -51,7 +51,7 @@ export default function useCurrentUser() {
             user.defaultProfileImageUrl,
           ),
 
-        // 가입한 소셜 계정. 'KAKAO' | 'APPLE'
+        // 가입한 소셜 계정. 'KAKAO' | 'APPLE' | 'REVIEW'(앱 심사용 계정)
         provider:
           user.provider ??
           null,

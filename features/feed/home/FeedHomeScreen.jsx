@@ -29,12 +29,16 @@ import useBrowseNotificationPermission from './hooks/useBrowseNotificationPermis
 import useHasUnreadNotification from '../../notification/hooks/useHasUnreadNotification';
 import { useCreatedFeedStore } from '../store/useCreatedFeedStore';
 import { useFeedCoachmarkStore } from '../store/useFeedCoachmarkStore';
-import { hasId } from '../../../shared/utils/id';
+import { useReportedFeedStore } from '../store/useReportedFeedStore';
+import { hasId, isSameId } from '../../../shared/utils/id';
 
 // 탭(추천 · 최신 · 팔로잉)을 바꾸면 피드가 탭 방향에서 살짝 밀려 들어오며 나타난다
 const TAB_SWITCH_OFFSET = 24;
 const TAB_SWITCH_TIMING = { duration: 280, easing: Easing.out(Easing.cubic) };
 const getTabIndex = tab => FEED_TOP_NAVIGATION_TABS.findIndex(item => item.key === tab);
+
+// 신고 후 피드 상세가 닫히는 전환(ios_from_right)이 끝난 뒤에 다음 글로 스크롤한다
+const REPORTED_FEED_SCROLL_DELAY = 350;
 
 // 앱을 처음 깔고 들어왔을 때 작성 FAB 위에 띄우는 안내. 두 번째 단계는 FAB 를 펼쳐서 보여 준다
 const FEED_COACHMARKS = [
@@ -188,6 +192,38 @@ const FeedHomeScreen = ({ navigation, route }) => {
     latestListRef.current?.scrollToTop();
     clearCreatedFeedId();
   }, [activeTab, clearCreatedFeedId, createdFeedId, firstLatestFeedId, resetPlayback]);
+
+  // 피드 상세에서 신고하고 돌아오면, 상세가 닫히는 전환이 끝난 뒤
+  // 신고한 글을 위로 넘기고 바로 아래 글을 올려 보여준다
+  const reportedFeedId = useReportedFeedStore(state => state.reportedFeedId);
+  const clearReportedFeedId = useReportedFeedStore(state => state.clearReportedFeedId);
+  const activePosts = isFollowing
+    ? following.posts
+    : activeTab === FEED_TAB.LATEST
+      ? latest.posts
+      : recommended.posts;
+
+  useEffect(() => {
+    if (reportedFeedId == null || !isFocused) return undefined;
+
+    const reportedIndex = activePosts.findIndex(post => isSameId(post?.feedId, reportedFeedId));
+    const nextIndex = reportedIndex + 1;
+    const listRef = getListRef(activeTab);
+
+    // 보던 목록에 없거나 마지막 글이면 넘길 글이 없다
+    if (reportedIndex < 0 || nextIndex >= activePosts.length) {
+      clearReportedFeedId();
+      return undefined;
+    }
+
+    // 여기서 바로 비우면 effect 가 다시 돌면서 타이머가 취소되므로 스크롤한 뒤에 비운다
+    const timer = setTimeout(() => {
+      listRef.current?.scrollToPost(nextIndex);
+      clearReportedFeedId();
+    }, REPORTED_FEED_SCROLL_DELAY);
+
+    return () => clearTimeout(timer);
+  }, [activePosts, activeTab, clearReportedFeedId, getListRef, isFocused, reportedFeedId]);
 
   /*
    * 탭 전환: 투명한 상태에서 시작해,

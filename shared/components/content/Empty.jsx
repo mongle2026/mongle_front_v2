@@ -12,16 +12,13 @@ import IlEmptyLogin from '../../../assets/illustrations/il_empty_login.svg';
 import IlEmptyFollowingFeed from '../../../assets/illustrations/il_empty_followingfeed.svg';
 import IlEmptyRestricted from '../../../assets/illustrations/il_empty_restricted.svg';
 import IlEmptyBlock from '../../../assets/illustrations/il_empty_block.svg';
-<<<<<<< Updated upstream
-import IcFilledAlert from '../../../assets/icons/ic_filledalert.svg';
-=======
->>>>>>> Stashed changes
 
 import {
   Button,
   BUTTON_SIZE,
   BUTTON_VARIANT,
 } from '../action/Button';
+import PolicyLinks from './PolicyLinks';
 
 import { colors } from '../../styles/color';
 import { gap, padding } from '../../styles/token';
@@ -35,6 +32,9 @@ const Empty = ({
   type,
   title,
   body,
+
+  // 계정 경고 · 이용 제한 · 탈퇴 안내에서 본문 아래에 이용약관 · 개인정보처리방침 링크를 둔다
+  showPolicyLinks = false,
 
   /**
    * buttonLabel을 넘기지 않으면 버튼은 렌더되지 않습니다.
@@ -87,10 +87,6 @@ const Empty = ({
 
   const Illustration = getIllustration();
 
-<<<<<<< Updated upstream
-  // 계정 이용 제한처럼 경고로 알릴 때. 일러스트 대신 경고 아이콘을 쓰고 제목을 강조색으로 쓴다
-  const isAlert = type === 'alert';
-=======
   // 계정 이용 제한처럼 경고로 알릴 때. 일러스트 대신 경고 아이콘을 쓰고 제목을 강조색으로 쓴다.
   // warning(경고 1회 안내)은 같은 모양에 아이콘 · 제목만 기본색으로 쓴다.
   // positive(이용 제한 해제 안내)는 같은 모양에 체크 아이콘을 쓰고 제목은 기본색으로 쓴다
@@ -120,17 +116,10 @@ const Empty = ({
       />
     );
   };
->>>>>>> Stashed changes
 
   return (
     <View style={[styles.container, isAlert && styles.alertContainer]}>
-      {isAlert ? (
-        <IcFilledAlert
-          width={ALERT_ICON_SIZE}
-          height={ALERT_ICON_SIZE}
-          color={colors.fgCritical}
-        />
-      ) : null}
+      {isAlert ? getAlertIcon() : null}
 
       {Illustration ? (
         <View style={styles.illustration}>
@@ -141,10 +130,19 @@ const Empty = ({
         </View>
       ) : null}
 
-      <View style={styles.textContainer}>
+      <View
+        style={[
+          styles.textContainer,
+          showPolicyLinks && styles.policyTextContainer,
+        ]}
+      >
         {title ? (
           <Text
-            style={[styles.title, isAlert && styles.alertTitle]}
+            style={[
+              styles.title,
+              isAlert && styles.alertTitle,
+              isNeutralTitle && styles.warningTitle,
+            ]}
           >
             {title}
           </Text>
@@ -157,6 +155,8 @@ const Empty = ({
             {body}
           </Text>
         ) : null}
+
+        {showPolicyLinks ? <PolicyLinks /> : null}
       </View>
 
       {buttonLabel ? (
@@ -218,8 +218,16 @@ const styles = StyleSheet.create({
     gap: gap.M,
   },
 
+  policyTextContainer: {
+    gap: gap.M,
+  },
+
   alertTitle: {
     color: colors.fgCritical,
+  },
+
+  warningTitle: {
+    color: colors.fgNeutralPrimary,
   },
 
   alertBody: {

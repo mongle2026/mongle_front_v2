@@ -26,7 +26,7 @@ import { FONT } from '../../../../shared/styles/fontType';
 import { gap, padding, radius } from '../../../../shared/styles/token';
 import { typo } from '../../../../shared/styles/typo';
 
-import { REPORT_REASONS } from '../../../report/constants';
+import { getReportReasonLabel } from '../../../report/constants';
 import useAppeal from './hooks/useAppeal';
 
 const HEADER_TEXT = '이의 신청';
@@ -34,14 +34,25 @@ const HEADER_TEXT = '이의 신청';
 const APPEAL_MAX_LENGTH = 500;
 const APPEAL_MAX_LINES = 4;
 
-// 영구 제한이면 restrictedUntil 이 null 이다
+// 영구 정지인데 재가입이 풀리는 시각을 아직 받지 못했을 때
 const PERMANENT_LABEL = '영구';
+
+// 제한 기간: 'yy.mm.dd ~ yy.mm.dd'. 시작 시각이 없으면(이전 응답) 끝나는 날만 보여준다
+// - 영구 정지(restrictedUntil 이 null): 끝나는 날은 서버가 준 재가입이 풀리는 시각(rejoinAvailableAt)
+// - 기간 정지: 끝나는 날은 restrictedUntil
+const getPeriodLabel = (restrictedAt, restrictedUntil, rejoinAvailableAt) => {
+  const end = restrictedUntil ?? rejoinAvailableAt;
+  if (!end) return PERMANENT_LABEL;
+
+  const until = formatDate(end);
+  return restrictedAt ? `${formatDate(restrictedAt)} ~ ${until}` : until;
+};
 
 /**
  * 이용 제한에 이의 신청하는 화면. 제재 화면(AccountRestrictedScreen)에서 들어온다
  *
- * params: { reason, restrictedUntil, toastBottomOffset }
- * - reason, restrictedUntil: 제재 화면과 같은 값
+ * params: { reason, restrictedAt, restrictedUntil, rejoinAvailableAt, toastBottomOffset }
+ * - reason, restrictedAt, restrictedUntil, rejoinAvailableAt: 제재 화면과 같은 값
  * - toastBottomOffset: 접수되고 제재 화면으로 돌아가서 띄우는 토스트 위치 (안드로이드 하단 네비게이션 바 위)
  *
  * 접수되면 restriction.appealStatus 를 서버가 준 값(검토 중)으로 바꿔서 제재 화면 버튼을 막는다
@@ -50,18 +61,21 @@ const AppealScreen = () => {
   const navigation = useNavigation();
   const {
     reason,
+    restrictedAt,
     restrictedUntil,
+    rejoinAvailableAt,
     toastBottomOffset = 0,
   } = useRoute().params ?? {};
 
   const { showToast } = useGlobalOverlay();
   const setRestriction = useAuthStore(state => state.setRestriction);
 
-  const reasonLabel =
-    REPORT_REASONS.find(item => item.key === reason)?.label ?? reason;
-  const untilLabel = restrictedUntil
-    ? formatDate(restrictedUntil)
-    : PERMANENT_LABEL;
+  const reasonLabel = getReportReasonLabel(reason);
+  const periodLabel = getPeriodLabel(
+    restrictedAt,
+    restrictedUntil,
+    rejoinAvailableAt,
+  );
 
   const [content, setContent] = useState('');
 
@@ -104,7 +118,10 @@ const AppealScreen = () => {
     },
   });
 
-  const canSubmit = content.trim().length > 0 && !isAppealing;
+  const isContentTooLong = content.length > APPEAL_MAX_LENGTH;
+  // 내용을 적어야 하고, 최대 글자 수를 넘으면 제출할 수 없다
+  const canSubmit =
+    content.trim().length > 0 && !isContentTooLong && !isAppealing;
 
   const handlePressSubmit = () => {
     if (!canSubmit) return;
@@ -125,18 +142,6 @@ const AppealScreen = () => {
     blurField,
   } = useScrollFocusedFieldToCenter({ isKeyboardVisible });
 
-  // 키보드가 내려가 있을 때의 ScrollView 높이. 내용 최소 높이로 써서
-  // 키보드가 올라와도 제출하기 버튼이 따라 올라오지 않고 키보드 아래에 남게 한다
-  const [fullHeight, setFullHeight] = useState(0);
-
-  const handleLayout = event => {
-    if (!isKeyboardVisible) {
-      setFullHeight(event.nativeEvent.layout.height);
-    }
-
-    handleScrollViewLayout(event);
-  };
-
   return (
     <SafeAreaView style={styles.container}>
       <TopSubNavigation
@@ -150,12 +155,9 @@ const AppealScreen = () => {
 
       <ScrollView
         ref={scrollViewRef}
-        onLayout={handleLayout}
+        onLayout={handleScrollViewLayout}
         style={[styles.scrollView, { marginBottom: keyboardInset }]}
-        contentContainerStyle={[
-          styles.scrollContent,
-          fullHeight > 0 && { minHeight: fullHeight },
-        ]}
+        contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -176,7 +178,7 @@ const AppealScreen = () => {
 
               <View style={styles.summaryRow}>
                 <Text style={styles.summaryLabel}>제한 기간</Text>
-                <Text style={styles.summaryValue}>{untilLabel}</Text>
+                <Text style={styles.summaryValue}>{periodLabel}</Text>
               </View>
             </View>
           </View>
@@ -192,6 +194,8 @@ const AppealScreen = () => {
             placeholder="제한 조치에 대한 의견을 적어 주세요."
             description="최대 500자까지 입력할 수 있어요"
             maxLength={APPEAL_MAX_LENGTH}
+            limitInput={false}
+            status={isContentTooLong ? 'error' : undefined}
             maxLines={APPEAL_MAX_LINES}
           />
         </View>
@@ -222,7 +226,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
-  // 내용이 짧을 때도 화면을 채워서 footer가 맨 아래에 붙게 한다
+  // 내용이 짧을 때도 화면을 채워서 footer가 맨 아래에 붙게 한다.
+  // 키보드가 올라오면 ScrollView가 줄어든 만큼 입력창과 버튼 사이 여백이 줄어
+  // 제출하기 버튼이 키보드 위로 올라온다
   scrollContent: {
     flexGrow: 1,
   },

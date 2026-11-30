@@ -35,6 +35,7 @@ import SettingAccountScreen from './features/setting/account/SettingAccountScree
 import SettingAccountWithdrawScreen from './features/setting/account/withdraw/SettingAccountWithdrawScreen';
 import SettingBlockScreen from './features/setting/block/SettingBlockScreen';
 import ReportScreen from './features/report/ReportScreen';
+import ReportResultScreen from './features/report/result/ReportResultScreen';
 import LetterDetailScreen from './features/letterbox/letter/detail/LetterDetailScreen';
 import StampDetailScreen from './features/letterbox/stamp/detail/StampDetailScreen';
 import NotificationScreen from './features/notification/NotificationScreen';
@@ -45,8 +46,14 @@ import CatalogScreen from './features/catalog/CatalogScreen';
 import OnboardingScreen from './features/onboarding/OnboardingScreen';
 import { useOnboardingStore } from './features/onboarding/useOnboardingStore';
 import WelcomeScreen from './features/auth/WelcomeScreen';
-import AccountRestrictedScreen from './features/auth/restricted/AccountRestrictedScreen';
-import AppealScreen from './features/auth/restricted/appeal/AppealScreen';
+import AccountRestrictedScreen from './features/sanction/restricted/AccountRestrictedScreen';
+import AppealScreen from './features/sanction/restricted/appeal/AppealScreen';
+import RestrictionLiftedScreen from './features/sanction/restricted/lifted/RestrictionLiftedScreen';
+import WarningNoticeScreen from './features/sanction/warning/WarningNoticeScreen';
+import AccountWithdrawnScreen from './features/sanction/banned/AccountWithdrawnScreen';
+import RejoinBlockedScreen from './features/sanction/banned/RejoinBlockedScreen';
+import useWarningCheck from './features/sanction/warning/hooks/useWarningCheck';
+import useRestrictionLiftCheck from './features/sanction/restricted/lifted/hooks/useRestrictionLiftCheck';
 import TermsScreen from './features/signup/terms/TermsScreen';
 import SignupScreen from './features/signup/SignupScreen';
 import SignupCompleteScreen from './features/signup/complete/SignupCompleteScreen';
@@ -420,6 +427,14 @@ const RootNavigator = ({ isSignedIn, showOnboarding }) => (
             animation: 'ios_from_right',
           }}
         />
+        {/* 신고 결과 · 운영정책 · 이용 정지 해제 안내. params: ReportResultScreen 참고 */}
+        <Stack.Screen
+          name="ReportResult"
+          component={ReportResultScreen}
+          options={{
+            animation: 'ios_from_right',
+          }}
+        />
         {/* 개발 빌드에서만 등록하는 컴포넌트 카탈로그 (프로필의 설정 버튼을 길게 눌러 진입) */}
         {__DEV__ && (
           <Stack.Screen
@@ -449,6 +464,11 @@ const RootNavigator = ({ isSignedIn, showOnboarding }) => (
           name="Signup"
           component={SignupScreen}
         />
+        {/* 재가입 제한 중인 소셜 계정으로 로그인했을 때. params: { rejoinAvailableAt } */}
+        <Stack.Screen
+          name="RejoinBlocked"
+          component={RejoinBlockedScreen}
+        />
       </Stack.Group>
     )}
   </Stack.Navigator>
@@ -471,12 +491,51 @@ const RestrictedNavigator = () => (
   </Stack.Navigator>
 );
 
+// 이용 제한이 풀리고 아직 해제 안내를 확인하지 않은 계정. 몽글 시작하기를 누르면 원래 화면(홈)으로 들어간다
+const RestrictionLiftedNavigator = () => (
+  <Stack.Navigator
+    screenOptions={{
+      headerShown: false,
+      gestureEnabled: false,
+    }}
+  >
+    <Stack.Screen name="RestrictionLifted" component={RestrictionLiftedScreen} />
+  </Stack.Navigator>
+);
+
+// 아직 확인하지 않은 경고 1회가 있는 계정. 확인을 누르면 원래 화면(홈)으로 돌아간다
+const WarningNavigator = () => (
+  <Stack.Navigator
+    screenOptions={{
+      headerShown: false,
+      gestureEnabled: false,
+    }}
+  >
+    <Stack.Screen name="WarningNotice" component={WarningNoticeScreen} />
+  </Stack.Navigator>
+);
+
+// 영구 정지로 탈퇴 처리돼서 로그아웃된 계정. 확인을 누르면 로그아웃한 상태의 원래 화면으로 돌아간다
+const AccountWithdrawnNavigator = () => (
+  <Stack.Navigator
+    screenOptions={{
+      headerShown: false,
+      gestureEnabled: false,
+    }}
+  >
+    <Stack.Screen name="AccountWithdrawn" component={AccountWithdrawnScreen} />
+  </Stack.Navigator>
+);
+
 export default function App() {
   const [isNavigationReady, setIsNavigationReady] = useState(false);
   const [isSplashVisible, setIsSplashVisible] = useState(true);
 
   const authStatus = useAuthStore(state => state.status);
   const restriction = useAuthStore(state => state.restriction);
+  const restrictionLifted = useAuthStore(state => state.restrictionLifted);
+  const warning = useAuthStore(state => state.warning);
+  const isAccountWithdrawn = useAuthStore(state => state.isAccountWithdrawn);
   const restoreSession = useAuthStore(state => state.restoreSession);
   const isAuthRestored = authStatus !== AUTH_STATUS.RESTORING;
 
@@ -495,6 +554,9 @@ export default function App() {
   useEffect(() => {
     void restoreOnboarding();
   }, [restoreOnboarding]);
+
+  useRestrictionLiftCheck();
+  useWarningCheck();
 
   // 로그아웃하면 이전 계정으로 받아 둔 데이터를 지운다.
   // 피드는 로그인하지 않아도 떠 있으므로, 지금 화면이 쓰는(로그인 전 상태로 새로 받는) 조회는 남긴다
@@ -549,6 +611,12 @@ export default function App() {
                 >
                   {isSignedIn && restriction ? (
                     <RestrictedNavigator />
+                  ) : isSignedIn && restrictionLifted ? (
+                    <RestrictionLiftedNavigator />
+                  ) : isSignedIn && warning ? (
+                    <WarningNavigator />
+                  ) : !isSignedIn && isAccountWithdrawn ? (
+                    <AccountWithdrawnNavigator />
                   ) : (
                     <RootNavigator
                       isSignedIn={isSignedIn}

@@ -25,7 +25,7 @@ const keyExtractor = item => String(item.feedId);
  * @param {React.ReactElement} emptyComponent 다 받았는데 글이 없을 때 보여 줄 화면
  * @param {(feedId) => void} onVisibleFeedChange 보이는 게시물이 바뀌었을 때 (보이는 탭일 때만 부른다)
  * @param {() => void} onBeforeRefresh 당겨서 새로고침을 시작하기 직전에 할 일
- * @param ref { scrollToTop }
+ * @param ref { scrollToTop, scrollToPost(index) }
  */
 const FeedPostList = forwardRef(
   (
@@ -54,8 +54,11 @@ const FeedPostList = forwardRef(
       ref,
       () => ({
         scrollToTop: () => listRef.current?.scrollToOffset({ offset: 0, animated: true }),
+        // index 번째 게시물이 보이도록 그 게시물의 스냅 위치로 스크롤한다
+        scrollToPost: index =>
+          listRef.current?.scrollToOffset({ offset: index * snapInterval, animated: true }),
       }),
-      []
+      [snapInterval]
     );
 
     const { isPullRefreshing, handleRefresh } = usePullRefresh({

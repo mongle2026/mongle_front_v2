@@ -4,7 +4,11 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import {
+  StackActions,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 
 
 import TopSubNavigation from '../../shared/components/navigation/topnavigation/TopSubNavigation';
@@ -18,6 +22,8 @@ import TextField from '../../shared/components/input/TextField';
 import { useKeyboardHeight } from '../../shared/hooks/useFloatingBottomOffset';
 import useScrollFocusedFieldToCenter from '../../shared/hooks/useScrollFocusedFieldToCenter';
 import { getApiErrorMessage } from '../../shared/api/client';
+import { MAIN_TAB_ROUTES } from '../../shared/components/navigation/bottomnavigation/routeNames';
+import { useReportedFeedStore } from '../feed/store/useReportedFeedStore';
 import { useGlobalOverlay } from '../../shared/providers/GlobalOverlayProvider';
 
 import { colors } from '../../shared/styles/color';
@@ -45,10 +51,17 @@ const ALREADY_REPORTED_TARGET_NAME = {
 };
 const ETC_REASON_MAX_LINES = 4;
 
+// 신고 후 함께 닫는 상세 화면 (신고 대상 종류 → 상세 화면 route 이름)
+const DETAIL_ROUTE_NAME_BY_TYPE = {
+  [REPORT_TARGET_TYPE.FEED]: 'FeedDetail',
+  [REPORT_TARGET_TYPE.LETTER]: 'LetterDetail',
+};
+
 // 피드 · 댓글 · 편지 · 사용자 신고 화면.
 // params: { type: REPORT_TARGET_TYPE, targetId, userCode, profileImageUrl, preview, toastBottomOffset }
 // targetId: 피드 · 댓글 · 편지는 id, 사용자는 publicId
-// toastBottomOffset: 돌아간 화면에서 결과 Toast 를 띄울 높이 (그 화면의 다른 Toast 와 같은 위치)
+// toastBottomOffset: 돌아간 화면에서 결과 Toast 를 띄울 높이 (그 화면의 다른 Toast 와 같은 위치).
+//   피드 · 편지 신고로 상세까지 닫고 돌아갈 때는 쓰지 않는다
 const ReportScreen = () => {
   const navigation = useNavigation();
   const { params } = useRoute();
@@ -66,18 +79,59 @@ const ReportScreen = () => {
   // 실패 토스트를 신고하기 버튼 위에 띄우려고 footer 높이를 잰다
   const [footerHeight, setFooterHeight] = useState(0);
 
+  const insets = useSafeAreaInsets();
+
+  // 피드 상세 · 편지 상세에서 그 피드 · 편지를 신고했으면 상세까지 닫고,
+  // 상세에 들어오기 바로 전 화면(피드 홈 · 프로필 · 보관함 · 편지함 · 알림 등)으로 돌아간다.
+  // 그 화면들은 하단 안전영역 위에 Toast 를 띄우므로 결과 Toast 도 같은 높이에 띄운다
+  const leavesDetail = () => {
+    const detailRouteName = DETAIL_ROUTE_NAME_BY_TYPE[type];
+    if (!detailRouteName) return false;
+
+    const { routes, index } = navigation.getState();
+
+    return index >= 2 && routes[index - 1]?.name === detailRouteName;
+  };
+
+  // 상세를 닫고 돌아갈 화면이 피드 홈인지. 하단 탭 상태가 아직 없으면 첫 탭(피드)이다
+  const returnsToFeedHome = () => {
+    const { routes, index } = navigation.getState();
+    const previousRoute = routes[index - 2];
+
+    if (previousRoute?.name !== 'MainTabs') return false;
+
+    const tabState = previousRoute.state;
+    const activeTabName = tabState?.routes?.[tabState.index ?? 0]?.name ?? MAIN_TAB_ROUTES.FEED;
+
+    return activeTabName === MAIN_TAB_ROUTES.FEED;
+  };
+
+  const setReportedFeedId = useReportedFeedStore(state => state.setReportedFeedId);
+
   const { report, isReporting } = useReport({
     // 이전 화면으로 돌아가서 결과를 Toast로 알린다.
     // 이미 신고한 대상이면 서버가 다시 저장하지 않고 isAlreadyReported: true 로 응답한다
     onSuccess: data => {
-      navigation.goBack();
+      let resultToastBottomOffset = toastBottomOffset;
+
+      if (leavesDetail()) {
+        // 피드 홈으로 돌아가면 신고한 글을 위로 넘기고 다음 글을 보여준다
+        if (type === REPORT_TARGET_TYPE.FEED && returnsToFeedHome()) {
+          setReportedFeedId(targetId);
+        }
+
+        navigation.dispatch(StackActions.pop(2));
+        resultToastBottomOffset = insets.bottom;
+      } else {
+        navigation.goBack();
+      }
 
       if (data?.isAlreadyReported) {
         showToast({
           message: `이미 신고한 ${ALREADY_REPORTED_TARGET_NAME[type] ?? '내용'}예요.`,
           icon: 'info',
           iconColor: colors.fgInfoInverted,
-          bottomOffset: toastBottomOffset,
+          bottomOffset: resultToastBottomOffset,
         });
         return;
       }
@@ -86,7 +140,7 @@ const ReportScreen = () => {
         message: '신고가 접수됐어요.',
         icon: 'check',
         iconColor: colors.fgPositiveInverted,
-        bottomOffset: toastBottomOffset,
+        bottomOffset: resultToastBottomOffset,
       });
     },
     onError: error => {
@@ -103,9 +157,12 @@ const ReportScreen = () => {
   const [etcReason, setEtcReason] = useState('');
 
   const isEtcSelected = selectedReason === REPORT_REASON.ETC;
-  // 기타는 사유를 적어야 신고할 수 있다
+  const isEtcReasonTooLong = etcReason.length > ETC_REASON_MAX_LENGTH;
+  // 기타는 사유를 적어야 하고, 최대 글자 수를 넘으면 신고할 수 없다
   const canReport =
-    selectedReason !== null && (!isEtcSelected || etcReason.trim().length > 0);
+    selectedReason !== null &&
+    (!isEtcSelected ||
+      (etcReason.trim().length > 0 && !isEtcReasonTooLong));
 
   const handlePressReason = reason => {
     setSelectedReason(previous => (previous === reason ? null : reason));
@@ -123,7 +180,6 @@ const ReportScreen = () => {
     });
   };
 
-  const insets = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight();
 
   const isKeyboardVisible = keyboardHeight > 0;
@@ -179,7 +235,7 @@ const ReportScreen = () => {
           <View style={styles.titleArea}>
             <Text style={styles.title}>신고 사유를 선택해 주세요</Text>
             <Text style={styles.description}>
-              신고 내용은 운영 정책에 따라 검토 후 처리돼요.
+              {'신고 내용은 운영정책에 따라 검토돼요.\n신고 사실은 상대방에게 알려지지 않아요.'}
             </Text>
           </View>
 
@@ -214,6 +270,8 @@ const ReportScreen = () => {
               placeholder="신고 사유를 입력해 주세요"
               description="최대 200자까지 입력할 수 있어요"
               maxLength={ETC_REASON_MAX_LENGTH}
+              limitInput={false}
+              status={isEtcReasonTooLong ? 'error' : undefined}
               maxLines={ETC_REASON_MAX_LINES}
             />
           )}
