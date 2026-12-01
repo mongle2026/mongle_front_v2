@@ -9,7 +9,7 @@ import usePressAnimation from '../../hooks/usePressAnimation';
 import { colors, shadow } from '../../styles/color';
 import { gap, padding, radius } from '../../styles/token';
 import { typo } from '../../styles/typo';
-import Icon, { renderIcon } from '../icon';
+import Icon, { renderIcon } from '../icon/Icon';
 
 const TOGGLE_ICON_SIZE = 16;
 const ACTION_ICON_SIZE = 20;
@@ -62,6 +62,9 @@ const ExpandedActionButton = memo(
 
 ExpandedActionButton.displayName = 'ExpandedActionButton';
 
+/**
+ * @deprecated Figma에서 BottomNavigation 가운데 글쓰기 버튼으로 대체됐다. navigation/bottomnavigation/WriteMenu.jsx 를 쓴다.
+ */
 const FAB = ({
   onFeedPress,
   onLetterPress,

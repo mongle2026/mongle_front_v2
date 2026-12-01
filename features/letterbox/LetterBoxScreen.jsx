@@ -9,7 +9,7 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 
-import WriteFab, { DEFAULT_WRITE_FAB_HEIGHT } from '../../shared/components/action/WriteFab';
+import { BOTTOM_NAVIGATION_OVERFLOW } from '../../shared/components/navigation/bottomnavigation/BottomNavigation';
 import Empty from '../../shared/components/content/Empty';
 import TopNavigation from '../../shared/components/navigation/topnavigation/TopNavigation';
 import { LETTER_BOX_TAB, LETTER_TOP_NAVIGATION_TABS } from './constants';
@@ -112,7 +112,8 @@ const LetterBoxScreen = ({ navigation }) => {
     if (isSignedIn) prefetchStampBox(queryClient, { userId });
   }, [isSignedIn, queryClient, userId]);
 
-  const [fabHeight, setFabHeight] = useState(DEFAULT_WRITE_FAB_HEIGHT);
+  // 하단 탭의 볼록한 부분이 목록 아래를 이만큼 가린다
+  const fabHeight = BOTTOM_NAVIGATION_OVERFLOW;
 
   const handlePressBell = useCallback(() => {
     navigation.navigate('Notification');
@@ -143,7 +144,7 @@ const LetterBoxScreen = ({ navigation }) => {
         />
       </SafeAreaView>
 
-      {/* 로그인하지 않았으면 편지 탭은 필터 Tabs 아래에, 우표 탭은 바로 엠티뷰를 보여준다. 작성 FAB 은 남겨 두고 누르면 로그인 안내 Dialog 를 띄운다 */}
+      {/* 로그인하지 않았으면 편지 탭은 필터 Tabs 아래에, 우표 탭은 바로 엠티뷰를 보여준다. 하단 탭 글쓰기 버튼을 누르면 로그인 안내 Dialog 를 띄운다 */}
       <Animated.View style={[styles.content, tabSwitchStyle]}>
         <TabLayer isActive={isLetterTab}>
           <LetterSection
@@ -173,7 +174,6 @@ const LetterBoxScreen = ({ navigation }) => {
         )}
       </Animated.View>
 
-      <WriteFab navigation={navigation} expandedLabel="편지함 더 둘러보기" onHeightChange={setFabHeight} />
     </View>
   );
 };
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
   hiddenLayer: {
     opacity: 0,
   },
-  // FAB 에 가려지는 높이(paddingBottom)를 빼고 가운데에 둔다
+  // 하단 탭에 가려지는 높이(paddingBottom)를 빼고 가운데에 둔다
   loginEmpty: {
     flex: 1,
     justifyContent: 'center',

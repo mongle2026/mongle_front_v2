@@ -171,6 +171,9 @@ const WriteFabCoachmarkContent = memo(({
 WriteFabCoachmarkContent.displayName = 'WriteFabCoachmarkContent';
 
 /**
+ * @deprecated Figma에서 BottomNavigation 가운데 글쓰기 버튼(Open=true 일 때 WriteMenu)으로 대체됐다.
+ * navigation/bottomnavigation/WriteMenu.jsx 를 쓴다. 지금은 사용처가 없다.
+ *
  * 화면 하단에 떠 있는 작성 FAB (편지 작성 / 피드 작성).
  * 열리면 Dim이 BottomNavigation까지 덮도록 전역 오버레이(WindowOverlay)로 옮겨 렌더링한다.
  *
