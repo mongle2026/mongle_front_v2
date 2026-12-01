@@ -14,7 +14,7 @@ import Tabs, { TABS_BOTTOM_FADE_HEIGHT } from '../../shared/components/navigatio
 import { colors } from '../../shared/styles/color';
 import { gap, padding } from '../../shared/styles/token';
 
-import InfoBanner from './components/InfoBanner';
+import InfoBanner from '../../shared/components/content/InfoBanner';
 import NotificationListItem from './components/NotificationListItem';
 import { NOTIFICATION_TYPE } from './constants';
 import useNotifications from './hooks/useNotifications';

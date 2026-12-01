@@ -129,12 +129,14 @@ const TextField = ({
       </View>
 
       <View style={styles.description}>
-        <Text style={[styles.descriptionText, { color: descriptionColor }]}>
-          {description}
-        </Text>
+        {description != null && (
+          <Text style={[styles.descriptionText, styles.descriptionLabel, { color: descriptionColor }]}>
+            {description}
+          </Text>
+        )}
 
         {showCounter && (
-          <Text style={[styles.descriptionText, { color: counterColor }]}>
+          <Text style={[styles.descriptionText, styles.counter, { color: counterColor }]}>
             {`${value?.length ?? 0}/${maxLength}`}
           </Text>
         )}
@@ -202,6 +204,18 @@ const styles = StyleSheet.create({
 
   descriptionText: {
     ...typo.suitCaptionMedium600,
+  },
+
+  // 설명이 길어도 카운터를 밀어내지 않게 남은 폭만 쓴다
+  descriptionLabel: {
+    flex: 1,
+    minWidth: 0,
+  },
+
+  // 설명이 없을 때도 카운터는 오른쪽 끝에 둔다
+  counter: {
+    marginLeft: 'auto',
+    flexShrink: 0,
   },
 });
 

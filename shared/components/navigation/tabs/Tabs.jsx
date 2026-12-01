@@ -19,6 +19,8 @@ const DEFAULT_TABS = ['탭1', '탭2', '탭3', '탭4', '탭5', '탭6'];
 // 하단 그라데이션 높이. 아래 목록이 이 높이만큼 Tabs 밑으로 들어와야 그라데이션이 보인다
 export const TABS_BOTTOM_FADE_HEIGHT = padding.XL;
 
+const RIGHT_FADE_LOCATIONS = [0, 0.76533, 1];
+
 // 활성 칩 배경이 옆 탭으로 미끄러지는 시간 (글자색도 같은 속도로 바뀐다)
 const ACTIVE_TIMING = { duration: 260, easing: Easing.out(Easing.cubic) };
 
@@ -40,6 +42,12 @@ const Tabs = ({
   style,
 }) => {
   const fadeColors = [toTransparent(backgroundColor), backgroundColor];
+  // 오른쪽 페이드는 오른쪽 끝에서 23.467% 지점까지 77%로 짙게 남았다가 왼쪽 끝에서 투명해진다
+  const rightFadeColors = [
+    toTransparent(backgroundColor),
+    `${backgroundColor.slice(0, 7)}c4`,
+    backgroundColor,
+  ];
 
   const [showRightFade, setShowRightFade] = useState(false);
   const scrollRef = useRef({ layoutWidth: 0, contentWidth: 0, x: 0 });
@@ -184,7 +192,8 @@ const Tabs = ({
       {showRightFade && (
         <LinearGradient
           pointerEvents="none"
-          colors={fadeColors}
+          colors={rightFadeColors}
+          locations={RIGHT_FADE_LOCATIONS}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={styles.rightFade}

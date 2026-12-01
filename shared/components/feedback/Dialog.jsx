@@ -93,9 +93,7 @@ const styles = StyleSheet.create({
   },
   title: {
     alignSelf: 'stretch',
-    ...typo.suitTitleLarge,
-    fontSize: 20,
-    lineHeight: 30,
+    ...typo.suitTitleMedium,
     color: colors.fgNeutralSecondary,
     textAlign: 'center',
   },

@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: padding.XL,
-    backgroundColor: colors.bgSurface,
+    backgroundColor: colors.fillSurface,
   },
 
   label: {

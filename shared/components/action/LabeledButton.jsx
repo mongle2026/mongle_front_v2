@@ -9,11 +9,11 @@ import {
 import { colors } from '../../styles/color';
 import { gap, padding, radius } from '../../styles/token';
 import { typo } from '../../styles/typo';
-import { renderIcon as renderIconProp } from '../icon';
+import { renderIcon as renderIconProp } from '../icon/Icon';
 
 const SIZE_CONFIG = {
   S: {
-    iconSize: 12,
+    iconSize: 16,
     typography: typo.suitCaptionMedium400,
     containerStyle: {
       paddingVertical: padding.XS,
@@ -22,7 +22,7 @@ const SIZE_CONFIG = {
   },
 
   M: {
-    iconSize: 22,
+    iconSize: 24,
     typography: typo.suitBodyMedium400,
     containerStyle: {
       padding: padding.M,

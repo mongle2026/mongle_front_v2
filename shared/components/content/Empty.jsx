@@ -24,7 +24,7 @@ import { colors } from '../../styles/color';
 import { gap, padding } from '../../styles/token';
 import { typo } from '../../styles/typo';
 import { FONT } from '../../styles/fontType';
-import Icon from '../icon';
+import Icon from '../icon/Icon';
 
 const ALERT_ICON_SIZE = 24;
 
@@ -150,7 +150,7 @@ const Empty = ({
 
         {body ? (
           <Text
-            style={[styles.body, isAlert && styles.alertBody]}
+            style={styles.body}
           >
             {body}
           </Text>
@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
   body: {
     ...typo.suitBodyLarge400,
 
-    color: colors.fgNeutralQuaternary,
+    color: colors.fgNeutralTertiary,
     textAlign: 'center',
   },
 
@@ -228,10 +228,6 @@ const styles = StyleSheet.create({
 
   warningTitle: {
     color: colors.fgNeutralPrimary,
-  },
-
-  alertBody: {
-    color: colors.fgNeutralTertiary,
   },
 
   // Button 기본 alignSelf(flex-start)를 덮어써 가운데 정렬

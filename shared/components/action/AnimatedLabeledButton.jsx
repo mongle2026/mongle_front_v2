@@ -6,7 +6,7 @@ import * as Haptics from 'expo-haptics';
 
 import { colors } from '../../styles/color';
 import LabeledButton from './LabeledButton';
-import { renderIcon } from '../icon';
+import { renderIcon } from '../icon/Icon';
 
 export const ANIMATION_TYPE = Object.freeze({
   LIKE: 'LIKE',
@@ -47,7 +47,7 @@ const AnimatedLabeledButton = forwardRef(
 
       animationType = ANIMATION_TYPE.LIKE,
 
-      size = 'S',
+      size = 'M',
 
       disabled = false,
       onPress,

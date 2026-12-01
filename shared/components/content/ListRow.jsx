@@ -13,6 +13,7 @@ import {
   BUTTON_VARIANT,
 } from '../action/Button';
 import { FONT } from '../../styles/fontType';
+import Icon from '../icon/Icon';
 
 import { colors } from '../../styles/color';
 import { gap, padding, radius } from '../../styles/token';
@@ -28,6 +29,9 @@ export const LIST_ROW_TYPE = Object.freeze({
 const { RECIPIENT, MUSIC, BUTTON } = LIST_ROW_TYPE;
 
 const DEFAULT_BUTTON_TEXT = '버튼';
+
+// music 재생 버튼: 아이콘 14 + padding XS × 2 = 22 원형
+const PLAY_ICON_SIZE = 14;
 
 const ListRow = ({
   type = RECIPIENT,
@@ -47,6 +51,9 @@ const ListRow = ({
   // music
   title,
   artist,
+  // 있으면 오른쪽에 재생 버튼을 보인다. isPlaying 이면 일시정지 아이콘
+  onPressPlay,
+  isPlaying = false,
 
   onPress,
 
@@ -113,6 +120,26 @@ const ListRow = ({
           </View>
         )}
 
+        {type === MUSIC && onPressPlay && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={isPlaying ? '일시정지' : '미리 듣기'}
+            onPress={onPressPlay}
+            hitSlop={11}
+            style={({ pressed }) => [
+              styles.playButton,
+              pressed && styles.playButtonPressed,
+            ]}
+          >
+            <Icon
+              name={isPlaying ? 'pause' : 'play'}
+              variant="filled"
+              size={PLAY_ICON_SIZE}
+              color={colors.fgNeutralPrimary}
+            />
+          </Pressable>
+        )}
+
         {isButton && (
           <Button
             variant={BUTTON_VARIANT.WEAK}
@@ -129,6 +156,17 @@ const ListRow = ({
 };
 
 const styles = StyleSheet.create({
+  playButton: {
+    padding: padding.XS,
+    borderRadius: radius[999],
+    backgroundColor: colors.bgBase,
+    flexShrink: 0,
+  },
+
+  playButtonPressed: {
+    opacity: 0.6,
+  },
+
   container: {
     width: '100%',
     paddingHorizontal: padding.XS,
@@ -166,7 +204,7 @@ const styles = StyleSheet.create({
   secondaryText: {
     ...typo.suitCaptionMedium400,
     alignSelf: 'stretch',
-    color: colors.fgNeutralQuaternary,
+    color: colors.fgNeutralTertiary,
   },
 
   meButton: {

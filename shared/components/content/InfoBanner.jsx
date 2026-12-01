@@ -2,10 +2,10 @@ import React, { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 
-import { colors } from '../../../shared/styles/color';
-import { padding, gap } from '../../../shared/styles/token';
-import { typo } from '../../../shared/styles/typo';
-import Icon from '../../../shared/components/icon';
+import { colors } from '../../styles/color';
+import { padding, gap } from '../../styles/token';
+import { typo } from '../../styles/typo';
+import Icon from '../icon/Icon';
 
 const DEFAULT_LABEL = '최근 30일 동안의 알림만 확인할 수 있어요.';
 

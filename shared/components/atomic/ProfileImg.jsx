@@ -10,6 +10,8 @@ const PROFILE_IMG_SIZE = {
   S: 24,
   M: 32,
   L: 40,
+  // 프로필 편집 화면 가운데 큰 사진
+  XXL: 104,
 };
 
 const PROFILE_IMG_RADIUS = {
@@ -17,6 +19,7 @@ const PROFILE_IMG_RADIUS = {
   M: radius.S,
   // 짧은 변 40이라 기준대로면 M이지만, ListRow 배경(XL) 안에서 덜 둥글게 보이도록 S
   L: radius.S,
+  XXL: radius.XL,
 };
 
 const ProfileImg = ({

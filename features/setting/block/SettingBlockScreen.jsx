@@ -12,7 +12,7 @@ import { resolveMediaUri } from '../../../shared/utils/media';
 
 import { colors } from '../../../shared/styles/color';
 
-import InfoBanner from '../../notification/components/InfoBanner';
+import InfoBanner from '../../../shared/components/content/InfoBanner';
 import useUserBlock from '../../block/hooks/useUserBlock';
 import useBlockedUsers from '../../block/hooks/useBlockedUsers';
 

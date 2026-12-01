@@ -31,7 +31,7 @@ import LetterDetailContent from '../../letterbox/letter/detail/components/Letter
 import StampBoxItem from '../../letterbox/stamp/home/components/StampBoxItem';
 
 // notification
-import InfoBanner from '../../notification/components/InfoBanner';
+import InfoBanner from '../../../shared/components/content/InfoBanner';
 import NotificationListItem from '../../notification/components/NotificationListItem';
 import { NOTIFICATION_STATUS, NOTIFICATION_TYPE, REPORT_TARGET_TYPE } from '../../notification/constants';
 
@@ -342,7 +342,7 @@ const WriteSection = () => {
       <Specimen name="ListRow" note="recipient / recipient(나) / music · pressed / button" contentStyle={stretch}>
         <ListRow imageUri={SAMPLE_IMAGE_URI} nickname="동글" userId="dongle" onPress={noop} />
         <ListRow imageUri={SAMPLE_IMAGE_URI} nickname="몽글" userId="mongle" isMe isPressed onPress={noop} />
-        <ListRow type={LIST_ROW_TYPE.MUSIC} imageUri={SAMPLE_IMAGE_URI} title="노래 제목" artist="아티스트" onPress={noop} />
+        <ListRow type={LIST_ROW_TYPE.MUSIC} imageUri={SAMPLE_IMAGE_URI} title="노래 제목" artist="아티스트" onPress={noop} onPressPlay={noop} />
         <ListRow type={LIST_ROW_TYPE.BUTTON} imageUri={SAMPLE_IMAGE_URI} nickname="닉네임" userId="userCode" onPress={noop} onPressButton={noop} />
       </Specimen>
 

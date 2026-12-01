@@ -12,7 +12,7 @@ import { typo } from '../../styles/typo';
 
 import MusicCoverImg from '../atomic/MusicCoverImg';
 import FontFallbackText from '../atomic/FontFallbackText';
-import Icon from '../icon';
+import Icon from '../icon/Icon';
 
 const TITLE_TYPOGRAPHY = Object.freeze({
   [FONT.KYOBO]: typo.kyoboBodyLarge,
@@ -184,7 +184,10 @@ const styles = StyleSheet.create({
   playButton: {
     justifyContent: 'center',
     alignItems: 'center',
-    padding: padding.L,
+    // 아이콘 20 + padding M × 2 = 36 이지만 Figma 최소 크기 40 에 맞춘다
+    minWidth: 40,
+    minHeight: 40,
+    padding: padding.M,
     borderRadius: radius[999],
     backgroundColor: colors.fillNeutralWeak,
   },

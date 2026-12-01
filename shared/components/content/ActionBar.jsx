@@ -141,7 +141,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
 
     paddingVertical: padding.XS,
-    paddingHorizontal: padding.L,
+    paddingLeft: padding.L,
+    paddingRight: padding.M,
 
     backgroundColor: colors.bgSurface,
   },
@@ -152,7 +153,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
 
-    color: colors.fgNeutralTertiary,
+    color: colors.fgNeutralQuaternary,
     textAlign: 'justify',
   },
 
