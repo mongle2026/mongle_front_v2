@@ -7,8 +7,8 @@ import Animated, {
 } from 'react-native-reanimated';
 
 
-import ButtonText from '../action/ButtonText';
-import Icon from '../icon';
+import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../action/Button';
+import Icon from '../icon/Icon';
 
 import { colors, shadow } from '../../styles/color';
 import { padding, gap, radius } from '../../styles/token';
@@ -104,10 +104,13 @@ const Toast = ({
               </Text>
 
               {buttonText && onPressButton && (
-                <ButtonText
-                  text={buttonText}
+                <Button
+                  variant={BUTTON_VARIANT.PLAIN_WEAK}
+                  size={BUTTON_SIZE.M}
                   onPress={onPressButton}
-                />
+                >
+                  {buttonText}
+                </Button>
               )}
             </Animated.View>
           </View>

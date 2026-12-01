@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 
 
-import IconButton from '../../../../shared/components/action/IconButton';
+import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../../../shared/components/action/Button';
 import LabeledButton from '../../../../shared/components/action/LabeledButton';
 import ProfileImg from '../../../../shared/components/atomic/ProfileImg';
 import FontFallbackText from '../../../../shared/components/atomic/FontFallbackText';
@@ -173,10 +173,10 @@ const Comment = ({
             collapsable={false}
             style={styles.menuButton}
           >
-            <IconButton
-              size="S"
+            <Button
+              variant={BUTTON_VARIANT.PLAIN_WEAK}
+              size={BUTTON_SIZE.S}
               icon="kebab"
-              color={colors.fgNeutralQuaternary}
               onPress={handlePressMenu}
               accessibilityLabel="댓글 메뉴"
             />
@@ -262,10 +262,10 @@ const styles = StyleSheet.create({
     width: '100%',
   },
 
-  // IconButton S 크기 (아이콘 14 + padding XS * 2)
+  // 메뉴 버튼(Button Icon S) 크기
   menuPlaceholder: {
-    width: 14 + padding.XS * 2,
-    height: 14 + padding.XS * 2,
+    width: 28,
+    height: 28,
     marginLeft: 'auto',
   },
 

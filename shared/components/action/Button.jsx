@@ -14,8 +14,11 @@ import { padding, radius } from '../../styles/token';
 import { typo } from '../../styles/typo';
 import { FONT, normalizeFont } from '../../styles/fontType';
 import FontFallbackText from '../atomic/FontFallbackText';
+import { renderIcon } from '../icon/Icon';
 
-// Figma 컴포넌트: action/TextButton (type × size × font)
+// Figma 컴포넌트: action/Button (type × size × font × content)
+// content 는 icon prop 이 있으면 Icon, 없으면 Text 다.
+// 지난 IconButton · ButtonText 는 Content=Icon, Type=Plain/PlainWeak 로 합쳐졌다.
 export const BUTTON_VARIANT = Object.freeze({
   SOLID: 'Solid',
   GHOST: 'Ghost',
@@ -23,6 +26,9 @@ export const BUTTON_VARIANT = Object.freeze({
   CRITICAL: 'Critical',
   INFO_WEAK: 'InfoWeak',
   DISABLED: 'Disabled',
+  // 배경 · 테두리가 없는 버튼. 글자(아이콘) 색만 다르다
+  PLAIN: 'Plain',
+  PLAIN_WEAK: 'PlainWeak',
 });
 
 export const BUTTON_SIZE = Object.freeze({
@@ -39,6 +45,8 @@ const {
   CRITICAL,
   INFO_WEAK,
   DISABLED,
+  PLAIN,
+  PLAIN_WEAK,
 } = BUTTON_VARIANT;
 
 const { S, M, L, XL } = BUTTON_SIZE;
@@ -77,6 +85,18 @@ const SIZE_STYLES = {
 };
 
 const resolveSize = size => (SIZE_STYLES[size] ? size : S);
+
+/**
+ * Content=Icon 크기. 정사각형이고 아이콘을 가운데에 둔다.
+ * S 28 · 아이콘 20 / M 36 · 24 / L 44 · 28 / XL 52 · 32
+ * 라운딩은 Text 와 같다. hitSlop 으로 터치 영역을 44 에 맞춘다
+ */
+const ICON_SIZE_STYLES = {
+  [S]: { box: 28, iconSize: 20, borderRadius: radius.S, hitSlop: 8 },
+  [M]: { box: 36, iconSize: 24, borderRadius: radius.S, hitSlop: 4 },
+  [L]: { box: 44, iconSize: 28, borderRadius: radius.M, hitSlop: 0 },
+  [XL]: { box: 52, iconSize: 32, borderRadius: radius.XL, hitSlop: 0 },
+};
 
 /**
  * Font + Size typography
@@ -150,7 +170,7 @@ const VARIANT_STYLES = {
     },
 
     text: {
-      color: colors.fgNeutralSecondary,
+      color: colors.fgNeutralPrimary,
     },
   },
 
@@ -186,6 +206,28 @@ const VARIANT_STYLES = {
       color: colors.fgDisabled,
     },
   },
+
+  [PLAIN]: {
+    container: {
+      backgroundColor: 'transparent',
+      borderWidth: 0,
+    },
+
+    text: {
+      color: colors.fgNeutralPrimary,
+    },
+  },
+
+  [PLAIN_WEAK]: {
+    container: {
+      backgroundColor: 'transparent',
+      borderWidth: 0,
+    },
+
+    text: {
+      color: colors.fgNeutralQuaternary,
+    },
+  },
 };
 
 /**
@@ -197,6 +239,9 @@ const PRESSED_CONTAINER_STYLES = {
   [WEAK]: { backgroundColor: colors.fillNeutralWeakPress },
   [CRITICAL]: { backgroundColor: colors.fillCriticalStrongPress },
   [INFO_WEAK]: { backgroundColor: colors.fillInfoWeakPress },
+  // 배경이 없어 press 색 대신 흐려지게 한다
+  [PLAIN]: { opacity: 0.6 },
+  [PLAIN_WEAK]: { opacity: 0.6 },
 };
 
 // variant 가 바뀔 때(예: 팔로우 Solid → 팔로잉 Ghost) 이전 모습이 이 시간 동안 흐려지며 새 모습으로 넘어간다
@@ -212,6 +257,11 @@ const resolveVariant = variant => {
 
 export const Button = ({
   children,
+
+  // 'share' · { name, variant } · 완성된 엘리먼트. 있으면 Content=Icon 으로 그린다
+  icon,
+  // 아이콘 색을 type 색 대신 쓸 때 (사진 위 흰 아이콘 등)
+  iconColor,
 
   variant = SOLID,
   size,
@@ -236,7 +286,15 @@ export const Button = ({
   const currentFont = resolveFont(currentVariant, currentSize, font);
 
   const variantStyle = VARIANT_STYLES[currentVariant];
-  const sizeStyle = SIZE_STYLES[currentSize];
+  const isIconContent = icon != null;
+  const iconSizeStyle = ICON_SIZE_STYLES[currentSize];
+  const sizeStyle = isIconContent
+    ? {
+      width: iconSizeStyle.box,
+      height: iconSizeStyle.box,
+      borderRadius: iconSizeStyle.borderRadius,
+    }
+    : SIZE_STYLES[currentSize];
 
   const typographyStyle =
     TYPOGRAPHY_STYLES[currentSize][currentFont] ??
@@ -284,7 +342,7 @@ export const Button = ({
 
   // 테두리가 있는 variant(Ghost)도 Figma 처럼 테두리를 안쪽에 그려, 다른 variant 와 크기를 같게 맞춘다
   const borderWidth = variantStyle.container.borderWidth ?? 0;
-  const sizeWithBorderStyle = borderWidth > 0
+  const sizeWithBorderStyle = borderWidth > 0 && !isIconContent
     ? {
       ...sizeStyle,
       paddingHorizontal: sizeStyle.paddingHorizontal - borderWidth,
@@ -302,6 +360,7 @@ export const Button = ({
       }}
       disabled={!isPressable}
       onPress={isPressable ? onPress : undefined}
+      hitSlop={props.hitSlop ?? (isIconContent ? iconSizeStyle.hitSlop : undefined)}
       style={state => [
         styles.container,
         sizeWithBorderStyle,
@@ -313,17 +372,34 @@ export const Button = ({
       ]}
     >
       {/* 로딩 중에도 글자 자리를 그대로 두어 버튼 크기가 바뀌지 않게 한다 */}
-      <FontFallbackText
-        numberOfLines={1}
-        style={[
-          typographyStyle,
-          variantStyle.text,
-          textStyle,
-          loading && styles.hidden,
-        ]}
-      >
-        {children}
-      </FontFallbackText>
+      {isIconContent ? (
+        <View
+          pointerEvents="none"
+          style={[
+            { width: iconSizeStyle.iconSize, height: iconSizeStyle.iconSize },
+            loading && styles.hidden,
+          ]}
+        >
+          {renderIcon(icon, {
+            size: iconSizeStyle.iconSize,
+            color: isDisabled
+              ? colors.fgDisabled
+              : iconColor ?? variantStyle.text.color,
+          })}
+        </View>
+      ) : (
+        <FontFallbackText
+          numberOfLines={1}
+          style={[
+            typographyStyle,
+            variantStyle.text,
+            textStyle,
+            loading && styles.hidden,
+          ]}
+        >
+          {children}
+        </FontFallbackText>
+      )}
 
       {loading && (
         <View style={styles.loadingLayer} pointerEvents="none">
@@ -331,7 +407,7 @@ export const Button = ({
         </View>
       )}
 
-      {transition && (
+      {transition && !isIconContent && (
         <VariantFadeOutLayer
           key={transition.id}
           id={transition.id}

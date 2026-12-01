@@ -4,9 +4,14 @@ import { Pressable } from 'react-native-gesture-handler';
 
 import { colors } from '../../styles/color';
 import { padding, radius } from '../../styles/token';
-import { renderIcon } from '../icon';
+import { renderIcon } from '../icon/Icon';
 
 // Figma 컴포넌트: action/IconButton (size S / M / L / XL / XXL)
+/**
+ * @deprecated Figma에서 action/Button 의 Content=Icon 으로 합쳐졌다.
+ * 새로 쓰지 말고 `<Button variant={BUTTON_VARIANT.PLAIN} icon="..." size={BUTTON_SIZE.M} />` 를 쓴다.
+ * 지금은 사용처가 없다.
+ */
 const IconButton = ({
   icon,
   color = colors.fgNeutralPrimary,

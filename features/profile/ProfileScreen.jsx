@@ -5,7 +5,6 @@ import { useNavigation } from '@react-navigation/native';
 
 
 import TopNavigation from '../../shared/components/navigation/topnavigation/TopNavigation';
-import IconButton from '../../shared/components/action/IconButton';
 import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../shared/components/action/Button';
 import useCurrentUser from '../../shared/hooks/useCurrentUser';
 import { useIsSignedIn } from '../../shared/auth/useAuthStore';
@@ -91,10 +90,11 @@ const ProfileScreen = () => {
           프로필 편집
         </Button>
 
-        <IconButton
-          size="XXL"
+        <Button
+          variant={BUTTON_VARIANT.PLAIN}
+          size={BUTTON_SIZE.L}
           icon={{ name: 'personlist', variant: 'filled' }}
-          color={colors.fgNeutralSecondary}
+          iconColor={colors.fgNeutralSecondary}
           accessibilityLabel="팔로우/팔로잉 목록"
           style={styles.personListButton}
           onPress={handlePressFollow}
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
 
-  // IconButton 을 뺀 나머지 폭을 채운다
+  // 목록 버튼을 뺀 나머지 폭을 채운다
   editButton: {
     flex: 1,
   },

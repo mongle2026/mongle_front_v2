@@ -13,16 +13,16 @@ import Animated, {
 import * as Haptics from 'expo-haptics';
 
 
-import IconButton from '../../../../shared/components/action/IconButton';
+import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../../../shared/components/action/Button';
 import Item from './Item';
 
 import { colors } from '../../../../shared/styles/color';
 import { padding } from '../../../../shared/styles/token';
 import { FONT, normalizeFont, } from '../../../../shared/styles/fontType';
 
-// Figma BottomBar/BottomBar: type=default · type=menu 모두 높이 38 (IconButton XL 기준).
+// Figma BottomBar/BottomBar: type=default · type=menu 모두 높이 36 (Button Icon M 기준).
 // 두 모드 높이를 같게 고정해 전환할 때 바와 그 위 내용이 들썩이지 않게 한다
-const BAR_HEIGHT = 38;
+const BAR_HEIGHT = 36;
 
 // 모드 전환: 폰트 선택은 오른쪽에서, 기본 아이콘은 왼쪽에서 살짝 밀려 들어온다
 const MODE_ENTER_DURATION = 220;
@@ -63,28 +63,31 @@ const BottomBarActions = ({
       <View style={styles.container}>
         {showLeftActions && (
           <>
-            <IconButton
-              size="XL"
+            <Button
+              variant={BUTTON_VARIANT.PLAIN}
+              size={BUTTON_SIZE.M}
               icon="camera"
-              color={colors.fgNeutralSecondary}
+              iconColor={colors.fgNeutralSecondary}
               onPress={onPressCamera}
               disabled={imageDisabled}
               accessibilityLabel="사진 촬영"
             />
 
-            <IconButton
-              size="XL"
+            <Button
+              variant={BUTTON_VARIANT.PLAIN}
+              size={BUTTON_SIZE.M}
               icon="image"
-              color={colors.fgNeutralSecondary}
+              iconColor={colors.fgNeutralSecondary}
               onPress={onPressImage}
               disabled={imageDisabled}
               accessibilityLabel="이미지 추가"
             />
 
-            <IconButton
-              size="XL"
+            <Button
+              variant={BUTTON_VARIANT.PLAIN}
+              size={BUTTON_SIZE.M}
               icon="font"
-              color={colors.fgNeutralSecondary}
+              iconColor={colors.fgNeutralSecondary}
               onPress={onPressFont}
               accessibilityLabel="폰트 선택"
             />
@@ -97,10 +100,10 @@ const BottomBarActions = ({
           entering={HIDE_KEYBOARD_ENTERING}
           exiting={HIDE_KEYBOARD_EXITING}
         >
-          <IconButton
-            size="L"
+          <Button
+            variant={BUTTON_VARIANT.PLAIN}
+            size={BUTTON_SIZE.M}
             icon="keyboard_hide"
-            color={colors.fgNeutralPrimary}
             onPress={onPressHideKeyboard}
             accessibilityLabel="키보드 숨기기"
           />
@@ -128,10 +131,10 @@ const FontSelector = ({
 
   return (
     <>
-      <IconButton
-        size="XL"
+      <Button
+        variant={BUTTON_VARIANT.PLAIN_WEAK}
+        size={BUTTON_SIZE.M}
         icon="chevron_left"
-        color={colors.fgNeutralQuaternary}
         onPress={onPressBack}
         accessibilityLabel="폰트 선택 닫기"
       />

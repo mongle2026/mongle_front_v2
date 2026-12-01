@@ -7,7 +7,7 @@ import { colors } from '../../../styles/color';
 import { gap, padding } from '../../../styles/token';
 import { typo } from '../../../styles/typo';
 
-import IconButton from '../../action/IconButton';
+import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../action/Button';
 import Item from './Item';
 
 const EMPTY_TABS = [];
@@ -68,10 +68,10 @@ const TopNavigation = ({
 
       {showButton && (
         <View>
-          <IconButton
-            size="XL"
+          <Button
+            variant={BUTTON_VARIANT.PLAIN}
+            size={BUTTON_SIZE.M}
             icon={icon}
-            color={colors.fgNeutralPrimary}
             onPress={onPressButton}
             onLongPress={onLongPressButton}
             accessibilityLabel={buttonAccessibilityLabel}

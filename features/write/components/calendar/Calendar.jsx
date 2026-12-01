@@ -20,7 +20,7 @@ import { padding } from '../../../../shared/styles/token';
 import { typo } from '../../../../shared/styles/typo';
 import { startOfDay } from '../../../../shared/utils/dateUtils';
 
-import IconButton from '../../../../shared/components/action/IconButton';
+import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../../../shared/components/action/Button';
 import Item, { CALENDAR_ITEM_SIZE } from './Item';
 import MonthPage from './MonthPage';
 import {
@@ -292,10 +292,11 @@ const Calendar = ({
     <View style={styles.container}>
       {/* month */}
       <View style={styles.month}>
-        <IconButton
-          size="M"
+        <Button
+          variant={BUTTON_VARIANT.PLAIN}
+          size={BUTTON_SIZE.S}
           icon="chevron_left"
-          color={colors.fgNeutralTertiary}
+          iconColor={colors.fgNeutralTertiary}
           onPress={handlePressPrevious}
           disabled={isFirstMonth}
           accessibilityLabel="이전 달"
@@ -306,10 +307,11 @@ const Calendar = ({
           {currentMonth.getMonth() + 1}월
         </Text>
 
-        <IconButton
-          size="M"
+        <Button
+          variant={BUTTON_VARIANT.PLAIN}
+          size={BUTTON_SIZE.S}
           icon="chevron_right"
-          color={colors.fgNeutralTertiary}
+          iconColor={colors.fgNeutralTertiary}
           onPress={handlePressNext}
           disabled={isLastMonth}
           accessibilityLabel="다음 달"

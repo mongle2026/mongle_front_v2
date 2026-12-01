@@ -10,11 +10,9 @@ import { typo } from '../../../shared/styles/typo';
 import { STAMPS } from '../../../shared/data/envelopeData';
 
 import AnimatedLabeledButton, { ANIMATION_TYPE } from '../../../shared/components/action/AnimatedLabeledButton';
-import ButtonText from '../../../shared/components/action/ButtonText';
 import ContainerButton from '../../../shared/components/action/ContainerButton';
 import { Dialog } from '../../../shared/components/feedback/Dialog';
 import FAB from '../../../shared/components/action/FAB';
-import IconButton from '../../../shared/components/action/IconButton';
 import LabeledButton from '../../../shared/components/action/LabeledButton';
 import ListControlBar from '../../../shared/components/action/ListControlBar';
 import SearchField from '../../../shared/components/action/SearchField';
@@ -78,10 +76,12 @@ const hasKyobo = (variant, size) =>
 const BUTTON_COLOR_NOTES = {
   [BUTTON_VARIANT.SOLID]: 'fillNeutralStrong · fgNeutralInverted',
   [BUTTON_VARIANT.GHOST]: 'stroke strokeNeutralPrimary · fgNeutralPrimary',
-  [BUTTON_VARIANT.WEAK]: 'fillNeutralWeak · fgNeutralSecondary',
+  [BUTTON_VARIANT.WEAK]: 'fillNeutralWeak · fgNeutralPrimary',
   [BUTTON_VARIANT.CRITICAL]: 'fillCriticalStrong · fgNeutralInverted',
   [BUTTON_VARIANT.INFO_WEAK]: 'fillInfoWeak · fgInfo',
   [BUTTON_VARIANT.DISABLED]: 'fillNeutralWeak · fgDisabled',
+  [BUTTON_VARIANT.PLAIN]: '배경 없음 · fgNeutralPrimary · 누르면 투명도 0.6',
+  [BUTTON_VARIANT.PLAIN_WEAK]: '배경 없음 · fgNeutralQuaternary · 누르면 투명도 0.6',
 };
 
 // 사이즈 스펙 표 (Button.jsx SIZE_STYLES / TYPOGRAPHY_STYLES 와 같은 값)
@@ -92,13 +92,12 @@ const BUTTON_SIZE_SPECS = [
   { size: 'XL', height: 52, padding: 'XXL', radius: 'XL', typo: 'labelXLargeStrong' },
 ];
 
-// IconButton 사이즈 스펙 (IconButton.jsx SIZE_STYLES 와 같은 값). button = icon + padding × 2
+// Button Content=Icon 사이즈 스펙 (Button.jsx ICON_SIZE_STYLES 와 같은 값). 정사각형 안 가운데에 아이콘
 const ICON_BUTTON_SIZE_SPECS = [
-  { size: 'S', icon: 14, padding: 'XS (4)', radius: 'XS (5)', button: 22, hitSlop: 11 },
-  { size: 'M', icon: 18, padding: 'S (6)', radius: 'S (8)', button: 30, hitSlop: 7 },
-  { size: 'L', icon: 20, padding: 'M (8)', radius: 'S (8)', button: 36, hitSlop: 4 },
-  { size: 'XL', icon: 22, padding: 'M (8)', radius: 'M (10)', button: 38, hitSlop: 3 },
-  { size: 'XXL', icon: 28, padding: 'M (8)', radius: 'M (10)', button: 44, hitSlop: 0 },
+  { size: 'S', icon: 20, radius: 'S (8)', button: 28, hitSlop: 8 },
+  { size: 'M', icon: 24, radius: 'S (8)', button: 36, hitSlop: 4 },
+  { size: 'L', icon: 28, radius: 'M (10)', button: 44, hitSlop: 0 },
+  { size: 'XL', icon: 32, radius: 'XL (12)', button: 52, hitSlop: 0 },
 ];
 
 const SpecLine = ({ label, value }) => (
@@ -131,7 +130,6 @@ const ActionSection = () => {
             </View>
             <View style={styles.sizeSpecCell}>
               <SpecLine label="height" value={String(spec.height)} />
-              <SpecLine label="padding" value={spec.padding} />
               <SpecLine label="radius" value={spec.radius} />
               <SpecLine label="font" value={spec.kyobo ? `${spec.typo} · 교보 ${spec.kyobo}` : spec.typo} />
             </View>
@@ -160,16 +158,15 @@ const ActionSection = () => {
         </Specimen>
       ))}
 
-      <Specimen name="IconButton · Size" note="배경 없음 · 아이콘 기본색 fgNeutralPrimary · 누르면 투명도 0.6" contentStyle={stretch} showSpec={false}>
+      <Specimen name="Button · Icon · Size" note="Content=Icon · 아이콘 색은 type 글자색 (Plain = fgNeutralPrimary)" contentStyle={stretch} showSpec={false}>
         {ICON_BUTTON_SIZE_SPECS.map((spec, index) => (
           <View key={spec.size} style={[styles.sizeRow, index > 0 && styles.sizeRowDivider]}>
             <Text style={styles.sizeName}>{spec.size}</Text>
             <View style={styles.sizeButtonCell}>
-              <IconButton icon={{ name: 'share', variant: 'filled' }} color={colors.fgNeutralPrimary} size={spec.size} onPress={noop} />
+              <Button variant={BUTTON_VARIANT.PLAIN} icon={{ name: 'share', variant: 'filled' }} size={spec.size} onPress={noop} />
             </View>
             <View style={styles.sizeSpecCell}>
               <SpecLine label="icon" value={spec.icon} />
-              <SpecLine label="padding" value={spec.padding} />
               <SpecLine label="radius" value={spec.radius} />
               <SpecLine label="button" value={`${spec.button} · hitSlop ${spec.hitSlop} (터치 44)`} />
             </View>
@@ -177,12 +174,15 @@ const ActionSection = () => {
         ))}
       </Specimen>
 
-      <Specimen name="IconButton · State" note="기본 / disabled (fgDisabled)">
+      <Specimen name="Button · Icon · Type" note="Plain / PlainWeak / Weak / Solid / disabled (fgDisabled)">
         {ICON_BUTTON_SIZE_SPECS.map(spec => (
           <View key={spec.size} style={styles.row}>
             <Text style={styles.sizeName}>{spec.size}</Text>
-            <IconButton icon={{ name: 'share', variant: 'filled' }} color={colors.fgNeutralPrimary} size={spec.size} onPress={noop} />
-            <IconButton icon={{ name: 'share', variant: 'filled' }} color={colors.fgNeutralPrimary} size={spec.size} disabled />
+            <Button variant={BUTTON_VARIANT.PLAIN} icon={{ name: 'share', variant: 'filled' }} size={spec.size} onPress={noop} />
+            <Button variant={BUTTON_VARIANT.PLAIN_WEAK} icon={{ name: 'share', variant: 'filled' }} size={spec.size} onPress={noop} />
+            <Button variant={BUTTON_VARIANT.WEAK} icon={{ name: 'share', variant: 'filled' }} size={spec.size} onPress={noop} />
+            <Button variant={BUTTON_VARIANT.SOLID} icon={{ name: 'share', variant: 'filled' }} size={spec.size} onPress={noop} />
+            <Button variant={BUTTON_VARIANT.PLAIN} icon={{ name: 'share', variant: 'filled' }} size={spec.size} disabled />
           </View>
         ))}
       </Specimen>
@@ -207,10 +207,6 @@ const ActionSection = () => {
             onPress={() => setIsLiked(value => !value)}
           />
         </View>
-      </Specimen>
-
-      <Specimen name="ButtonText">
-        <ButtonText text="ButtonText" onPress={noop} />
       </Specimen>
 
       <Specimen name="ContainerButton" contentStyle={stretch} dark>

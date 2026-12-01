@@ -6,7 +6,7 @@ import { useNavigation } from '@react-navigation/native';
 
 
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
-import IconButton from '../../../shared/components/action/IconButton';
+import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../../shared/components/action/Button';
 import useCurrentUser from '../../../shared/hooks/useCurrentUser';
 import { colors } from '../../../shared/styles/color';
 import { gap, padding, radius } from '../../../shared/styles/token';
@@ -106,7 +106,7 @@ const ProfileFeedEditScreen = () => {
             title={cover.title}
             style={styles.card}
           >
-            {/* 카드 어디를 눌러도 체크가 바뀐다. 위에 올라간 CheckButton·IconButton 은 자기 터치를 먼저 받는다.
+            {/* 카드 어디를 눌러도 체크가 바뀐다. 위에 올라간 CheckButton·화살표 버튼은 자기 터치를 먼저 받는다.
                 스크린리더는 CheckButton 으로 체크하므로 이 영역은 읽지 않는다 */}
             <Pressable
               accessible={false}
@@ -123,10 +123,11 @@ const ProfileFeedEditScreen = () => {
               accessibilityLabel={`${cover.title || '게시글'} 선택`}
             />
 
-            <IconButton
+            <Button
+              variant={BUTTON_VARIANT.PLAIN}
               icon="arrow_outward"
-              size="M"
-              color={colors.fgNeutralInverted}
+              size={BUTTON_SIZE.S}
+              iconColor={colors.fgNeutralInverted}
               accessibilityLabel={`${cover.title || '게시글'} 보러 가기`}
               style={styles.arrowUpButton}
               onPress={() => handlePressFeed(cover.feedId)}
