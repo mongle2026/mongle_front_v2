@@ -15,7 +15,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { colors, toTransparent } from '../../styles/color';
 import { padding, gap, radius } from '../../styles/token';
 import { typo } from '../../styles/typo';
-import Icon from '../icon';
+import Icon from '../icon/Icon';
 
 
 const COLLAPSE_DURATION = 200;

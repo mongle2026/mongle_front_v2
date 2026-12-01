@@ -5,7 +5,7 @@ import { Pressable } from 'react-native-gesture-handler';
 
 import { colors } from '../../../shared/styles/color';
 import { radius } from '../../../shared/styles/token';
-import Icon from '../../../shared/components/icon';
+import Icon from '../../../shared/components/icon/Icon';
 
 const CHECK_BUTTON_SIZE = 24;
 const CHECK_ICON_SIZE = 24;

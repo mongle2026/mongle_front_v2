@@ -15,7 +15,7 @@ import {
   padding,
 } from '../../styles/token';
 import { typo } from '../../styles/typo';
-import Icon from '../icon';
+import Icon from '../icon/Icon';
 
 const SIZE = {
   S: 'S',

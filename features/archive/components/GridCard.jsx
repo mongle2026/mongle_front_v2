@@ -8,7 +8,7 @@ import usePressAnimation from '../../../shared/hooks/usePressAnimation';
 import { colors } from '../../../shared/styles/color';
 import { gap, padding, radius } from '../../../shared/styles/token';
 import { typo } from '../../../shared/styles/typo';
-import Icon from '../../../shared/components/icon';
+import Icon from '../../../shared/components/icon/Icon';
 
 const COVER_SIZE = 32;
 const ICON_SIZE = 14;

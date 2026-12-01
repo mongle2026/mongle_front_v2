@@ -11,7 +11,7 @@ import DotMatrixText from './DotMatrixText';
 import Letter, { LETTER_ASPECT_RATIO } from '../../../shared/components/content/Letter';
 import { StampImage } from '../../../shared/components/content/Stamp';
 import useResolvedEnvelope from '../hooks/useResolvedEnvelope';
-import Icon from '../../../shared/components/icon';
+import Icon from '../../../shared/components/icon/Icon';
 
 // 두 번째 컨테이너의 편지 봉투. 공유 Letter를 카드 폭에 맞춰 축소해서 사용.
 const CARD_LETTER_WIDTH = 120;

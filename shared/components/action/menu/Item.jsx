@@ -13,7 +13,7 @@ import * as Haptics from 'expo-haptics';
 import { colors } from '../../../styles/color';
 import { gap, padding } from '../../../styles/token';
 import { typo } from '../../../styles/typo';
-import { renderIcon } from '../../icon';
+import { renderIcon } from '../../icon/Icon';
 
 const ICON_SIZE = 16;
 

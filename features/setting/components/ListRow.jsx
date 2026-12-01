@@ -11,7 +11,7 @@ import ToggleButton from './ToggleButton';
 import { colors } from '../../../shared/styles/color';
 import { gap, padding } from '../../../shared/styles/token';
 import { typo } from '../../../shared/styles/typo';
-import Icon from '../../../shared/components/icon';
+import Icon from '../../../shared/components/icon/Icon';
 
 const ARROW_SIZE = 16;
 

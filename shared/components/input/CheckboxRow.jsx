@@ -6,7 +6,7 @@ import { Pressable } from 'react-native-gesture-handler';
 import { colors } from '../../styles/color';
 import { gap, padding, radius } from '../../styles/token';
 import { typo } from '../../styles/typo';
-import Icon from '../icon';
+import Icon from '../icon/Icon';
 
 const CHECK_ICON_SIZE = 16;
 

@@ -9,7 +9,7 @@ import {
 import { colors } from '../../../shared/styles/color';
 import { padding, radius } from '../../../shared/styles/token';
 import { typo } from '../../../shared/styles/typo';
-import { renderIcon } from '../../../shared/components/icon';
+import { renderIcon } from '../../../shared/components/icon/Icon';
 
 const ICON_SIZE = 14;
 

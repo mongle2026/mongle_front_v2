@@ -29,7 +29,7 @@ import { BODY_ASPECT_RATIO } from './data/sendEnvelopeData';
 import SendEnvelope from './components/SendEnvelope';
 import SendContentCard from './components/SendContentCard';
 import useLetterSendAnimation from './hooks/useLetterSendAnimation';
-import Icon from '../../../shared/components/icon';
+import Icon from '../../../shared/components/icon/Icon';
 
 const ENVELOPE_WIDTH_RATIO = 0.72;
 const ENVELOPE_MAX_WIDTH = 320;
