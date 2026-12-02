@@ -1,8 +1,6 @@
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import InboxIcon from '../../../assets/icons/ic_inbox.svg';
-import SendIcon from '../../../assets/icons/ic_send.svg';
 import ProfileImg from '../../../shared/components/atomic/ProfileImg';
 import { colors } from '../../../shared/styles/color';
 import { gap, padding, radius } from '../../../shared/styles/token';
@@ -13,6 +11,7 @@ import DotMatrixText from './DotMatrixText';
 import Letter, { LETTER_ASPECT_RATIO } from '../../../shared/components/content/Letter';
 import { StampImage } from '../../../shared/components/content/Stamp';
 import useResolvedEnvelope from '../hooks/useResolvedEnvelope';
+import Icon from '../../../shared/components/icon/Icon';
 
 // 두 번째 컨테이너의 편지 봉투. 공유 Letter를 카드 폭에 맞춰 축소해서 사용.
 const CARD_LETTER_WIDTH = 120;
@@ -67,7 +66,7 @@ function Card({ letter = {}, type, onPress, style }) {
   const { FrontSvg, FlapSvg, StampSvg } = useResolvedEnvelope(letter.envelope);
 
   const resolvedType = type ?? (isSent || isRead ? 'read' : 'unread');
-  const CaptionIcon = isSent ? SendIcon : InboxIcon;
+  const captionIconName = isSent ? 'send' : 'inbox';
   const isReadType = resolvedType === 'read';
   const title = music.title ?? '';
   const singer = music.singer ?? '';
@@ -135,7 +134,7 @@ function Card({ letter = {}, type, onPress, style }) {
 
         {/* caption container */}
         <View style={styles.captionContainer}>
-          <CaptionIcon width={14} height={14} color={colors.fgNeutralQuaternary} />
+          <Icon name={captionIconName} variant="filled" size={14} color={colors.fgNeutralQuaternary} />
           <Text style={styles.caption}>{isSent ? '보낸 편지' : '받은 편지'}</Text>
           <View style={styles.captionDot} />
           {isSent ? (

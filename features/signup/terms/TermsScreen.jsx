@@ -5,11 +5,8 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import * as WebBrowser from 'expo-web-browser';
 
-import IcX from '../../../assets/icons/ic_x.svg';
-import IcArrowUpRight from '../../../assets/icons/ic_arrow_up_right.svg';
 
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
-import IconButton from '../../../shared/components/action/IconButton';
 import {
   Button,
   BUTTON_SIZE,
@@ -91,7 +88,7 @@ const TermsScreen = () => {
       <TopSubNavigation
         type="text"
         headerText={HEADER_TEXT}
-        leftIcon={IcX}
+        leftIcon="x"
         onPressClose={navigation.goBack}
         showNext={false}
       />
@@ -112,10 +109,11 @@ const TermsScreen = () => {
               />
 
               {url && (
-                <IconButton
-                  icon={IcArrowUpRight}
-                  size="M"
-                  color={colors.fgNeutralTertiary}
+                <Button
+                  variant={BUTTON_VARIANT.PLAIN}
+                  icon="arrow_outward"
+                  size={BUTTON_SIZE.S}
+                  iconColor={colors.fgNeutralTertiary}
                   onPress={() => WebBrowser.openBrowserAsync(url)}
                   accessibilityLabel={`${label} 전문 보기`}
                 />
@@ -194,7 +192,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
-  // CheckboxRow는 기본이 width 100%라서 IconButton 자리를 남기도록 늘어나게만 둔다
+  // CheckboxRow는 기본이 width 100%라서 전문 보기 버튼 자리를 남기도록 늘어나게만 둔다
   termCheck: {
     flex: 1,
   },

@@ -10,10 +10,9 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import ProfileImg from '../../../../shared/components/atomic/ProfileImg';
-import IconButton from '../../../../shared/components/action/IconButton';
+import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../../../shared/components/action/Button';
 import CommentSendButton from './CommentSendButton';
 
-import IcArrowUp from '../../../../assets/icons/ic_arrowup.svg';
 
 import { colors } from '../../../../shared/styles/color';
 import {
@@ -283,10 +282,11 @@ const CommentBar = ({
               </Text>
             </Pressable>
 
-            <IconButton
-              size="M"
-              icon={IcArrowUp}
-              color={colors.fgDisabled}
+            <Button
+              variant={BUTTON_VARIANT.PLAIN}
+              size={BUTTON_SIZE.S}
+              icon="arrow_up"
+              iconColor={colors.fgDisabled}
               disabled
               style={styles.submitButton}
               accessibilityLabel="댓글 등록"

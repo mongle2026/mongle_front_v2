@@ -9,7 +9,8 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 
-import WriteFab, { DEFAULT_WRITE_FAB_HEIGHT } from '../../../shared/components/action/WriteFab';
+import { BOTTOM_NAVIGATION_OVERFLOW } from '../../../shared/components/navigation/bottomnavigation/BottomNavigation';
+import { useWriteButtonCoachmark } from '../../../shared/components/navigation/bottomnavigation/WriteMenu';
 import Empty from '../../../shared/components/content/Empty';
 import TopNavigation from '../../../shared/components/navigation/topnavigation/TopNavigation';
 import { FEED_TAB, FEED_TOP_NAVIGATION_TABS } from '../constants';
@@ -40,7 +41,7 @@ const getTabIndex = tab => FEED_TOP_NAVIGATION_TABS.findIndex(item => item.key =
 // 신고 후 피드 상세가 닫히는 전환(ios_from_right)이 끝난 뒤에 다음 글로 스크롤한다
 const REPORTED_FEED_SCROLL_DELAY = 350;
 
-// 앱을 처음 깔고 들어왔을 때 작성 FAB 위에 띄우는 안내. 두 번째 단계는 FAB 를 펼쳐서 보여 준다
+// 앱을 처음 깔고 들어왔을 때 하단 탭 글쓰기 버튼 위에 띄우는 안내. 두 번째 단계는 글쓰기 메뉴를 펼쳐서 보여 준다
 const FEED_COACHMARKS = [
   {
     title: '기록은 여기서 시작해요',
@@ -64,7 +65,8 @@ const FeedHomeScreen = ({ navigation, route }) => {
   const [hasOpenedLatest, setHasOpenedLatest] = useState(false);
   const [hasOpenedFollowing, setHasOpenedFollowing] = useState(false);
 
-  const [fabHeight, setFabHeight] = useState(DEFAULT_WRITE_FAB_HEIGHT);
+  // 하단 탭의 볼록한 부분이 목록 아래를 이만큼 가린다
+  const fabHeight = BOTTOM_NAVIGATION_OVERFLOW;
 
   const {
     playingFeedId,
@@ -97,6 +99,11 @@ const FeedHomeScreen = ({ navigation, route }) => {
   const isRequestingNotificationPermission = useBrowseNotificationPermission({ navigation, route });
   const isCoachmarkPending =
     isCoachmarkRestored && !isCoachmarkCompleted && !isRequestingNotificationPermission;
+
+  useWriteButtonCoachmark({
+    coachmarks: isFocused && isCoachmarkPending ? FEED_COACHMARKS : undefined,
+    onEnd: completeCoachmark,
+  });
 
   useEffect(() => {
     void restoreCoachmark();
@@ -438,13 +445,6 @@ const FeedHomeScreen = ({ navigation, route }) => {
         )}
       </Animated.View>
 
-      <WriteFab
-        navigation={navigation}
-        expandedLabel="피드 더 둘러보기"
-        onHeightChange={setFabHeight}
-        coachmarks={isFocused && isCoachmarkPending ? FEED_COACHMARKS : undefined}
-        onCoachmarkEnd={completeCoachmark}
-      />
     </View>
   );
 };
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
   listTransition: {
     flex: 1,
   },
-  // FAB 에 가려지는 높이(paddingBottom)를 빼고 가운데에 둔다
+  // 하단 탭에 가려지는 높이(paddingBottom)를 빼고 가운데에 둔다
   loginEmpty: {
     ...StyleSheet.absoluteFill,
     justifyContent: 'center',

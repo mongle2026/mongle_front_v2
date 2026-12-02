@@ -4,8 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import Constants from 'expo-constants';
 
-import IcArrowLeft from '../../assets/icons/ic_arrow_left.svg';
-import IcArrowUpRight from '../../assets/icons/ic_arrow_up_right.svg';
 
 import TopSubNavigation from '../../shared/components/navigation/topnavigation/TopSubNavigation';
 import ListHeader from '../../shared/components/content/ListHeader';
@@ -43,7 +41,7 @@ const SettingScreen = () => {
     <SafeAreaView style={styles.container}>
       <TopSubNavigation
         type="text"
-        leftIcon={IcArrowLeft}
+        leftIcon="chevron_left"
         leftAccessibilityLabel="뒤로가기"
         headerText={HEADER_TEXT}
         onPressClose={navigation.goBack}
@@ -94,8 +92,8 @@ const SettingScreen = () => {
 
         <View style={styles.section}>
           <ListHeader title="약관 및 정책" textStyle={styles.headerText} />
-          <ListRow text="개인정보처리방침" showArrow arrowIcon={IcArrowUpRight} />
-          <ListRow text="이용약관" showArrow arrowIcon={IcArrowUpRight} />
+          <ListRow text="개인정보처리방침" showArrow arrowIcon="arrow_outward" />
+          <ListRow text="이용약관" showArrow arrowIcon="arrow_outward" />
         </View>
 
         <View style={styles.section}>
@@ -103,7 +101,7 @@ const SettingScreen = () => {
           <ListRow
             text="피드백 보내기"
             showArrow
-            arrowIcon={IcArrowUpRight}
+            arrowIcon="arrow_outward"
             onPress={() => Linking.openURL(FEEDBACK_FORM_URL)}
           />
         </View>

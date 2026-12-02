@@ -2,13 +2,12 @@ import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
-import IcBell from '../../../../assets/icons/ic_bell.svg';
 
 import { colors } from '../../../styles/color';
 import { gap, padding } from '../../../styles/token';
 import { typo } from '../../../styles/typo';
 
-import IconButton from '../../action/IconButton';
+import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../action/Button';
 import Item from './Item';
 
 const EMPTY_TABS = [];
@@ -30,7 +29,7 @@ const TopNavigation = ({
   activeTab = tabs[0]?.key,
   onChangeTab,
   title,
-  icon = IcBell,
+  icon = 'bell',
   buttonAccessibilityLabel = '알림 보기',
   onPressButton,
   onLongPressButton,
@@ -69,10 +68,10 @@ const TopNavigation = ({
 
       {showButton && (
         <View>
-          <IconButton
-            size="XL"
+          <Button
+            variant={BUTTON_VARIANT.PLAIN}
+            size={BUTTON_SIZE.M}
             icon={icon}
-            color={colors.fgNeutralPrimary}
             onPress={onPressButton}
             onLongPress={onLongPressButton}
             accessibilityLabel={buttonAccessibilityLabel}

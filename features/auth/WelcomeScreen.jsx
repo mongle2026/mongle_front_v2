@@ -9,8 +9,8 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import LottieView from 'lottie-react-native';
 
 import logoSymbolMotion from '../../assets/logo/logo_symbol_motion.json';
-import IcKakao from '../../assets/icons/ic_kakao.svg';
-import IcApple from '../../assets/icons/ic_apple.svg';
+import IcKakao from '../../assets/icons/brand/ic_kakao.svg';
+import IcApple from '../../assets/icons/brand/ic_apple.svg';
 
 import TopSubNavigation from '../../shared/components/navigation/topnavigation/TopSubNavigation';
 import { useGlobalOverlay } from '../../shared/providers/GlobalOverlayProvider';

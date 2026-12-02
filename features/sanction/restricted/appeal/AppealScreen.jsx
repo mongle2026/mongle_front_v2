@@ -6,7 +6,6 @@ import {
 } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
-import IcArrowLeft from '../../../../assets/icons/ic_arrow_left.svg';
 
 import TopSubNavigation from '../../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import {
@@ -147,7 +146,7 @@ const AppealScreen = () => {
     <SafeAreaView style={styles.container}>
       <TopSubNavigation
         type="text"
-        leftIcon={IcArrowLeft}
+        leftIcon="chevron_left"
         leftAccessibilityLabel="뒤로가기"
         headerText={HEADER_TEXT}
         onPressClose={navigation.goBack}

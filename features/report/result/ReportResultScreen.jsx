@@ -3,7 +3,6 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
-import IcArrowLeft from '../../../assets/icons/ic_arrow_left.svg';
 
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import PolicyLinks from '../../../shared/components/content/PolicyLinks';
@@ -205,7 +204,7 @@ const ReportResultScreen = () => {
     <SafeAreaView style={styles.container}>
       <TopSubNavigation
         type="text"
-        leftIcon={IcArrowLeft}
+        leftIcon="chevron_left"
         leftAccessibilityLabel="뒤로가기"
         headerText={HEADER_TEXT[resultType]}
         onPressClose={navigation.goBack}

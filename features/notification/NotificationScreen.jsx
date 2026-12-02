@@ -6,7 +6,6 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 
-import IcArrowLeft from '../../assets/icons/ic_arrow_left.svg';
 
 import Empty from '../../shared/components/content/Empty';
 import TopSubNavigation from '../../shared/components/navigation/topnavigation/TopSubNavigation';
@@ -15,7 +14,7 @@ import Tabs, { TABS_BOTTOM_FADE_HEIGHT } from '../../shared/components/navigatio
 import { colors } from '../../shared/styles/color';
 import { gap, padding } from '../../shared/styles/token';
 
-import InfoBanner from './components/InfoBanner';
+import InfoBanner from '../../shared/components/content/InfoBanner';
 import NotificationListItem from './components/NotificationListItem';
 import { NOTIFICATION_TYPE } from './constants';
 import useNotifications from './hooks/useNotifications';
@@ -121,7 +120,7 @@ const NotificationScreen = ({ navigation }) => {
     <SafeAreaView style={styles.screen} edges={['top']}>
       <TopSubNavigation
         type="text"
-        leftIcon={IcArrowLeft}
+        leftIcon="chevron_left"
         leftAccessibilityLabel="뒤로가기"
         headerText="알림"
         showNext={false}

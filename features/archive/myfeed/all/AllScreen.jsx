@@ -4,7 +4,6 @@ import Animated from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 
-import IcArrowLeft from '../../../../assets/icons/ic_arrow_left.svg';
 
 import SearchField, { SEARCH_FIELD_BOTTOM_FADE_HEIGHT } from '../../../../shared/components/action/SearchField';
 import TopSubNavigation from '../../../../shared/components/navigation/topnavigation/TopSubNavigation';
@@ -254,7 +253,7 @@ const AllScreen = ({ navigation, route }) => {
     <SafeAreaView style={styles.screen} edges={['top']}>
       <TopSubNavigation
         type="text"
-        leftIcon={IcArrowLeft}
+        leftIcon="chevron_left"
         leftAccessibilityLabel="뒤로가기"
         headerText={headerText}
         showChevron

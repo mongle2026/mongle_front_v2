@@ -7,7 +7,6 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import IcMusic from '../../../../assets/icons/ic_music.svg';
 
 import MusicCard from '../../../../shared/components/content/MusicCard';
 
@@ -257,7 +256,7 @@ const RecordEditorBody = ({
         ) : (
           <View style={styles.musicContainer}>
             <LabeledButton
-              icon={<IcMusic />}
+              icon={{ name: 'music', variant: 'filled' }}
               label="음악 선택"
               typography={typo.suitBodyMedium600}
               color={colors.fgNeutralSecondary}

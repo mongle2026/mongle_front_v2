@@ -5,7 +5,6 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 
-import IcArrowLeft from '../../../assets/icons/ic_arrow_left.svg';
 
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import TabBar from '../../../shared/components/navigation/tabbar/TabBar';
@@ -92,7 +91,7 @@ const EnvelopeScreen = ({ navigation }) => {
     <SafeAreaView style={styles.screen} edges={['top']}>
       <TopSubNavigation
         type="text"
-        leftIcon={IcArrowLeft}
+        leftIcon="chevron_left"
         leftAccessibilityLabel="뒤로가기"
         headerText="편지 봉투 선택"
         nextText="전송"

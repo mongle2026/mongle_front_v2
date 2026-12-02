@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
-import IcPencil from '../../../assets/icons/ic_pencil.svg';
 
 import { gap } from '../../../shared/styles/token';
 import { FONT } from '../../../shared/styles/fontType';
@@ -32,7 +31,7 @@ import LetterDetailContent from '../../letterbox/letter/detail/components/Letter
 import StampBoxItem from '../../letterbox/stamp/home/components/StampBoxItem';
 
 // notification
-import InfoBanner from '../../notification/components/InfoBanner';
+import InfoBanner from '../../../shared/components/content/InfoBanner';
 import NotificationListItem from '../../notification/components/NotificationListItem';
 import { NOTIFICATION_STATUS, NOTIFICATION_TYPE, REPORT_TARGET_TYPE } from '../../notification/constants';
 
@@ -335,15 +334,15 @@ const WriteSection = () => {
     <CatalogSection title="Write">
       <Specimen name="LabeledButton (write)" note="icon 은 엘리먼트로 넘긴다 · 기본 / disabled">
         <View style={styles.row}>
-          <WriteLabeledButton icon={<IcPencil />} label="수정" onPress={noop} />
-          <WriteLabeledButton icon={<IcPencil />} label="수정" disabled />
+          <WriteLabeledButton icon={{ name: 'pencil', variant: 'filled' }} label="수정" onPress={noop} />
+          <WriteLabeledButton icon={{ name: 'pencil', variant: 'filled' }} label="수정" disabled />
         </View>
       </Specimen>
 
       <Specimen name="ListRow" note="recipient / recipient(나) / music · pressed / button" contentStyle={stretch}>
         <ListRow imageUri={SAMPLE_IMAGE_URI} nickname="동글" userId="dongle" onPress={noop} />
         <ListRow imageUri={SAMPLE_IMAGE_URI} nickname="몽글" userId="mongle" isMe isPressed onPress={noop} />
-        <ListRow type={LIST_ROW_TYPE.MUSIC} imageUri={SAMPLE_IMAGE_URI} title="노래 제목" artist="아티스트" onPress={noop} />
+        <ListRow type={LIST_ROW_TYPE.MUSIC} imageUri={SAMPLE_IMAGE_URI} title="노래 제목" artist="아티스트" onPress={noop} onPressPlay={noop} />
         <ListRow type={LIST_ROW_TYPE.BUTTON} imageUri={SAMPLE_IMAGE_URI} nickname="닉네임" userId="userCode" onPress={noop} onPressButton={noop} />
       </Specimen>
 

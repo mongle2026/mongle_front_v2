@@ -2,7 +2,6 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import IcTrash from '../../../../assets/icons/ic_trash.svg';
 
 import Item from '../../../../shared/components/action/menu/Item';
 import Menu, {
@@ -62,7 +61,7 @@ const CommentMenuOverlay = ({
       >
         {menu.comment.isMine ? (
           <Item
-            icon={IcTrash}
+            icon={{ name: 'trash', variant: 'filled' }}
             label="삭제"
             color={colors.fgCritical}
             onPress={onPressDelete}

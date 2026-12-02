@@ -2,7 +2,6 @@ import { memo, useCallback, useMemo, useRef } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import IcArrowLeft from '../../../../../assets/icons/ic_arrow_left.svg';
 
 import ListControlBar from '../../../../../shared/components/action/ListControlBar';
 import Menu from '../../../../../shared/components/action/menu/Menu';
@@ -113,7 +112,7 @@ const GenreDetailScreen = ({ navigation, route }) => {
       <View style={styles.content}>
         <TopSubNavigation
           type="text"
-          leftIcon={IcArrowLeft}
+          leftIcon="chevron_left"
           leftAccessibilityLabel="뒤로가기"
           headerText={genre}
           showNext={false}

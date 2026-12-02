@@ -10,14 +10,14 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 
-import IconButton from '../../../../shared/components/action/IconButton';
+import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../../../shared/components/action/Button';
 
-import IcArrowUp from '../../../../assets/icons/ic_arrowup.svg';
 
 import { colors } from '../../../../shared/styles/color';
+import Icon from '../../../../shared/components/icon/Icon';
 
-// IconButton size M 의 아이콘 크기와 같게 그린다
-const ICON_SIZE = 18;
+// Button Icon S 의 아이콘 크기와 같게 그린다
+const ICON_SIZE = 20;
 
 // 글을 쓰기 시작하면 회색 화살표가 검정으로 서서히 바뀐다
 const ENABLE_TIMING = { duration: 180, easing: Easing.out(Easing.quad) };
@@ -80,23 +80,22 @@ const CommentSendButton = ({
   }, [disabled, launchOpacity, launchY, onPress]);
 
   return (
-    <IconButton
-      size="M"
+    <Button
+      variant={BUTTON_VARIANT.PLAIN}
+      size={BUTTON_SIZE.S}
       icon={
         <Animated.View style={[styles.arrow, arrowStyle]}>
-          <IcArrowUp
-            width={ICON_SIZE}
-            height={ICON_SIZE}
+          <Icon
+            name="arrow_up"
+            size={ICON_SIZE}
             color={colors.fgDisabled}
-            fill={colors.fgDisabled}
           />
 
           <Animated.View style={[StyleSheet.absoluteFill, activeArrowStyle]}>
-            <IcArrowUp
-              width={ICON_SIZE}
-              height={ICON_SIZE}
+            <Icon
+              name="arrow_up"
+              size={ICON_SIZE}
               color={colors.fgNeutralPrimary}
-              fill={colors.fgNeutralPrimary}
             />
           </Animated.View>
         </Animated.View>

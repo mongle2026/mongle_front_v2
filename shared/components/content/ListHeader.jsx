@@ -8,7 +8,6 @@ import {
 
 import Animated from 'react-native-reanimated';
 
-import IcArrowRight from '../../../assets/icons/ic_arrow_right.svg';
 import usePressAnimation from '../../hooks/usePressAnimation';
 import { colors } from '../../styles/color';
 import {
@@ -16,6 +15,7 @@ import {
   padding,
 } from '../../styles/token';
 import { typo } from '../../styles/typo';
+import Icon from '../icon/Icon';
 
 const SIZE = {
   S: 'S',
@@ -79,11 +79,10 @@ const ListHeader = ({
 
       {showIconButton ? (
         <View style={styles.arrow}>
-          <IcArrowRight
-            width={ARROW_SIZE}
-            height={ARROW_SIZE}
+          <Icon
+            name="chevron_right"
+            size={ARROW_SIZE}
             color={colors.fgNeutralQuaternary}
-            fill={colors.fgNeutralQuaternary}
           />
         </View>
       ) : null}

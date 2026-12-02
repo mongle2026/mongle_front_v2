@@ -17,8 +17,9 @@ import usePressAnimation from '../../../hooks/usePressAnimation';
 import { colors } from '../../../styles/color';
 import { gap, padding } from '../../../styles/token';
 import { typo } from '../../../styles/typo';
+import { renderIcon } from '../../icon/Icon';
 
-const ICON_SIZE = 22;
+const ICON_SIZE = 28;
 
 // 탭을 바꾸면 아이콘 · 글자 색이 순간 교체되지 않고 천천히 스며들듯 바뀐다 (크기 변화 없이 색만)
 const ACTIVE_TIMING = { duration: 260, easing: Easing.inOut(Easing.cubic) };
@@ -31,7 +32,7 @@ const playSelectionHaptic = () => {
 
 const Item = ({
   label,
-  icon: Icon,
+  icon,
   isActive = false,
   onPress,
   accessibilityLabel = label,
@@ -63,7 +64,7 @@ const Item = ({
     color: interpolateColor(
       activeProgress.value,
       [0, 1],
-      [colors.fgDisabled, colors.fgNeutralSecondary],
+      [colors.fgNeutralQuaternary, colors.fgNeutralPrimary],
     ),
   }));
 
@@ -77,18 +78,10 @@ const Item = ({
         style={styles.container}
       >
         <View style={styles.iconContainer}>
-          <Icon
-            width={ICON_SIZE}
-            height={ICON_SIZE}
-            color={colors.fgDisabled}
-          />
+          {renderIcon(icon, { size: ICON_SIZE, color: colors.fgNeutralQuaternary })}
 
           <Animated.View style={[StyleSheet.absoluteFill, activeIconStyle]}>
-            <Icon
-              width={ICON_SIZE}
-              height={ICON_SIZE}
-              color={colors.fgNeutralSecondary}
-            />
+            {renderIcon(icon, { size: ICON_SIZE, color: colors.fgNeutralPrimary })}
           </Animated.View>
         </View>
 
@@ -112,8 +105,7 @@ const styles = StyleSheet.create({
     paddingBottom: padding.XXL,
     flexDirection: 'column',
     alignItems: 'center',
-    gap: gap.S,
-    backgroundColor: colors.bgSurface,
+    gap: gap.XS,
   },
 
   iconContainer: {
@@ -124,7 +116,7 @@ const styles = StyleSheet.create({
   label: {
     alignSelf: 'stretch',
     textAlign: 'center',
-    ...typo.suitCaptionMedium400,
+    ...typo.suitCaptionSmall400,
   },
 });
 

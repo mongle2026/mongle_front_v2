@@ -2,27 +2,23 @@ import React, { memo } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from 'react-native-gesture-handler';
 
-import IconButton from '../../action/IconButton';
-import ButtonText from '../../action/ButtonText';
+import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../action/Button';
 
-import IcX from '../../../../assets/icons/ic_x.svg';
-import IcShare from '../../../../assets/icons/ic_share.svg';
-import IcKebab from '../../../../assets/icons/ic_kebab.svg';
-import IcChevron from '../../../../assets/icons/ic_chevron.svg';
 
 import { colors } from '../../../styles/color';
 import { gap, padding } from '../../../styles/token';
 import { typo } from '../../../styles/typo';
+import Icon from '../../icon/Icon';
 
 // Figma 컴포넌트: navigation/TopSubNavigation (type icon / text)
-// 아이콘 버튼은 모두 IconButton L, 아이콘 색 fgNeutralPrimary
+// 아이콘 버튼은 모두 Button Plain · Icon M(36), 아이콘 색 fgNeutralPrimary
 const TopSubNavigation = ({
   type = 'icon',
 
   headerText = '',
   nextText = '다음',
 
-  leftIcon = IcX,
+  leftIcon = 'x',
   leftAccessibilityLabel = '닫기',
 
   onPressClose,
@@ -61,10 +57,10 @@ const TopSubNavigation = ({
     >
       {isText ? (
         <View style={styles.textContent}>
-          <IconButton
+          <Button
+            variant={BUTTON_VARIANT.PLAIN}
             icon={leftIcon}
-            color={colors.fgNeutralPrimary}
-            size="L"
+            size={BUTTON_SIZE.M}
             onPress={onPressClose}
             accessibilityLabel={leftAccessibilityLabel}
           />
@@ -86,9 +82,9 @@ const TopSubNavigation = ({
             </Text>
 
             {showChevron && (
-              <IcChevron
-                width={12}
-                height={12}
+              <Icon
+                name="caret_down"
+                size={12}
                 color={colors.fgNeutralPrimary}
               />
             )}
@@ -101,11 +97,14 @@ const TopSubNavigation = ({
                 style={isNextLoading && styles.hidden}
                 pointerEvents={isNextLoading ? 'none' : 'auto'}
               >
-                <ButtonText
-                  text={nextText}
+                <Button
+                  variant={BUTTON_VARIANT.PLAIN_WEAK}
+                  size={BUTTON_SIZE.M}
                   onPress={onPressNext}
                   textStyle={nextTextStyle}
-                />
+                >
+                  {nextText}
+                </Button>
               </View>
 
               {isNextLoading && (
@@ -122,36 +121,36 @@ const TopSubNavigation = ({
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
             >
-              <IconButton icon={leftIcon} size="L" />
+              <Button variant={BUTTON_VARIANT.PLAIN} icon={leftIcon} size={BUTTON_SIZE.M} />
             </View>
           )}
         </View>
       ) : (
         <>
-          <IconButton
+          <Button
+            variant={BUTTON_VARIANT.PLAIN}
             icon={leftIcon}
-            color={colors.fgNeutralPrimary}
-            size="L"
+            size={BUTTON_SIZE.M}
             onPress={onPressClose}
             accessibilityLabel={leftAccessibilityLabel}
           />
 
           <View style={styles.tail}>
             {showShare && (
-              <IconButton
-                icon={IcShare}
-                color={colors.fgNeutralPrimary}
-                size="L"
+              <Button
+                variant={BUTTON_VARIANT.PLAIN}
+                icon={{ name: 'share', variant: 'filled' }}
+                size={BUTTON_SIZE.M}
                 onPress={onPressShare}
                 accessibilityLabel="공유하기"
               />
             )}
 
             {showMore && (
-              <IconButton
-                icon={IcKebab}
-                color={colors.fgNeutralPrimary}
-                size="L"
+              <Button
+                variant={BUTTON_VARIANT.PLAIN}
+                icon="kebab"
+                size={BUTTON_SIZE.M}
                 onPress={onPressMore}
                 accessibilityLabel="더보기"
               />

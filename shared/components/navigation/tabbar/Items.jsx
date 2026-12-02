@@ -46,7 +46,7 @@ const Items = ({
       color: interpolateColor(
         activeAmount,
         [0, 1],
-        [colors.fgNeutralQuaternary, colors.fgNeutralPrimary],
+        [colors.fgNeutralTertiary, colors.fgNeutralPrimary],
       ),
     };
   });
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
 
   labelInactive: {
     ...typo.suitBodyMedium400,
-    color: colors.fgNeutralQuaternary,
+    color: colors.fgNeutralTertiary,
   },
 
   labelActive: {

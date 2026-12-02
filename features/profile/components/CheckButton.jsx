@@ -2,10 +2,10 @@ import React, { memo } from 'react';
 import { StyleSheet } from 'react-native';
 import { Pressable } from 'react-native-gesture-handler';
 
-import IcFilledCheck from '../../../assets/icons/ic_filledcheck.svg';
 
 import { colors } from '../../../shared/styles/color';
 import { radius } from '../../../shared/styles/token';
+import Icon from '../../../shared/components/icon/Icon';
 
 const CHECK_BUTTON_SIZE = 24;
 const CHECK_ICON_SIZE = 24;
@@ -20,9 +20,10 @@ const CheckButton = ({ selected = false, onPress, accessibilityLabel, style }) =
     style={[styles.container, selected && styles.selected, style]}
   >
     {selected && (
-      <IcFilledCheck
-        width={CHECK_ICON_SIZE}
-        height={CHECK_ICON_SIZE}
+      <Icon
+        name="circlecheck"
+        variant="filled"
+        size={CHECK_ICON_SIZE}
         color={colors.fgNeutralPrimary}
       />
     )}

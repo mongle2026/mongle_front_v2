@@ -4,15 +4,12 @@ import { Pressable } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming, } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import FeedIcon from '../../../assets/icons/ic_feed.svg';
-import LetterIcon from '../../../assets/icons/ic_letter.svg';
-import PlusIcon from '../../../assets/icons/ic_plus.svg';
-import XIcon from '../../../assets/icons/ic_x.svg';
 
 import usePressAnimation from '../../hooks/usePressAnimation';
 import { colors, shadow } from '../../styles/color';
 import { gap, padding, radius } from '../../styles/token';
 import { typo } from '../../styles/typo';
+import Icon, { renderIcon } from '../icon/Icon';
 
 const TOGGLE_ICON_SIZE = 16;
 const ACTION_ICON_SIZE = 20;
@@ -38,7 +35,7 @@ const EXPANDED_ROW_FALLBACK_OFFSET = 48;
 const DEFAULT_LABEL = '새로운 기록 남기기';
 
 const ExpandedActionButton = memo(
-  ({ icon: Icon, label, onPress, accessibilityLabel }) => {
+  ({ icon, label, onPress, accessibilityLabel }) => {
     const { animatedStyle, pressHandlers } = usePressAnimation({ onPress });
 
     return (
@@ -49,11 +46,7 @@ const ExpandedActionButton = memo(
           {...pressHandlers}
           style={styles.expandedButton}
         >
-          <Icon
-            width={ACTION_ICON_SIZE}
-            height={ACTION_ICON_SIZE}
-            color={colors.fgNeutralInverted}
-          />
+          {renderIcon(icon, { size: ACTION_ICON_SIZE, color: colors.fgNeutralInverted })}
 
           <Text
             numberOfLines={1}
@@ -69,6 +62,9 @@ const ExpandedActionButton = memo(
 
 ExpandedActionButton.displayName = 'ExpandedActionButton';
 
+/**
+ * @deprecated Figma에서 BottomNavigation 가운데 글쓰기 버튼으로 대체됐다. navigation/bottomnavigation/WriteMenu.jsx 를 쓴다.
+ */
 const FAB = ({
   onFeedPress,
   onLetterPress,
@@ -205,7 +201,7 @@ const FAB = ({
           style={[styles.expandedRow, expandedRowAnimatedStyle]}
         >
           <ExpandedActionButton
-            icon={FeedIcon}
+            icon={{ name: 'feed', variant: 'filled' }}
             label="피드 작성"
             accessibilityLabel="피드 작성"
             onPress={handleFeedPress}
@@ -213,7 +209,7 @@ const FAB = ({
 
           <Animated.View style={[styles.expandedButtonWrapper, secondActionAnimatedStyle]}>
             <ExpandedActionButton
-              icon={LetterIcon}
+              icon={{ name: 'letter', variant: 'filled' }}
               label="편지 작성"
               accessibilityLabel="편지 작성"
               onPress={handleLetterPress}
@@ -257,17 +253,17 @@ const FAB = ({
 
           <View style={styles.iconStack}>
             <Animated.View style={plusIconAnimatedStyle}>
-              <PlusIcon
-                width={TOGGLE_ICON_SIZE}
-                height={TOGGLE_ICON_SIZE}
+              <Icon
+                name="plus"
+                size={TOGGLE_ICON_SIZE}
                 color={colors.fgNeutralSecondary}
               />
             </Animated.View>
 
             <Animated.View style={[StyleSheet.absoluteFill, closeIconAnimatedStyle]}>
-              <XIcon
-                width={TOGGLE_ICON_SIZE}
-                height={TOGGLE_ICON_SIZE}
+              <Icon
+                name="x"
+                size={TOGGLE_ICON_SIZE}
                 color={colors.fgNeutralTertiary}
               />
             </Animated.View>

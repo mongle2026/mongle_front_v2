@@ -17,9 +17,8 @@ import ProfileImgEditBottomSheet from './ProfileImgEditBottomSheet';
 import { ID_MAX_LENGTH, NICKNAME_MAX_LENGTH } from '../hooks/useProfileForm';
 
 import { FONT } from '../../../shared/styles/fontType';
-import { gap, padding, radius } from '../../../shared/styles/token';
+import { gap, padding } from '../../../shared/styles/token';
 
-const PROFILE_IMG_SIZE = 104;
 const PROFILE_IMG_EDIT_OVERLAY_ID = 'profile-img-edit';
 
 const getIdDescription = ({ isIdTaken, isIdAvailable }) => {
@@ -114,7 +113,7 @@ const ProfileForm = ({ form, profileImgPicker, footer }) => {
     >
       <View style={styles.content}>
         <View style={styles.profile}>
-          <ProfileImg imageUri={profileImg?.uri} style={styles.profileImg} />
+          <ProfileImg imageUri={profileImg?.uri} size="XXL" />
 
           <Button
             variant={BUTTON_VARIANT.WEAK}
@@ -187,12 +186,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: gap.M,
     alignSelf: 'stretch',
-  },
-
-  profileImg: {
-    width: PROFILE_IMG_SIZE,
-    height: PROFILE_IMG_SIZE,
-    borderRadius: radius.XL,
   },
 
   // Button은 기본이 alignSelf: 'flex-start'라서 가운데 정렬을 다시 지정한다

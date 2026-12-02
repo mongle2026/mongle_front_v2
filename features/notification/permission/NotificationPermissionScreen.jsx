@@ -10,7 +10,6 @@ import {
   BUTTON_SIZE,
   BUTTON_VARIANT,
 } from '../../../shared/components/action/Button';
-import ButtonText from '../../../shared/components/action/ButtonText';
 
 import {
   registerPushToken,
@@ -100,11 +99,14 @@ const NotificationPermissionScreen = () => {
       </View>
 
       <View style={styles.footer}>
-        <ButtonText
-          text="다음에 할게요"
+        <Button
+          variant={BUTTON_VARIANT.PLAIN_WEAK}
+          size={BUTTON_SIZE.L}
           style={styles.laterButton}
           onPress={handlePressLater}
-        />
+        >
+          다음에 할게요
+        </Button>
 
         <Button
           variant={BUTTON_VARIANT.SOLID}
@@ -171,11 +173,9 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
 
-  // ButtonText도 기본이 alignSelf: 'flex-start'라서 가운데에 둔다. 기본 padding.S 대신 위아래를 넓힌다
+  // Button은 기본이 alignSelf: 'flex-start'라서 가운데에 둔다
   laterButton: {
     alignSelf: 'center',
-    paddingVertical: padding.L,
-    paddingHorizontal: padding.S,
   },
 });
 

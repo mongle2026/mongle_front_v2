@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.XS,
 
     backgroundColor:
-      colors.strokeNeutralTertiary,
+      colors.fgNeutralTertiary,
   },
 
   content: {

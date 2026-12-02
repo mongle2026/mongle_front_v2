@@ -6,20 +6,18 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import IcFilledCheck from '../../../assets/icons/ic_filledcheck.svg';
-import IcFilledAlert from '../../../assets/icons/ic_filledalert.svg';
-import IcFilledInfo from '../../../assets/icons/ic_filledinfo.svg';
 
-import ButtonText from '../action/ButtonText';
+import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../action/Button';
+import Icon from '../icon/Icon';
 
 import { colors, shadow } from '../../styles/color';
 import { padding, gap, radius } from '../../styles/token';
 import { typo } from '../../styles/typo';
 
 const TOAST_ICONS = {
-  check: IcFilledCheck,
-  alert: IcFilledAlert,
-  info: IcFilledInfo,
+  check: 'circlecheck',
+  alert: 'circleexclamation',
+  info: 'circleinfo',
 };
 
 // 내용 전환: 이전 내용이 먼저 페이드 아웃되고, 거의 사라진 뒤에 새 내용이 페이드 인된다
@@ -67,7 +65,7 @@ const Toast = ({
   buttonText,
   onPressButton,
 }) => {
-  const Icon = TOAST_ICONS[icon] ?? TOAST_ICONS.check;
+  const iconName = TOAST_ICONS[icon] ?? TOAST_ICONS.check;
   // 아이콘은 모양이나 색이 실제로 바뀔 때만 전환한다
   const iconKey = `${icon}-${iconColor}`;
 
@@ -83,8 +81,9 @@ const Toast = ({
               exiting={contentExiting}
             >
               <Icon
-                width={20}
-                height={20}
+                name={iconName}
+                variant="filled"
+                size={20}
                 color={iconColor}
               />
             </Animated.View>
@@ -105,10 +104,13 @@ const Toast = ({
               </Text>
 
               {buttonText && onPressButton && (
-                <ButtonText
-                  text={buttonText}
+                <Button
+                  variant={BUTTON_VARIANT.PLAIN_WEAK}
+                  size={BUTTON_SIZE.M}
                   onPress={onPressButton}
-                />
+                >
+                  {buttonText}
+                </Button>
               )}
             </Animated.View>
           </View>

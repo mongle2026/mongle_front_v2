@@ -6,6 +6,7 @@ import * as Haptics from 'expo-haptics';
 
 import { colors } from '../../styles/color';
 import LabeledButton from './LabeledButton';
+import { renderIcon } from '../icon/Icon';
 
 export const ANIMATION_TYPE = Object.freeze({
   LIKE: 'LIKE',
@@ -15,23 +16,18 @@ export const ANIMATION_TYPE = Object.freeze({
 });
 
 const AnimatedIcon = ({
-  Icon,
+  icon,
   animatedStyle,
   size,
   color,
 }) => {
-  if (!Icon) {
+  if (!icon) {
     return null;
   }
 
   return (
     <Animated.View style={animatedStyle}>
-      <Icon
-        width={size}
-        height={size}
-        color={color}
-        fill={color}
-      />
+      {renderIcon(icon, { size, color })}
     </Animated.View>
   );
 };
@@ -42,8 +38,8 @@ const AnimatedLabeledButton = forwardRef(
       label,
       isActive = false,
 
-      activeIcon: ActiveIcon,
-      inactiveIcon: InactiveIcon,
+      activeIcon,
+      inactiveIcon,
 
       activeColor = colors.fgNeutralPrimary,
       inactiveColor = colors.fgNeutralQuaternary,
@@ -51,7 +47,7 @@ const AnimatedLabeledButton = forwardRef(
 
       animationType = ANIMATION_TYPE.LIKE,
 
-      size = 'S',
+      size = 'M',
 
       disabled = false,
       onPress,
@@ -202,9 +198,9 @@ const AnimatedLabeledButton = forwardRef(
         playAnimation,
       ]);
 
-    const Icon = isActive
-      ? ActiveIcon
-      : InactiveIcon;
+    const icon = isActive
+      ? activeIcon
+      : inactiveIcon;
 
     const resolvedIconColor =
       isActive
@@ -217,7 +213,7 @@ const AnimatedLabeledButton = forwardRef(
         size={size}
         renderIcon={({ size: iconSize, color }) => (
           <AnimatedIcon
-            Icon={Icon}
+            icon={icon}
             animatedStyle={animatedStyle}
             size={iconSize}
             color={color}

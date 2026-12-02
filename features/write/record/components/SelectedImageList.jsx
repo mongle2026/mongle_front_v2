@@ -2,10 +2,9 @@ import React, { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 // Icons
-import IcX from '../../../../assets/icons/ic_x.svg';
 
 // Shared Components
-import IconButton from '../../../../shared/components/action/IconButton';
+import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../../../shared/components/action/Button';
 import { WriteImg, WRITE_IMG_EFFECT, getWriteImgRatio } from '../../../../shared/components/atomic/WriteImg';
 
 // Shared Styles
@@ -34,10 +33,11 @@ const SelectedImageList = ({ images = [], onRemove }) => {
               style={styles.image}
             />
 
-            <IconButton
-              size="L"
-              icon={IcX}
-              color={colors.fgNeutralInverted}
+            <Button
+              variant={BUTTON_VARIANT.PLAIN}
+              size={BUTTON_SIZE.M}
+              icon="x"
+              iconColor={colors.fgNeutralInverted}
               onPress={() => onRemove?.(image)}
               accessibilityLabel={`첨부 이미지 ${index + 1} 삭제`}
               style={styles.removeButton}

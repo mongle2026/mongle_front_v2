@@ -1,11 +1,6 @@
 import React, { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import IcBookmarkFill from '../../../assets/icons/ic_bookmark_fill.svg';
-import IcBookmarkStroke from '../../../assets/icons/ic_bookmark_stroke.svg';
-import IcComment from '../../../assets/icons/ic_comment.svg';
-import IcHeartFill from '../../../assets/icons/ic_heart_fill.svg';
-import IcHeartStroke from '../../../assets/icons/ic_heart_stroke.svg';
 
 import AnimatedLabeledButton, {
   ANIMATION_TYPE,
@@ -85,8 +80,8 @@ const ActionBar = ({
         {showCommentButton && (
           <AnimatedLabeledButton
             size="M"
-            activeIcon={IcComment}
-            inactiveIcon={IcComment}
+            activeIcon="comment"
+            inactiveIcon="comment"
             inactiveColor={colors.fgNeutralQuaternary}
             animationType={ANIMATION_TYPE.COMMENT}
             onPress={onCommentPress}
@@ -100,8 +95,8 @@ const ActionBar = ({
             ref={likeButtonRef}
             size="M"
             isActive={isLiked}
-            activeIcon={IcHeartFill}
-            inactiveIcon={IcHeartStroke}
+            activeIcon={{ name: 'heart', variant: 'filled' }}
+            inactiveIcon="heart"
             activeColor={colors.fgLikeActive}
             inactiveColor={colors.fgNeutralQuaternary}
             animationType={ANIMATION_TYPE.LIKE}
@@ -119,8 +114,8 @@ const ActionBar = ({
             label={bookmarkLabel}
             size="M"
             isActive={isBookmarked}
-            activeIcon={IcBookmarkFill}
-            inactiveIcon={IcBookmarkStroke}
+            activeIcon={{ name: 'bookmark', variant: 'filled' }}
+            inactiveIcon="bookmark"
             activeColor={colors.fgBookmarkActive}
             inactiveColor={colors.fgNeutralQuaternary}
             animationType={ANIMATION_TYPE.BOOKMARK}
@@ -146,7 +141,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
 
     paddingVertical: padding.XS,
-    paddingHorizontal: padding.L,
+    paddingLeft: padding.L,
+    paddingRight: padding.M,
 
     backgroundColor: colors.bgSurface,
   },
@@ -157,7 +153,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
 
-    color: colors.fgNeutralTertiary,
+    color: colors.fgNeutralQuaternary,
     textAlign: 'justify',
   },
 

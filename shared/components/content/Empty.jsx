@@ -12,8 +12,6 @@ import IlEmptyLogin from '../../../assets/illustrations/il_empty_login.svg';
 import IlEmptyFollowingFeed from '../../../assets/illustrations/il_empty_followingfeed.svg';
 import IlEmptyRestricted from '../../../assets/illustrations/il_empty_restricted.svg';
 import IlEmptyBlock from '../../../assets/illustrations/il_empty_block.svg';
-import IcFilledAlert from '../../../assets/icons/ic_filledalert.svg';
-import IcFilledCheck from '../../../assets/icons/ic_filledcheck.svg';
 
 import {
   Button,
@@ -26,6 +24,7 @@ import { colors } from '../../styles/color';
 import { gap, padding } from '../../styles/token';
 import { typo } from '../../styles/typo';
 import { FONT } from '../../styles/fontType';
+import Icon from '../icon/Icon';
 
 const ALERT_ICON_SIZE = 24;
 
@@ -99,18 +98,20 @@ const Empty = ({
   const getAlertIcon = () => {
     if (isPositive) {
       return (
-        <IcFilledCheck
-          width={ALERT_ICON_SIZE}
-          height={ALERT_ICON_SIZE}
+        <Icon
+          name="circlecheck"
+          variant="filled"
+          size={ALERT_ICON_SIZE}
           color={colors.fgPositive}
         />
       );
     }
 
     return (
-      <IcFilledAlert
-        width={ALERT_ICON_SIZE}
-        height={ALERT_ICON_SIZE}
+      <Icon
+        name="circleexclamation"
+        variant="filled"
+        size={ALERT_ICON_SIZE}
         color={isWarning ? colors.fgNeutralPrimary : colors.fgCritical}
       />
     );
@@ -149,7 +150,7 @@ const Empty = ({
 
         {body ? (
           <Text
-            style={[styles.body, isAlert && styles.alertBody]}
+            style={styles.body}
           >
             {body}
           </Text>
@@ -209,7 +210,7 @@ const styles = StyleSheet.create({
   body: {
     ...typo.suitBodyLarge400,
 
-    color: colors.fgNeutralQuaternary,
+    color: colors.fgNeutralTertiary,
     textAlign: 'center',
   },
 
@@ -227,10 +228,6 @@ const styles = StyleSheet.create({
 
   warningTitle: {
     color: colors.fgNeutralPrimary,
-  },
-
-  alertBody: {
-    color: colors.fgNeutralTertiary,
   },
 
   // Button 기본 alignSelf(flex-start)를 덮어써 가운데 정렬
