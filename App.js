@@ -79,6 +79,8 @@ const linking = {
   prefixes: [
     // 공유 웹페이지(/feed/share/:feedId)가 앱으로 딥링크할 때 사용하는 커스텀 스킴
     'mongle://',
+    // 개발용 빌드(com.dongle.mongle.dev)의 스킴. 스토어 앱과 겹치지 않게 따로 쓴다.
+    'mongle-dev://',
   ],
   config: {
     // 콜드 스타트로 딥링크를 열어도 MainTabs를 아래에 깔아서
