@@ -1,5 +1,5 @@
 import { memo, useCallback, useMemo, useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import {
   SafeAreaView,
@@ -8,6 +8,8 @@ import {
 
 
 import Empty from '../../shared/components/content/Empty';
+import PullToRefresh from '../../shared/components/layout/PullToRefresh';
+import usePullRefresh from '../../shared/hooks/usePullRefresh';
 import TopSubNavigation from '../../shared/components/navigation/topnavigation/TopSubNavigation';
 import Tabs, { TABS_BOTTOM_FADE_HEIGHT } from '../../shared/components/navigation/tabs/Tabs';
 
@@ -66,7 +68,14 @@ const NotificationScreen = ({ navigation }) => {
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
+    refetch,
   } = useNotifications({ userId, type });
+
+  // 위로 당기면 지금 탭의 알림 목록을 다시 불러온다
+  const { isPullRefreshing, handleRefresh } = usePullRefresh({
+    refetch,
+    errorMessage: '알림 목록 새로고침에 실패했습니다.',
+  });
 
   const handleEndReached = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -144,17 +153,24 @@ const NotificationScreen = ({ navigation }) => {
           entering={LIST_ENTERING}
           style={styles.listContainer}
         >
-          <FlatList
-            data={notifications}
-            keyExtractor={notificationKeyExtractor}
-            renderItem={renderNotification}
-            onEndReached={handleEndReached}
-            onEndReachedThreshold={0.5}
-            ItemSeparatorComponent={renderNotificationSeparator}
-            ListEmptyComponent={renderListEmpty}
-            contentContainerStyle={listContentStyle}
-            showsVerticalScrollIndicator={false}
-          />
+          {/* Android 스피너는 Tabs 하단 그라데이션에 가려지지 않게 그만큼 내린다 */}
+          <PullToRefresh
+            refreshing={isPullRefreshing}
+            onRefresh={handleRefresh}
+            indicatorOffset={TABS_BOTTOM_FADE_HEIGHT}
+          >
+            <Animated.FlatList
+              data={notifications}
+              keyExtractor={notificationKeyExtractor}
+              renderItem={renderNotification}
+              onEndReached={handleEndReached}
+              onEndReachedThreshold={0.5}
+              ItemSeparatorComponent={renderNotificationSeparator}
+              ListEmptyComponent={renderListEmpty}
+              contentContainerStyle={listContentStyle}
+              showsVerticalScrollIndicator={false}
+            />
+          </PullToRefresh>
         </Animated.View>
       ) : (
         <View style={[styles.loginEmpty, { paddingBottom: insets.bottom }]}>
