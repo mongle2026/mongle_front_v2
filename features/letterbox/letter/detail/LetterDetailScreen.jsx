@@ -11,6 +11,7 @@ import IlDialogRestricted from '../../../../assets/illustrations/il_dialog_restr
 import { Dialog } from '../../../../shared/components/feedback/Dialog';
 import Menu from '../../../../shared/components/action/menu/Menu';
 import { Button, BUTTON_VARIANT } from '../../../../shared/components/action/Button';
+import ImageViewer from '../../../../shared/components/content/ImageViewer';
 import MusicCard from '../../../../shared/components/content/MusicCard';
 import Empty from '../../../../shared/components/content/Empty';
 import LoadStateView from '../../../../shared/components/feedback/LoadStateView';
@@ -46,7 +47,7 @@ const LetterDetailScreen = ({ navigation, route }) => {
   const { userId } = useCurrentUser();
   const { openDialog } = useDialog();
   const { unblockUser } = useUserBlock();
-  const { showToast } = useGlobalOverlay();
+  const { openOverlay, showToast, hideToast } = useGlobalOverlay();
 
   // 답장은 편지 작성 화면과 수신인 상태를 공유한다
   const setReceiver = useLetterFormStore(state => state.setReceiver);
@@ -120,6 +121,28 @@ const LetterDetailScreen = ({ navigation, route }) => {
   const closeMenu = useCallback(() => {
     setIsMenuOpen(false);
   }, []);
+
+  // 사진을 누르면 피드 상세처럼 원본을 크게 보여준다
+  const handlePressImage = useCallback(
+    (imageSource, _index, imageSize) => {
+      setIsMenuOpen(false);
+      hideToast();
+
+      openOverlay({
+        id: 'letter-detail-image-viewer',
+        showDim: true,
+        closeOnDimPress: true,
+        closeOnBackPress: true,
+        accessibilityLabel: '사진 크게 보기 닫기',
+        dimStyle: styles.imageViewerDim,
+        contentContainerStyle: styles.imageViewerOverlay,
+        renderContent: () => (
+          <ImageViewer imageSource={imageSource} initialSize={imageSize} />
+        ),
+      });
+    },
+    [hideToast, openOverlay],
+  );
 
   // 삭제는 내 편지함에서만 빠지고 상대방 편지함에는 남는다
   const handlePressDelete = useCallback(() => {
@@ -396,7 +419,12 @@ const LetterDetailScreen = ({ navigation, route }) => {
               onPressPlayback={previewUri ? handleMusicPlayback : undefined}
             />
 
-            <LetterDetailContent text={letter.text} imageSources={letter.imageSources} font={letter.font} />
+            <LetterDetailContent
+              text={letter.text}
+              imageSources={letter.imageSources}
+              font={letter.font}
+              onPressImage={handlePressImage}
+            />
 
             <ActionBar
               createdAt={letter.createdAt}
@@ -532,6 +560,14 @@ const styles = StyleSheet.create({
   },
   bottomButton: {
     alignSelf: 'stretch',
+  },
+  imageViewerDim: {
+    backgroundColor: colors.bgDimmedStrong,
+  },
+  imageViewerOverlay: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 
