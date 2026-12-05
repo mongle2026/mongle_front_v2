@@ -40,13 +40,16 @@ const SINGER_DOT = { dotSize: 2, colGap: 2, rowPitch: 4 }; // 3줄 12px + paddin
  * @param {string|number|Date} [letter.createdAt]  작성 날짜 (보낸 편지에서 receivedAt 앞에 함께 표기)
  * @param {boolean}  [letter.isSent]          보낸 편지 여부 (보낸 편지는 읽음 여부와 관계없이 점으로 가리지 않음)
  * @param {boolean}  [letter.isRead]          읽음 여부 (type 미지정 시 이 값으로 결정)
+ * @param {boolean}  [letter.isSelf]          나에게 쓴 편지 여부
  * @param {{ title?: string, singer?: string, artworkUri?: string }} [letter.music] 음악 정보 (artworkUri: 앨범 커버, CD에 사용)
  * @param {{ pattern?: string, color?: string, stamp?: string }} [letter.envelope] 봉투 패턴/색상/우표 id (envelopeData 기준)
  * @param {'read' | 'unread'} [type] letter.isRead 대신 강제 지정할 때
+ * @param {boolean} [showType] 받은 / 보낸 / 나에게 쓴 편지 칩을 보여줄지. 편지 종류가 섞여 있는 '전체' 목록에서만 켠다.
+ *   켜져 있으면 나에게 쓴 편지는 이름 뒤에 '(나)'를 붙인다
  * @param {() => void} [onPress]
  * @param {import('react-native').StyleProp<import('react-native').ViewStyle>} [style]
  */
-function Card({ letter = {}, type, onPress, style }) {
+function Card({ letter = {}, type, showType = true, onPress, style }) {
   const {
     profileImageUri,
     nickname = '',
@@ -57,15 +60,28 @@ function Card({ letter = {}, type, onPress, style }) {
     createdAt,
     isSent,
     isRead,
+    isSelf,
   } = letter;
   const music = letter.music ?? {};
   const { FrontSvg, FlapSvg } = useResolvedEnvelope(letter.envelope);
 
   const resolvedType = type ?? (isSent || isRead ? 'read' : 'unread');
-  const captionIconName = isSent ? 'send' : 'inbox';
+  // 받은 / 보낸 / 나에게 쓴 편지 칩
+  const typeChip = isSelf
+    ? { icon: 'pencil', label: '나에게 쓴 편지' }
+    : isSent
+      ? { icon: 'send', label: '보낸 편지' }
+      : { icon: 'inbox', label: '받은 편지' };
+  // 여러 종류가 섞인 목록에서는 나에게 쓴 편지를 이름 뒤 '(나)'로 구분한다
+  const displayName = showType && isSelf ? `${nickname} (나)` : nickname;
   const isReadType = resolvedType === 'read';
   const title = music.title ?? '';
   const singer = music.singer ?? '';
+
+  // 보낸 편지는 '작성 날짜 > 도착 날짜'. 같은 날이면 날짜 하나만 쓴다
+  const receivedDate = formatDate(receivedAt);
+  const sentDate = formatDate(createdAt);
+  const dateText = isSent && sentDate !== receivedDate ? `${sentDate} > ${receivedDate}` : receivedDate;
 
   const Container = onPress ? Pressable : View;
 
@@ -81,7 +97,7 @@ function Card({ letter = {}, type, onPress, style }) {
       <View style={styles.profileContainer}>
         <ProfileImg imageUri={profileImageUri} isWithdrawn={isInactiveUser} size="S" />
         <Text style={[styles.nickname, isInactiveUser && styles.withdrawnNickname]} numberOfLines={1}>
-          {nickname}
+          {displayName}
         </Text>
       </View>
 
@@ -143,17 +159,17 @@ function Card({ letter = {}, type, onPress, style }) {
             </View>
           )}
 
-          {/* 날짜 + 받은 / 보낸 편지 칩. 보낸 편지는 '작성 날짜 > 도착 날짜' */}
+          {/* 날짜 + 받은 / 보낸 편지 칩 */}
           <View style={styles.captionContainer}>
             <Text style={styles.caption} numberOfLines={1}>
-              {isSent
-                ? `${formatDate(createdAt)} > ${formatDate(receivedAt)}`
-                : formatDate(receivedAt)}
+              {dateText}
             </Text>
-            <View style={styles.typeChip}>
-              <Icon name={captionIconName} size={16} color={colors.fgNeutralPrimary} />
-              <Text style={styles.typeChipText}>{isSent ? '보낸 편지' : '받은 편지'}</Text>
-            </View>
+            {showType && (
+              <View style={styles.typeChip}>
+                <Icon name={typeChip.icon} size={16} color={colors.fgNeutralPrimary} />
+                <Text style={styles.typeChipText}>{typeChip.label}</Text>
+              </View>
+            )}
           </View>
         </View>
       </View>
