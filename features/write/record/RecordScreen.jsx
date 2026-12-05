@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Shared Components & Providers
 import { Divider } from '../../../shared/components/atomic/Divider';
+import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../../shared/components/action/Button';
 import Profile from '../../../shared/components/content/profile/Profile';
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import { useGlobalOverlay } from '../../../shared/providers/GlobalOverlayProvider';
@@ -19,10 +20,8 @@ import { getApiErrorMessage } from '../../../shared/api/client';
 // Shared Styles
 import { colors } from '../../../shared/styles/color';
 import { gap, padding } from '../../../shared/styles/token';
-import { typo } from '../../../shared/styles/typo';
 
 // Feature Components, Stores & Utils
-import LabeledButton from '../components/LabeledButton';
 import RecordEditorBody from './components/RecordEditorBody';
 import RecipientSelectBottomSheet from '../recipient/components/RecipientSelectBottomSheet';
 import DateSelectBottomSheet from '../date/components/DateSelectBottomSheet';
@@ -272,15 +271,14 @@ const RecordScreen = ({ navigation, route }) => {
             />
           </Pressable>
         ) : (
-          <LabeledButton
+          <Button
+            variant={BUTTON_VARIANT.WEAK}
+            size={BUTTON_SIZE.M}
             icon={{ name: 'profile', variant: 'filled' }}
-            label="수신인 선택"
-            typography={typo.suitBodyMedium600}
-            color={colors.fgNeutralSecondary}
-            iconColor={colors.fgNeutralSecondary}
-            backgroundColor={colors.fillNeutralWeak}
             onPress={handleOpenRecipientSelect}
-          />
+          >
+            수신인 선택
+          </Button>
         )}
 
         {deliveryAt ? (
@@ -295,15 +293,15 @@ const RecordScreen = ({ navigation, route }) => {
             </Text>
           </Pressable>
         ) : (
-          <LabeledButton
+          <Button
+            variant={BUTTON_VARIANT.WEAK}
+            size={BUTTON_SIZE.M}
             icon={{ name: 'calendar', variant: 'filled' }}
-            label="도착일 선택"
-            typography={typo.suitBodyMedium600}
-            color={colors.fgNeutralSecondary}
-            backgroundColor={colors.fillNeutralWeak}
             onPress={handleOpenDateSelect}
             style={styles.dateSelectButton}
-          />
+          >
+            도착일 선택
+          </Button>
         )}
       </View>
 
