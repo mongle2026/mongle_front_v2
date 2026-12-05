@@ -9,6 +9,7 @@ import { prefetchBookmarkFeeds } from '../../archive/api/bookmarkFeedsQuery';
 import { MAIN_TAB_ROUTES } from '../../../shared/components/navigation/bottomnavigation/routeNames';
 import { useGlobalOverlay } from '../../../shared/providers/GlobalOverlayProvider';
 import { useFloatingBottomOffset } from '../../../shared/hooks/useFloatingBottomOffset';
+import { colors } from '../../../shared/styles/color';
 import useLoginDialog, { LOGIN_DIALOG_DESCRIPTION } from '../../../shared/hooks/useLoginDialog';
 
 import { findFeedItemInCache } from '../api/feedCache';
@@ -41,6 +42,8 @@ const useFeedActions = ({
     message => {
       showToast({
         message,
+        icon: 'alert',
+        iconColor: colors.fgCriticalInverted,
         bottomOffset: bookmarkToastBottomOffset,
       });
     },
