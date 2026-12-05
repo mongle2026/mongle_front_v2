@@ -65,7 +65,7 @@ const FeedHomeScreen = ({ navigation, route }) => {
   const [hasOpenedLatest, setHasOpenedLatest] = useState(false);
   const [hasOpenedFollowing, setHasOpenedFollowing] = useState(false);
 
-  // 하단 탭의 볼록한 부분이 목록 아래를 이만큼 가린다
+  // 하단 탭의 볼록한 부분이 화면 아래를 이만큼 가린다. 로그인 엠티뷰를 이만큼 올려 가운데에 둔다
   const fabHeight = BOTTOM_NAVIGATION_OVERFLOW;
 
   const {
@@ -121,7 +121,7 @@ const FeedHomeScreen = ({ navigation, route }) => {
     paddingBottom,
     getItemLayout,
     handleListLayout,
-  } = useFeedListLayout({ reservedBottomSpace: fabHeight });
+  } = useFeedListLayout();
 
   const recommendedListRef = useRef(null);
   const latestListRef = useRef(null);
