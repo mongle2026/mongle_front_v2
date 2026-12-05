@@ -10,7 +10,8 @@ import { typo } from '../../../../shared/styles/typo';
 import { padding } from '../../../../shared/styles/token';
 import { FONT } from '../../../../shared/styles/fontType';
 
-const HIT_SLOP = { top: 3, bottom: 3 };
+// 바 높이(36)를 꽉 채우고, 터치 영역은 hitSlop 으로 44 를 채운다
+const HIT_SLOP = { top: 4, bottom: 4 };
 
 const Item = ({
   text,
@@ -47,15 +48,13 @@ export default memo(Item);
 
 const styles = StyleSheet.create({
   container: {
-    // BottomBar 높이(38)에 맞춘다. 터치 영역은 hitSlop으로 44를 채운다
-    height: 38,
+    // Figma BottomBar/Item: 위아래 여백 없이 바 높이(36)를 꽉 채운다
+    alignSelf: 'stretch',
 
-    paddingVertical: padding.XS,
     paddingHorizontal: padding.M,
 
     justifyContent: 'center',
     alignItems: 'center',
-    alignSelf: 'flex-start',
   },
   text: {
     color: colors.fgNeutralSecondary,
