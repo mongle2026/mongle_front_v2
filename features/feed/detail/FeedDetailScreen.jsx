@@ -41,6 +41,7 @@ import CommentSection from './components/CommentSection';
 import CommentComposer from './components/CommentComposer';
 import KeyboardGapFill from '../../../shared/components/layout/KeyboardGapFill';
 import FeedDetailHeader from './components/FeedDetailHeader';
+import FeedDetailSkeleton from './components/FeedDetailSkeleton';
 import LoadStateView from '../../../shared/components/feedback/LoadStateView';
 import CommentMenuOverlay from './components/CommentMenuOverlay';
 
@@ -523,11 +524,14 @@ const FeedDetailScreen = ({ navigation, route }) => {
           onPressMore={handlePressMore}
         />
 
-        <LoadStateView
-          isLoading={isLoading}
-          isConfigured={isConfigured}
-          errorMessage={error && !isDeleted ? '기록을 불러오지 못했습니다.' : null}
-        />
+        {isLoading ? (
+          <FeedDetailSkeleton />
+        ) : (
+          <LoadStateView
+            isConfigured={isConfigured}
+            errorMessage={error && !isDeleted ? '기록을 불러오지 못했습니다.' : null}
+          />
+        )}
       </View>
     );
   }

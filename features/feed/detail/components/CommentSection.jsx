@@ -1,9 +1,5 @@
 import React, { memo, useCallback, useMemo, useRef } from 'react';
-import {
-  ActivityIndicator,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { View } from 'react-native';
 import Animated, {
   Easing,
   FadeInDown,
@@ -15,6 +11,7 @@ import Empty from '../../../../shared/components/content/Empty';
 import ListHeader from '../../../../shared/components/content/ListHeader';
 
 import Comment from './Comment';
+import { CommentListSkeleton } from './FeedDetailSkeleton';
 
 /*
  * 방금 보낸 댓글(서버 저장 전 임시 댓글)은 위에서 살짝 내려오며 나타나고,
@@ -94,9 +91,7 @@ const CommentSection = ({
       <ListHeader title="댓글" />
 
       {isLoading ? (
-        <View style={styles.loading}>
-          <ActivityIndicator />
-        </View>
+        <CommentListSkeleton />
       ) : comments.length === 0 ? (
         <Empty type="comment" body={EMPTY_COMMENT_BODY} />
       ) : (
@@ -166,13 +161,5 @@ const CommentSection = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  loading: {
-    minHeight: 96,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
 
 export default memo(CommentSection);

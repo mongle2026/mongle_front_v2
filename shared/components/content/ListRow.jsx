@@ -14,6 +14,7 @@ import {
 } from '../action/Button';
 import { FONT } from '../../styles/fontType';
 import Icon from '../icon/Icon';
+import Skeleton from '../feedback/Skeleton';
 
 import { colors } from '../../styles/color';
 import { gap, padding, radius } from '../../styles/token';
@@ -212,4 +213,42 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(ListRow);
+/**
+ * 이 줄을 불러오는 동안 같은 자리에 두는 스켈레톤 (프로필 사진 + 이름 · 아이디). 바깥 XS, 안쪽 L 여백이 같다.
+ * 여러 줄을 둘 땐 SkeletonList 나 Skeleton.Group 으로 감싼다.
+ *
+ * @param {boolean} [showButton] 오른쪽 버튼 자리
+ */
+const ListRowSkeleton = memo(({ showButton = false }) => (
+  <View style={skeletonStyles.row}>
+    <View style={skeletonStyles.inner}>
+      <Skeleton width={40} height={40} radius={radius.S} />
+      <View style={skeletonStyles.text}>
+        <Skeleton width={88} height={15} />
+        <Skeleton width={64} height={12} />
+      </View>
+      {showButton && <Skeleton width={64} height={28} radius={radius.S} />}
+    </View>
+  </View>
+));
+
+ListRowSkeleton.displayName = 'ListRow.Skeleton';
+
+const skeletonStyles = StyleSheet.create({
+  row: {
+    width: '100%',
+    paddingHorizontal: padding.XS,
+  },
+  inner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: padding.L,
+    gap: gap.M,
+  },
+  text: {
+    flex: 1,
+    gap: gap.S,
+  },
+});
+
+export default Object.assign(memo(ListRow), { Skeleton: ListRowSkeleton });

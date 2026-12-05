@@ -14,6 +14,7 @@ import { Button, BUTTON_VARIANT } from '../../../../shared/components/action/But
 import MusicCard from '../../../../shared/components/content/MusicCard';
 import Empty from '../../../../shared/components/content/Empty';
 import LoadStateView from '../../../../shared/components/feedback/LoadStateView';
+import { LetterDetailSkeleton } from '../../components/LetterSkeletons';
 import Profile from '../../../../shared/components/content/profile/Profile';
 import TopSubNavigation from '../../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import useCurrentUser from '../../../../shared/hooks/useCurrentUser';
@@ -343,9 +344,10 @@ const LetterDetailScreen = ({ navigation, route }) => {
       </SafeAreaView>
 
       {/* 삭제됐으면 캐시에 예전 편지가 남아 있어도 내용을 보여주지 않는다 */}
-      {!letter || isDeleted ? (
+      {!letter && isLoading ? (
+        <LetterDetailSkeleton />
+      ) : !letter || isDeleted ? (
         <LoadStateView
-          isLoading={isLoading}
           isConfigured={isConfigured}
           errorMessage={error && !isDeleted ? '편지를 불러오지 못했습니다.' : null}
         />

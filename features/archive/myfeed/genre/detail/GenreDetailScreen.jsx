@@ -12,6 +12,7 @@ import { colors } from '../../../../../shared/styles/color';
 import { gap, padding } from '../../../../../shared/styles/token';
 
 import ShortPostCard from '../../../components/ShortPostCard';
+import { PostSummaryListSkeleton } from '../../../components/ArchiveSkeletons';
 import { toShortPost } from '../../../utils/postCardProps';
 import useSortMenu from '../../../hooks/useSortMenu';
 import useGenreFeeds from './hooks/useGenreFeeds';
@@ -39,7 +40,7 @@ const GenreDetailScreen = ({ navigation, route }) => {
     closeSortMenu,
     sortMenuItems,
   } = useSortMenu(SORT_OPTIONS);
-  const { feeds, isFetchingNextPage, hasNextPage, fetchNextPage } = useGenreFeeds({ userId, genre, sort: sortKey });
+  const { feeds, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = useGenreFeeds({ userId, genre, sort: sortKey });
 
   const posts = useMemo(() => feeds.map(toShortPost), [feeds]);
 
@@ -132,6 +133,7 @@ const GenreDetailScreen = ({ navigation, route }) => {
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.5}
           contentContainerStyle={containerStyle}
+          ListEmptyComponent={isLoading ? <PostSummaryListSkeleton /> : null}
         />
 
         {/* 메뉴가 열리면 화면 전체(헤더·ListControlBar 포함)를 덮는 레이어를 깔아 바깥 어디를 눌러도 닫는다 */}

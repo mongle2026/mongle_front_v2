@@ -16,11 +16,13 @@ import BottomSheet, {
   DRAG_HANDLE_HEIGHT,
 } from '../../../../../shared/components/overlay/BottomSheet';
 import { colors, toTransparent } from '../../../../../shared/styles/color';
-import { gap, padding } from '../../../../../shared/styles/token';
+import { gap, padding, radius } from '../../../../../shared/styles/token';
 
 import SenderProfileList from './SenderProfileList';
 import StampLetterItem from './StampLetterItem';
 import StampSummary, { ESTIMATED_COLLAPSE_DISTANCE } from './StampSummary';
+import Skeleton from '../../../../../shared/components/feedback/Skeleton';
+import { LETTER_HEIGHT, LETTER_WIDTH } from '../../../components/FlippableLetter';
 
 // 처음 뜰 때 보여줄 상단 영역(우표 + 텍스트 + 프로필 줄) 높이의 어림값.
 // 실제 높이는 StampSummary 가 알려주는 값과 불러온 뒤 onLayout 으로 잰 프로필 줄 높이로 바꾼다.
@@ -213,6 +215,8 @@ const StampDetailBottomSheet = ({ stampCode, detail, onPressLetter, onPressSende
         data={detail?.letters ?? []}
         keyExtractor={item => String(item.letterId)}
         renderItem={renderLetter}
+        // 불러오는 동안 편지 두 장 자리를 보여준다
+        ListEmptyComponent={detail ? null : renderLetterSkeleton}
         ListHeaderComponent={listHeader}
         ListHeaderComponentStyle={styles.listHeader}
         style={{ marginBottom: -listBottomSpace }}
@@ -226,7 +230,19 @@ const StampDetailBottomSheet = ({ stampCode, detail, onPressLetter, onPressSende
   );
 };
 
+const renderLetterSkeleton = () => (
+  <Skeleton.Group style={styles.letterSkeleton}>
+    <Skeleton width={LETTER_WIDTH} height={LETTER_HEIGHT} radius={radius.XS} />
+    <Skeleton width={LETTER_WIDTH} height={LETTER_HEIGHT} radius={radius.XS} />
+  </Skeleton.Group>
+);
+
 const styles = StyleSheet.create({
+  letterSkeleton: {
+    alignItems: 'center',
+    gap: gap.M,
+    paddingTop: gap.M,
+  },
   letterContainer: {
     flexDirection: 'column',
     alignItems: 'center',

@@ -11,6 +11,7 @@ import { gap, padding } from '../../../../shared/styles/token';
 
 import { letterboxKeys } from '../../api/letterboxKeys';
 import Card from '../../components/Card';
+import { LetterListSkeleton } from '../../components/LetterSkeletons';
 import useLetterBox from './hooks/useLetterBox';
 import UnreadLetterStack from './components/UnreadLetterStack';
 
@@ -130,6 +131,8 @@ const LetterSection = ({ userId, isSignedIn = true, bottomInset = 0, resetKey = 
   const unreadLetters = useMemo(() => letters.filter(letter => !letter.isRead), [letters]);
   const visibleLetters = isUnread ? unreadLetters : letters;
   const isEmpty = !isDecidingFilter && !isLoading && visibleLetters.length === 0;
+  // 기본 필터를 정하는 중이거나 처음 불러오는 중이면 카드 자리를 보여준다
+  const showsSkeleton = isDecidingFilter || (isLoading && visibleLetters.length === 0);
 
   // 위로 당기면 현재 필터의 편지 목록을 다시 불러온다
   const { isPullRefreshing, handleRefresh } = usePullRefresh({
@@ -200,8 +203,10 @@ const LetterSection = ({ userId, isSignedIn = true, bottomInset = 0, resetKey = 
         </PullToRefresh>
       )}
 
+      {isSignedIn && showsSkeleton && <LetterListSkeleton style={styles.skeleton} />}
+
       {/* 목록을 Tabs 하단 그라데이션 밑으로 올려 스크롤 시 흐려지며 사라지게 한다 */}
-      {isSignedIn && !isDecidingFilter && !isEmpty && (
+      {isSignedIn && !showsSkeleton && !isEmpty && (
         <View style={styles.listContainer}>
           {isUnread && (
             <UnreadLetterStack
@@ -266,6 +271,12 @@ const styles = StyleSheet.create({
   // 카드가 width 100% 라서 셀이 가로로 꽉 차야 한다 (alignItems 기본값 stretch 유지)
   letterContainer: {
     paddingHorizontal: padding.M,
+  },
+  // 목록 첫 카드와 같은 자리에서 시작한다 (목록은 Tabs 그라데이션만큼 올렸다 같은 만큼 내린다)
+  skeleton: {
+    flex: 1,
+    paddingHorizontal: padding.M,
+    overflow: 'hidden',
   },
   letterSeparator: {
     height: gap.M,

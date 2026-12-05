@@ -94,6 +94,7 @@ const useAllMyFeeds = ({ userId, anchorMonth, anchorCursor, keyword = '', enable
 
   const {
     data,
+    isPending,
     isFetchingNextPage,
     isFetchingPreviousPage,
     hasNextPage,
@@ -109,6 +110,8 @@ const useAllMyFeeds = ({ userId, anchorMonth, anchorCursor, keyword = '', enable
 
   return {
     feeds,
+    // 처음 불러오는 중 (스켈레톤을 보여줄 때)
+    isLoading: isConfigured && isPending,
     isFetchingNextPage,
     isFetchingPreviousPage,
     hasNextPage,

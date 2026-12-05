@@ -11,6 +11,7 @@ import useRecentMyFeeds from './hooks/useRecentMyFeeds';
 import AllFeedPreview from './components/AllFeedPreview';
 import GenrePreview from './components/GenrePreview';
 import RecentFeedList from './components/RecentFeedList';
+import { MyFeedHomeSkeleton } from '../../components/ArchiveSkeletons';
 
 const MAX_RECENT_FEEDS = 5;
 const MAX_GENRES = 8;
@@ -44,8 +45,8 @@ const MyFeedSection = ({ navigation, userId, onPressWriteFeed, onPressGenreMore,
     onPressAllFeed?.(month, anchorCursor);
   }, [months, onPressAllFeed]);
 
-  // 불러오는 중에는 빈 화면 안내를 띄우지 않는다
-  if (isRecentFeedsLoading) return null;
+  // 불러오는 중에는 빈 화면 안내 대신 세 묶음 자리를 보여준다
+  if (isRecentFeedsLoading) return <MyFeedHomeSkeleton />;
 
   const isEmpty = recentFeeds.length === 0;
 

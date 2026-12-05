@@ -12,7 +12,7 @@ import { hasId } from '../../../../../shared/utils/id';
 const useMyFeedGenres = ({ userId, limit }) => {
   const isConfigured = Boolean(isApiConfigured && hasId(userId));
 
-  const { data } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey: archiveKeys.myFeedGenres(userId, limit),
     enabled: isConfigured,
     queryFn: async () => {
@@ -38,6 +38,8 @@ const useMyFeedGenres = ({ userId, limit }) => {
 
   return {
     genres,
+    // 처음 불러오는 중 (스켈레톤을 보여줄 때)
+    isLoading: isConfigured && isPending,
   };
 };
 

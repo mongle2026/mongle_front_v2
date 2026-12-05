@@ -13,6 +13,7 @@ import { gap, padding } from '../../../shared/styles/token';
 import { hasId, isSameId } from '../../../shared/utils/id';
 
 import OthersPostCard from '../components/OthersPostCard';
+import { PostSummaryListSkeleton } from '../components/ArchiveSkeletons';
 import { toOthersPost } from '../utils/postCardProps';
 import useSortMenu from '../hooks/useSortMenu';
 import useBookmarkFeeds from './hooks/useBookmarkFeeds';
@@ -146,6 +147,8 @@ const BookmarkSection = ({ navigation, userId }) => {
         </View>
       </View>
 
+      {isBookmarkFeedsLoading && posts.length === 0 && <PostSummaryListSkeleton style={styles.skeleton} />}
+
       {/* 엠티뷰에서도 당겨서 새로고침할 수 있게 ScrollView 로 감싼다 */}
       {isEmpty && (
         <PullToRefresh refreshing={isPullRefreshing} onRefresh={handleRefresh}>
@@ -165,7 +168,7 @@ const BookmarkSection = ({ navigation, userId }) => {
       )}
 
       {/* 새로고침 스피너는 Tabs 하단 그라데이션에 가리지 않게 그만큼 내린다 */}
-      {!isEmpty && (
+      {!isEmpty && posts.length > 0 && (
         <PullToRefresh
           refreshing={isPullRefreshing}
           onRefresh={handleRefresh}
@@ -229,6 +232,12 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     gap: gap.M,
     alignSelf: 'stretch',
+  },
+  // 목록 첫 카드와 같은 자리 (목록은 Tabs 그라데이션 밑으로 올렸다가 같은 만큼 내린다)
+  skeleton: {
+    flex: 1,
+    paddingHorizontal: padding.L,
+    overflow: 'hidden',
   },
   emptyContainer: {
     flexGrow: 1,

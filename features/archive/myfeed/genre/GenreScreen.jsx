@@ -11,6 +11,7 @@ import { gap, padding } from '../../../../shared/styles/token';
 import { chunk } from '../../../../shared/utils/arrayUtils';
 
 import GenreCard from '../../components/GenreCard';
+import { SquareGridSkeleton } from '../../../../shared/components/feedback/SkeletonPresets';
 import { prefetchGenreFeeds } from './detail/hooks/useGenreFeeds';
 import useMyFeedGenres from './hooks/useMyFeedGenres';
 
@@ -19,7 +20,7 @@ const COLUMN_COUNT = 2;
 // 장르별 기록 전체. limit 없이 모든 장르를 한 줄에 두 개씩 보여준다.
 const GenreScreen = ({ navigation }) => {
   const { userId } = useCurrentUser();
-  const { genres } = useMyFeedGenres({ userId });
+  const { genres, isLoading } = useMyFeedGenres({ userId });
   const insets = useSafeAreaInsets();
 
   const queryClient = useQueryClient();
@@ -51,6 +52,9 @@ const GenreScreen = ({ navigation }) => {
       />
 
       <ScrollView contentContainerStyle={containerStyle}>
+        {/* 처음 불러오는 동안 장르 카드 자리 */}
+        {isLoading && genres.length === 0 && <SquareGridSkeleton rows={4} style={styles.skeleton} />}
+
         {genreRows.map(row => (
           <View key={row[0].genre} style={styles.row}>
             {/* GenreCard의 padding이 flex 분배에 섞이지 않도록 padding 없는 칸으로 감싼다 */}
@@ -92,6 +96,9 @@ const styles = StyleSheet.create({
   },
   cell: {
     flex: 1,
+  },
+  skeleton: {
+    paddingHorizontal: padding.L,
   },
 });
 

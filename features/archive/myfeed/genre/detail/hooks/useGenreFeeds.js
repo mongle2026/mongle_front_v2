@@ -39,6 +39,7 @@ const useGenreFeeds = ({ userId, genre, sort = DEFAULT_SORT }) => {
 
   const {
     data,
+    isPending,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
@@ -51,6 +52,8 @@ const useGenreFeeds = ({ userId, genre, sort = DEFAULT_SORT }) => {
 
   return {
     feeds,
+    // 처음 불러오는 중 (스켈레톤을 보여줄 때)
+    isLoading: isConfigured && isPending,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,

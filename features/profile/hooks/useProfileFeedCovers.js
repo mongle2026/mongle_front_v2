@@ -18,6 +18,7 @@ const useProfileFeedCovers = ({ ownerId, queryKey }) => {
 
   const {
     data,
+    isPending,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
@@ -38,6 +39,8 @@ const useProfileFeedCovers = ({ ownerId, queryKey }) => {
 
   return {
     covers,
+    // 처음 불러오는 중 (스켈레톤을 보여줄 때)
+    isLoading: isConfigured && isPending,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,

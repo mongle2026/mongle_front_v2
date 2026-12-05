@@ -7,6 +7,8 @@ import usePullRefresh from '../../../../shared/hooks/usePullRefresh';
 import { gap, padding } from '../../../../shared/styles/token';
 
 import FeedListState from './FeedListState';
+import PostCard from './PostCard';
+import Skeleton from '../../../../shared/components/feedback/Skeleton';
 import { getSnapProps } from '../hooks/useFeedListLayout';
 
 const VIEWABILITY_CONFIG = {
@@ -122,11 +124,19 @@ const FeedPostList = forwardRef(
 
     const renderListEmpty = useCallback(() => {
       if (!isConfigured) return <FeedListState message="EXPO_PUBLIC_API_BASE_URL을 확인해 주세요." />;
-      if (isLoading) return <FeedListState loading />;
+      // 처음 불러오는 동안 카드 자리를 미리 보여준다. 다음 카드가 살짝 보이도록 실제 목록과 같은 여백 · 간격을 둔다
+      if (isLoading) {
+        return (
+          <Skeleton.Group style={[styles.skeleton, { paddingTop, paddingBottom }]}>
+            <PostCard.Skeleton height={Math.max(snapInterval - gap.M, 0)} />
+            <PostCard.Skeleton height={Math.max(snapInterval - gap.M, 0)} />
+          </Skeleton.Group>
+        );
+      }
       if (error) return <FeedListState message="피드를 불러오지 못했습니다." />;
 
       return emptyComponent;
-    }, [emptyComponent, error, isConfigured, isLoading]);
+    }, [emptyComponent, error, isConfigured, isLoading, paddingBottom, paddingTop, snapInterval]);
 
     return (
       <View
@@ -189,6 +199,12 @@ const styles = StyleSheet.create({
   },
   postSeparator: {
     height: gap.M,
+  },
+  // 카드 두 장 중 둘째는 화면 아래로 넘쳐 잘린다
+  skeleton: {
+    flex: 1,
+    gap: gap.M,
+    overflow: 'hidden',
   },
   footerLoading: {
     width: '100%',

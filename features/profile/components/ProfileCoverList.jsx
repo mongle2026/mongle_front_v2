@@ -8,6 +8,8 @@ import { useNavigation } from '@react-navigation/native';
 import { gap, padding, radius } from '../../../shared/styles/token';
 import { chunk } from '../../../shared/utils/arrayUtils';
 
+import { SquareGridSkeleton } from '../../../shared/components/feedback/SkeletonPresets';
+
 import ProfileMusicCard, { ProfileMusicCardSpacer } from './ProfileMusicCard';
 
 const COLUMN_COUNT = 2;
@@ -23,6 +25,7 @@ const RowSeparator = () => <View style={styles.rowSeparator} />;
 const ProfileCoverList = ({
   header,
   covers,
+  isLoading = false,
   hasNextPage,
   isFetchingNextPage,
   fetchNextPage,
@@ -81,6 +84,8 @@ const ProfileCoverList = ({
       renderItem={renderRow}
       ListHeaderComponent={<View style={styles.header}>{header}</View>}
       ItemSeparatorComponent={RowSeparator}
+      // 커버를 처음 불러오는 동안 프로필 정보 아래에 커버 자리를 보여준다
+      ListEmptyComponent={isLoading ? <SquareGridSkeleton rows={3} /> : null}
       onEndReached={handleEndReached}
       onEndReachedThreshold={END_REACHED_THRESHOLD}
       showsVerticalScrollIndicator={false}

@@ -12,6 +12,8 @@ import useCollapseOnScroll from '../../../shared/hooks/useCollapseOnScroll';
 
 import { colors } from '../../../shared/styles/color';
 import { padding } from '../../../shared/styles/token';
+import { SkeletonList } from '../../../shared/components/feedback/SkeletonPresets';
+import ListRow from '../../../shared/components/content/ListRow';
 
 /**
  * 검색해서 하나를 고르는 BottomSheet (음악 선택 / 수신인 선택).
@@ -92,9 +94,7 @@ const SearchSelectBottomSheet = ({
         onEndReachedThreshold={0.4}
         ListEmptyComponent={
           loading ? (
-            <View style={styles.loadingContainer}>
-              <ActivityIndicator color={colors.fgNeutralSecondary} />
-            </View>
+            <SkeletonList count={6} itemGap={0} renderItem={() => <ListRow.Skeleton />} />
           ) : isSearching ? (
             <Empty
               type={empty.type}
@@ -127,12 +127,6 @@ const styles = StyleSheet.create({
   },
   listContent: {
     flexGrow: 1,
-  },
-  loadingContainer: {
-    flex: 1,
-    paddingVertical: padding.XL,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   loadingMore: {
     width: '100%',

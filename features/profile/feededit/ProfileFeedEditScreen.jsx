@@ -17,6 +17,7 @@ import ProfileMusicCard, { ProfileMusicCardSpacer } from '../components/ProfileM
 
 import useProfileFeedEditCovers from './hooks/useProfileFeedEditCovers';
 import useUpdateProfileFeeds from './hooks/useUpdateProfileFeeds';
+import { SquareGridSkeleton } from '../../../shared/components/feedback/SkeletonPresets';
 
 const HEADER_TEXT = '게시글 편집';
 const NEXT_TEXT = '확인';
@@ -39,7 +40,7 @@ const isCoverSelected = (cover, changedSelections) =>
 const ProfileFeedEditScreen = () => {
   const navigation = useNavigation();
   const { userId } = useCurrentUser();
-  const { covers, hasNextPage, isFetchingNextPage, fetchNextPage } = useProfileFeedEditCovers({ userId });
+  const { covers, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } = useProfileFeedEditCovers({ userId });
   const { updateProfileFeeds, isUpdatingProfileFeeds } = useUpdateProfileFeeds({
     userId,
     onSuccess: navigation.goBack,
@@ -165,6 +166,7 @@ const ProfileFeedEditScreen = () => {
         onEndReachedThreshold={END_REACHED_THRESHOLD}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.container}
+        ListEmptyComponent={isLoading ? <SquareGridSkeleton rows={4} /> : null}
       />
     </SafeAreaView>
   );

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Keyboard, StyleSheet } from 'react-native';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -8,7 +8,6 @@ import { useNavigation } from '@react-navigation/native';
 
 
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
-import LoadStateView from '../../../shared/components/feedback/LoadStateView';
 import useCurrentUser from '../../../shared/hooks/useCurrentUser';
 import useLeaveConfirm from '../../../shared/hooks/useLeaveConfirm';
 import { useGlobalOverlay } from '../../../shared/providers/GlobalOverlayProvider';
@@ -21,6 +20,8 @@ import { ProfileImgUploadError } from '../utils/uploadProfileImg';
 import useUpdateProfile from './hooks/useUpdateProfile';
 
 import { colors } from '../../../shared/styles/color';
+import Skeleton from '../../../shared/components/feedback/Skeleton';
+import { gap, padding, radius } from '../../../shared/styles/token';
 
 const HEADER_TEXT = '프로필 정보 편집';
 const NEXT_TEXT = '확인';
@@ -142,7 +143,14 @@ const ProfileInfoEditScreen = () => {
           nextTextStyle={{ color: colors.fgDisabled }}
         />
 
-        <LoadStateView isLoading />
+        {/* 가운데 큰 프로필 사진과 입력칸 두 개 자리 */}
+        <Skeleton.Group style={styles.skeleton}>
+          <Skeleton width={104} height={104} radius={radius.XL} />
+          <View style={styles.skeletonFields}>
+            <Skeleton height={44} radius={radius.M} />
+            <Skeleton height={44} radius={radius.M} />
+          </View>
+        </Skeleton.Group>
       </SafeAreaView>
     );
   }
@@ -154,6 +162,16 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bgSurface,
+  },
+  skeleton: {
+    alignItems: 'center',
+    paddingTop: padding.XXL,
+    paddingHorizontal: padding.L,
+    gap: gap.XXL,
+  },
+  skeletonFields: {
+    alignSelf: 'stretch',
+    gap: gap.L,
   },
 });
 

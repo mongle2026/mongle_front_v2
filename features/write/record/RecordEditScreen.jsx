@@ -1,10 +1,11 @@
 import React, { useCallback } from 'react';
-import { Keyboard, StyleSheet } from 'react-native';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Shared Components & Providers
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import LoadStateView from '../../../shared/components/feedback/LoadStateView';
+import Skeleton from '../../../shared/components/feedback/Skeleton';
 import { useGlobalOverlay } from '../../../shared/providers/GlobalOverlayProvider';
 
 // Shared Hooks & Utils
@@ -14,6 +15,7 @@ import { getApiErrorMessage } from '../../../shared/api/client';
 
 // Shared Styles
 import { colors } from '../../../shared/styles/color';
+import { gap, padding } from '../../../shared/styles/token';
 
 // Feature Components & Stores
 import RecordEditorBody from './components/RecordEditorBody';
@@ -159,10 +161,21 @@ const RecordEditScreen = ({ navigation, route }) => {
           nextTextStyle={{ color: colors.fgDisabled }}
         />
 
-        <LoadStateView
-          isLoading={isLoadingFeed}
-          errorMessage={!isLoadingFeed && loadFeedError ? '기록을 불러오지 못했습니다.' : null}
-        />
+        {isLoadingFeed ? (
+          // 고른 음악 줄과 본문 자리
+          <Skeleton.Group style={styles.skeleton}>
+            <View style={styles.skeletonMusic}>
+              <Skeleton width={72} height={72} />
+              <View style={styles.skeletonMusicText}>
+                <Skeleton width="80%" height={16} />
+                <Skeleton width="40%" height={14} />
+              </View>
+            </View>
+            <Skeleton.Text lines={5} lineHeight={16} />
+          </Skeleton.Group>
+        ) : (
+          <LoadStateView errorMessage={loadFeedError ? '기록을 불러오지 못했습니다.' : null} />
+        )}
       </SafeAreaView>
     );
   }
@@ -190,6 +203,19 @@ const RecordEditScreen = ({ navigation, route }) => {
 export default RecordEditScreen;
 
 const styles = StyleSheet.create({
+  skeleton: {
+    padding: padding.L,
+    gap: gap.XL,
+  },
+  skeletonMusic: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: gap.M,
+  },
+  skeletonMusicText: {
+    flex: 1,
+    gap: gap.M,
+  },
   screen: {
     flex: 1,
     backgroundColor: colors.bgSurface,

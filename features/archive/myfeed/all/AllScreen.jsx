@@ -17,6 +17,7 @@ import { gap, padding } from '../../../../shared/styles/token';
 
 import { archiveKeys } from '../../api/archiveKeys';
 import ShortPostCard from '../../components/ShortPostCard';
+import { PostSummaryListSkeleton } from '../../components/ArchiveSkeletons';
 import { formatMonthLabel } from '../utils/formatMonthLabel';
 import { toKstMonth } from '../utils/toKstMonth';
 import { toShortPost } from '../../utils/postCardProps';
@@ -110,6 +111,7 @@ const AllScreen = ({ navigation, route }) => {
 
   const {
     feeds,
+    isLoading: isFeedsLoading,
     isFetchingNextPage,
     isFetchingPreviousPage,
     hasNextPage,
@@ -293,6 +295,8 @@ const AllScreen = ({ navigation, route }) => {
         keyboardDismissMode="on-drag"
         style={styles.list}
         contentContainerStyle={containerStyle}
+        // 처음 불러오는 중이거나 시작할 달을 아직 모를 때 카드 자리를 보여준다
+        ListEmptyComponent={isFeedsLoading || !anchor.isReady ? <PostSummaryListSkeleton /> : null}
       />
     </SafeAreaView>
   );

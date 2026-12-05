@@ -1,5 +1,6 @@
-import { memo } from 'react';
+import { memo, useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import ProfileImg from '../../../shared/components/atomic/ProfileImg';
 import { colors } from '../../../shared/styles/color';
@@ -12,6 +13,10 @@ import Letter, { LETTER_ASPECT_RATIO } from '../../../shared/components/content/
 import { StampImage } from '../../../shared/components/content/Stamp';
 import useResolvedEnvelope from '../hooks/useResolvedEnvelope';
 import Icon from '../../../shared/components/icon/Icon';
+import Skeleton from '../../../shared/components/feedback/Skeleton';
+
+// 봉투 영역이 나타나는 시간
+const ENVELOPE_FADE_DURATION = 180;
 
 // 두 번째 컨테이너의 편지 봉투. 공유 Letter를 카드 폭에 맞춰 축소해서 사용.
 const CARD_LETTER_WIDTH = 120;
@@ -72,6 +77,13 @@ function Card({ letter = {}, type, onPress, style }) {
   const singer = music.singer ?? '';
 
   const Container = onPress ? Pressable : View;
+
+  // 봉투 · CD · 우표를 봉투가 다 그려진 뒤 한꺼번에 짧게 나타나게 한다 (한 겹씩 튀어나오지 않게)
+  const envelopeOpacity = useSharedValue(0);
+  const envelopeFadeStyle = useAnimatedStyle(() => ({ opacity: envelopeOpacity.value }));
+  const handleLetterReady = useCallback(() => {
+    envelopeOpacity.value = withTiming(1, { duration: ENVELOPE_FADE_DURATION });
+  }, [envelopeOpacity]);
 
   // 이용 제한된 회원은 탈퇴한 회원처럼 탈퇴 회원 이미지 · 흐린 이름으로 보여준다
   const isInactiveUser = Boolean(isWithdrawn || isRestricted);
@@ -149,8 +161,9 @@ function Card({ letter = {}, type, onPress, style }) {
 
       {/* 두 번째 컨테이너. 가린 편지는 봉투 · 우표 · CD 를 보여주지 않는다 */}
       {!isBlinded && (
-        <View style={styles.secondContainer}>
+        <Animated.View style={[styles.secondContainer, envelopeFadeStyle]}>
           <Letter
+            onReady={handleLetterReady}
             type="front"
             BackgroundSvg={FrontSvg}
             FlapSvg={FlapSvg}
@@ -162,7 +175,7 @@ function Card({ letter = {}, type, onPress, style }) {
           ) : (
             <StampImage StampSvg={StampSvg} style={styles.stamp} />
           )}
-        </View>
+        </Animated.View>
       )}
     </Container>
   );
@@ -300,4 +313,43 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(Card);
+/**
+ * 이 카드를 불러오는 동안 같은 자리에 두는 스켈레톤.
+ * 왼쪽 프로필 줄 · 음악 두 줄 · 날짜, 오른쪽 봉투 + 우표 자리.
+ * 여러 장을 둘 땐 Skeleton.Group 으로 감싼다.
+ */
+const CardSkeleton = memo(() => (
+  <View style={[styles.card, styles.cardFixedHeight]}>
+    <View style={styles.firstContainer}>
+      <View style={styles.profileContainer}>
+        <Skeleton width={24} height={24} />
+        <Skeleton width={64} height={16} />
+      </View>
+      <View style={skeletonStyles.music}>
+        <Skeleton width="80%" height={15} />
+        <Skeleton width="50%" height={12} />
+      </View>
+      <Skeleton width={120} height={13} />
+    </View>
+
+    <View style={styles.secondContainer}>
+      <Skeleton width={CARD_LETTER_WIDTH} height={CARD_LETTER_HEIGHT} />
+      <Skeleton width={44} height={64} style={skeletonStyles.stamp} />
+    </View>
+  </View>
+));
+
+CardSkeleton.displayName = 'Card.Skeleton';
+
+const skeletonStyles = StyleSheet.create({
+  music: {
+    alignSelf: 'stretch',
+    gap: gap.S,
+  },
+  // 우표 자리는 실제 우표처럼 봉투 위로 겹치게 올린다
+  stamp: {
+    marginTop: -STAMP_OVERLAP,
+  },
+});
+
+export default Object.assign(memo(Card), { Skeleton: CardSkeleton });
