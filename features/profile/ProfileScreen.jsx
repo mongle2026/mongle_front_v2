@@ -19,6 +19,7 @@ import ProfileEditBottomSheet from './components/ProfileEditBottomSheet';
 import ProfileCoverList from './components/ProfileCoverList';
 import ProfileUserRow from './components/ProfileUserRow';
 import useProfileFeedCovers from './hooks/useProfileFeedCovers';
+import { shareProfile } from './utils/shareProfile';
 
 const PROFILE_EDIT_OVERLAY_ID = 'profile-edit';
 
@@ -59,6 +60,10 @@ const ProfileScreen = () => {
     navigation.navigate('ProfileFollow');
   }, [navigation]);
 
+  const handlePressShare = useCallback(() => {
+    void shareProfile(userId);
+  }, [userId]);
+
   const handlePressSetting = useCallback(() => {
     navigation.navigate('Setting');
   }, [navigation]);
@@ -91,12 +96,18 @@ const ProfileScreen = () => {
         </Button>
 
         <Button
-          variant={BUTTON_VARIANT.PLAIN}
+          variant={BUTTON_VARIANT.WEAK}
+          size={BUTTON_SIZE.L}
+          icon={{ name: 'share', variant: 'filled' }}
+          accessibilityLabel="프로필 공유"
+          onPress={handlePressShare}
+        />
+
+        <Button
+          variant={BUTTON_VARIANT.WEAK}
           size={BUTTON_SIZE.L}
           icon={{ name: 'personlist', variant: 'filled' }}
-          iconColor={colors.fgNeutralSecondary}
           accessibilityLabel="팔로우/팔로잉 목록"
-          style={styles.personListButton}
           onPress={handlePressFollow}
         />
       </View>
@@ -149,13 +160,9 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
 
-  // 목록 버튼을 뺀 나머지 폭을 채운다
+  // 아이콘 버튼(공유 · 목록)을 뺀 나머지 폭을 채운다
   editButton: {
     flex: 1,
-  },
-
-  personListButton: {
-    backgroundColor: colors.fillNeutralWeak,
   },
 
   // BottomSheet를 화면 전체 위에 띄운다

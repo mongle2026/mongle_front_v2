@@ -91,6 +91,13 @@ const linking = {
           feedId: String,
         },
       },
+      // 프로필 공유 웹페이지(/user/share/:publicId)가 mongle://profile?userId=... 로 연다
+      UserProfile: {
+        path: 'profile',
+        parse: {
+          userId: String,
+        },
+      },
     },
   },
 };
