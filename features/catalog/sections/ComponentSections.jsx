@@ -99,6 +99,14 @@ const ICON_BUTTON_SIZE_SPECS = [
   { size: 'XL', icon: 32, radius: 'XL (12)', button: 52, hitSlop: 0 },
 ];
 
+// Button Content=IconText 사이즈 스펙 (Button.jsx ICON_TEXT_SIZE_STYLES 와 같은 값). 높이 · 글자는 Text 와 같고, 왼쪽 여백만 한 단계 작다
+const ICON_TEXT_BUTTON_SIZE_SPECS = [
+  { size: 'S', icon: 16, gap: 4, padding: '6 / 8' },
+  { size: 'M', icon: 18, gap: 4, padding: '8 / 12' },
+  { size: 'L', icon: 20, gap: 4, padding: '12 / 16' },
+  { size: 'XL', icon: 22, gap: 8, padding: '16 / 20' },
+];
+
 const SpecLine = ({ label, value }) => (
   <Text style={styles.sizeSpecLine}>
     <Text style={styles.sizeSpecLabel}>{`${label}  `}</Text>
@@ -182,6 +190,34 @@ const ActionSection = () => {
             <Button variant={BUTTON_VARIANT.WEAK} icon={{ name: 'share', variant: 'filled' }} size={spec.size} onPress={noop} />
             <Button variant={BUTTON_VARIANT.SOLID} icon={{ name: 'share', variant: 'filled' }} size={spec.size} onPress={noop} />
             <Button variant={BUTTON_VARIANT.PLAIN} icon={{ name: 'share', variant: 'filled' }} size={spec.size} disabled />
+          </View>
+        ))}
+      </Specimen>
+
+      <Specimen name="Button · IconText · Size" note="Content=IconText · 아이콘 + 글자 · SUIT 만 · 높이 · 글자는 Text 와 같고 왼쪽 여백만 한 단계 작다" contentStyle={stretch} showSpec={false}>
+        {ICON_TEXT_BUTTON_SIZE_SPECS.map((spec, index) => (
+          <View key={spec.size} style={[styles.sizeRow, index > 0 && styles.sizeRowDivider]}>
+            <Text style={styles.sizeName}>{spec.size}</Text>
+            <View style={styles.sizeButtonCell}>
+              <Button variant={BUTTON_VARIANT.WEAK} icon={{ name: 'music', variant: 'filled' }} size={spec.size} onPress={noop}>
+                버튼
+              </Button>
+            </View>
+            <View style={styles.sizeSpecCell}>
+              <SpecLine label="icon" value={spec.icon} />
+              <SpecLine label="gap" value={spec.gap} />
+              <SpecLine label="padding" value={`좌 / 우 ${spec.padding}`} />
+            </View>
+          </View>
+        ))}
+      </Specimen>
+
+      <Specimen name="Button · IconText · Type" note="M · 아이콘 색은 type 글자색">
+        {Object.values(BUTTON_VARIANT).map(variant => (
+          <View key={variant} style={styles.row}>
+            <Button variant={variant} icon={{ name: 'music', variant: 'filled' }} size={BUTTON_SIZE.M} onPress={noop}>
+              {variant}
+            </Button>
           </View>
         ))}
       </Specimen>
