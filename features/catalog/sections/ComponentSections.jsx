@@ -9,11 +9,10 @@ import { FONT } from '../../../shared/styles/fontType';
 import { typo } from '../../../shared/styles/typo';
 import { STAMPS } from '../../../shared/data/envelopeData';
 
-import AnimatedLabeledButton, { ANIMATION_TYPE } from '../../../shared/components/action/AnimatedLabeledButton';
 import ContainerButton from '../../../shared/components/action/ContainerButton';
 import { Dialog } from '../../../shared/components/feedback/Dialog';
 import FAB from '../../../shared/components/action/FAB';
-import LabeledButton from '../../../shared/components/action/LabeledButton';
+import LabeledButton, { ANIMATION_TYPE } from '../../../shared/components/action/LabeledButton';
 import ListControlBar from '../../../shared/components/action/ListControlBar';
 import SearchField from '../../../shared/components/action/SearchField';
 import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../../shared/components/action/Button';
@@ -195,9 +194,9 @@ const ActionSection = () => {
         </View>
       </Specimen>
 
-      <Specimen name="AnimatedLabeledButton" note="눌러서 애니메이션 확인 · LIKE / BOOKMARK">
+      <Specimen name="LabeledButton · animationType" note="눌러서 애니메이션 확인 · LIKE / BOOKMARK / COMMENT">
         <View style={styles.row}>
-          <AnimatedLabeledButton
+          <LabeledButton
             label="12"
             isActive={isLiked}
             activeIcon={{ name: 'heart', variant: 'filled' }}

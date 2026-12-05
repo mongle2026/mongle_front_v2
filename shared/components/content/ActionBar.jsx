@@ -2,9 +2,9 @@ import React, { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 
-import AnimatedLabeledButton, {
+import LabeledButton, {
   ANIMATION_TYPE,
-} from '../action/AnimatedLabeledButton';
+} from '../action/LabeledButton';
 
 import { colors } from '../../styles/color';
 import { padding } from '../../styles/token';
@@ -78,7 +78,7 @@ const ActionBar = ({
 
       <View style={styles.actions}>
         {showCommentButton && (
-          <AnimatedLabeledButton
+          <LabeledButton
             size="M"
             activeIcon="comment"
             inactiveIcon="comment"
@@ -91,7 +91,7 @@ const ActionBar = ({
         )}
 
         {showLikeButton && (
-          <AnimatedLabeledButton
+          <LabeledButton
             ref={likeButtonRef}
             size="M"
             isActive={isLiked}
@@ -110,7 +110,7 @@ const ActionBar = ({
         )}
 
         {showBookmarkButton && (
-          <AnimatedLabeledButton
+          <LabeledButton
             label={bookmarkLabel}
             size="M"
             isActive={isBookmarked}
