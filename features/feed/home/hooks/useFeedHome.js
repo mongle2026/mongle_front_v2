@@ -85,7 +85,8 @@ function useFeedList({ userId, queryOptions, resetPagesOnRefresh = false }) {
   const {
     data,
     error,
-    isLoading,
+    isLoading: isQueryLoading,
+    isFetching,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
@@ -128,6 +129,9 @@ function useFeedList({ userId, queryOptions, resetPagesOnRefresh = false }) {
   }, [enabled, queryClient, queryKey, refetchList]);
 
   const posts = useMemo(() => uniqueByFeedId(flattenPages(data?.pages)), [data?.pages]);
+
+  // 실패 후 다시 시도하는 동안에도 스켈레톤을 보여준다
+  const isLoading = isQueryLoading || (data === undefined && isFetching);
 
   return useMemo(
     () => ({

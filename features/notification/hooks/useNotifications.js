@@ -21,9 +21,12 @@ const useNotifications = ({ userId, type = null } = {}) => {
   const {
     data,
     isLoading,
+    isFetching,
+    isError,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
+    refetch,
   } = useInfiniteQuery({
     queryKey: notificationKeys.list(userId, type),
     initialPageParam: null,
@@ -36,10 +39,14 @@ const useNotifications = ({ userId, type = null } = {}) => {
 
   return {
     notifications,
-    isLoading,
+    // 실패 후 다시 시도하는 동안에도 스켈레톤을 보여준다
+    isLoading: isLoading || (isConfigured && data === undefined && isFetching),
+    // 첫 페이지부터 실패해 보여줄 알림이 없을 때
+    isError: isConfigured && isError && data === undefined && !isFetching,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
+    refetch,
   };
 };
 

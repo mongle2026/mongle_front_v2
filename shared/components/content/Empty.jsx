@@ -28,10 +28,15 @@ import Icon from '../icon/Icon';
 
 const ALERT_ICON_SIZE = 24;
 
+// 불러오기에 실패했을 때 (type="error"). 일러스트 없이 글과 '다시 시도' 버튼만 둔다
+const ERROR_TITLE = '불러오지 못했어요';
+const ERROR_BODY = '잠시 후 다시 시도해 주세요.';
+const ERROR_BUTTON_LABEL = '다시 시도';
+
 const Empty = ({
   type,
-  title,
-  body,
+  title: titleProp,
+  body: bodyProp,
 
   // 계정 경고 · 이용 제한 · 탈퇴 안내에서 본문 아래에 이용약관 · 개인정보처리방침 링크를 둔다
   showPolicyLinks = false,
@@ -40,9 +45,15 @@ const Empty = ({
    * buttonLabel을 넘기지 않으면 버튼은 렌더되지 않습니다.
    * (버튼 없음이 기본)
    */
-  buttonLabel,
+  buttonLabel: buttonLabelProp,
   onButtonPress,
 }) => {
+  // error 는 문구가 정해져 있다. onButtonPress 에 다시 불러오기를 넘긴다
+  const isError = type === 'error';
+  const title = titleProp ?? (isError ? ERROR_TITLE : undefined);
+  const body = bodyProp ?? (isError ? ERROR_BODY : undefined);
+  const buttonLabel = buttonLabelProp ?? (isError ? ERROR_BUTTON_LABEL : undefined);
+
   const getIllustration = () => {
     switch (type) {
       case 'comment':

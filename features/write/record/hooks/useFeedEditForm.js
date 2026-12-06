@@ -1,5 +1,5 @@
 // React
-import { useEffect, useState, } from 'react';
+import { useCallback, useEffect, useState, } from 'react';
 
 // 서드파티
 import apiClient from '../../../../shared/api/client';
@@ -61,6 +61,14 @@ export function useFeedEditForm({
 
   const [error, setError] =
     useState(null);
+
+  // 올리면 피드를 다시 불러온다 (불러오기 실패 화면의 '다시 시도')
+  const [reloadKey, setReloadKey] =
+    useState(0);
+
+  const refetch = useCallback(() => {
+    setReloadKey((key) => key + 1);
+  }, []);
 
   /*
    * 수정 전 서버에 존재하던 파일 ID입니다.
@@ -215,6 +223,7 @@ export function useFeedEditForm({
   }, [
     feedId,
     userId,
+    reloadKey,
     resetRecordForm,
     setText,
     setMusic,
@@ -227,6 +236,7 @@ export function useFeedEditForm({
   return {
     loading,
     error,
+    refetch,
     originalFileIds,
   };
 }

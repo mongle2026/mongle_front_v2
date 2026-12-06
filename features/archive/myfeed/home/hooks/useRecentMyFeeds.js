@@ -9,7 +9,7 @@ import { hasId } from '../../../../../shared/utils/id';
 const useRecentMyFeeds = ({ userId, limit }) => {
   const isConfigured = Boolean(isApiConfigured && hasId(userId));
 
-  const { data, isPending } = useQuery({
+  const { data, isPending, isFetching, isError, refetch } = useQuery({
     queryKey: archiveKeys.recentMyFeeds(userId, limit),
     enabled: isConfigured,
     queryFn: async () => {
@@ -20,7 +20,11 @@ const useRecentMyFeeds = ({ userId, limit }) => {
 
   return {
     recentFeeds: data ?? [],
-    isRecentFeedsLoading: isConfigured && isPending,
+    // 실패 후 다시 시도하는 동안에도 스켈레톤을 보여준다
+    isRecentFeedsLoading: isConfigured && (isPending || (data === undefined && isFetching)),
+    // 처음 불러오기에 실패해 보여줄 목록이 없을 때
+    isRecentFeedsError: isConfigured && isError && data === undefined && !isFetching,
+    refetchRecentFeeds: refetch,
   };
 };
 

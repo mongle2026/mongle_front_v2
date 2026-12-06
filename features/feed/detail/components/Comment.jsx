@@ -11,7 +11,6 @@ import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../../../shared/componen
 import LabeledButton from '../../../../shared/components/action/LabeledButton';
 import ProfileImg from '../../../../shared/components/atomic/ProfileImg';
 import FontFallbackText from '../../../../shared/components/atomic/FontFallbackText';
-import Skeleton from '../../../../shared/components/feedback/Skeleton';
 
 import { colors } from '../../../../shared/styles/color';
 import { gap, padding, radius } from '../../../../shared/styles/token';
@@ -290,35 +289,4 @@ const styles = StyleSheet.create({
   },
 });
 
-/**
- * 댓글 하나를 불러오는 동안 같은 자리에 두는 스켈레톤. 프로필 사진 · 이름 · 내용 한 줄.
- * 여러 개를 둘 땐 Skeleton.Group 으로 감싼다.
- *
- * @param {number|string} [textWidth] 내용 줄 길이. 기본 '85%'
- */
-const CommentSkeleton = memo(({ textWidth = '85%' }) => (
-  <View style={skeletonStyles.comment}>
-    <Skeleton width={32} height={32} radius={radius.S} />
-    <View style={skeletonStyles.text}>
-      <Skeleton width={72} height={13} />
-      <Skeleton width={textWidth} height={14} />
-    </View>
-  </View>
-));
-
-CommentSkeleton.displayName = 'Comment.Skeleton';
-
-const skeletonStyles = StyleSheet.create({
-  comment: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: gap.M,
-    padding: padding.M,
-  },
-  text: {
-    flex: 1,
-    gap: gap.S,
-  },
-});
-
-export default Object.assign(memo(Comment), { Skeleton: CommentSkeleton });
+export default memo(Comment);

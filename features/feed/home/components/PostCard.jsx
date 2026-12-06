@@ -283,22 +283,18 @@ const styles = StyleSheet.create({
 });
 
 const SKELETON_COVER_SIZE = 72;
-const SKELETON_ACTION_ICON_SIZE = 24;
 
 /**
- * 이 카드를 불러오는 동안 같은 자리에 두는 스켈레톤. 프로필 줄 · 음악 줄 · 본문 · 아래 날짜와 버튼 줄 순서로 같은 위치에 둔다.
+ * 이 카드를 불러오는 동안 같은 자리에 두는 스켈레톤. 프로필 줄 · 음악 줄 · 본문을 같은 위치에 둔다 (팔로우 버튼 · 아래 버튼 줄은 그리지 않는다).
  * 빛이 지나가는 박자는 바깥 Skeleton.Group 이 맞춘다.
  *
  * @param {number} height 카드 높이 (useFeedListLayout 의 postCardHeight)
  */
 const PostCardSkeleton = memo(({ height }) => (
   <View style={[skeletonStyles.card, { height }]}>
-    <View style={skeletonStyles.profileBar}>
-      <View style={skeletonStyles.profile}>
-        <Skeleton width={32} height={32} radius={radius.S} />
-        <Skeleton width={80} height={24} />
-      </View>
-      <Skeleton width={56} height={28} radius={radius.S} />
+    <View style={skeletonStyles.profile}>
+      <Skeleton width={32} height={32} radius={radius.S} />
+      <Skeleton width={80} height={24} />
     </View>
 
     <View style={skeletonStyles.music}>
@@ -312,15 +308,6 @@ const PostCardSkeleton = memo(({ height }) => (
     <View style={skeletonStyles.body}>
       <Skeleton.Text lines={3} lineHeight={16} />
     </View>
-
-    <View style={skeletonStyles.actionBar}>
-      <Skeleton width={88} height={13} />
-      <View style={skeletonStyles.actions}>
-        <Skeleton width={SKELETON_ACTION_ICON_SIZE} height={SKELETON_ACTION_ICON_SIZE} radius={radius[999]} />
-        <Skeleton width={SKELETON_ACTION_ICON_SIZE} height={SKELETON_ACTION_ICON_SIZE} radius={radius[999]} />
-        <Skeleton width={SKELETON_ACTION_ICON_SIZE} height={SKELETON_ACTION_ICON_SIZE} radius={radius[999]} />
-      </View>
-    </View>
   </View>
 ));
 
@@ -333,17 +320,12 @@ const skeletonStyles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: colors.bgSurface,
   },
-  profileBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: padding.L,
-    paddingHorizontal: padding.L,
-  },
   profile: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: gap.M,
+    paddingTop: padding.L,
+    paddingHorizontal: padding.L,
   },
   music: {
     flexDirection: 'row',
@@ -361,18 +343,6 @@ const skeletonStyles = StyleSheet.create({
     flex: 1,
     paddingVertical: padding.M,
     paddingHorizontal: padding.L,
-  },
-  actionBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: padding.L,
-    paddingLeft: padding.L,
-    paddingRight: padding.L,
-  },
-  actions: {
-    flexDirection: 'row',
-    gap: gap.L,
   },
 });
 

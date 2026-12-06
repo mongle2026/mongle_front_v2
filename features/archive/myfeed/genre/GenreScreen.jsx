@@ -4,6 +4,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useQueryClient } from '@tanstack/react-query';
 
 
+import Empty from '../../../../shared/components/content/Empty';
 import TopSubNavigation from '../../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import useCurrentUser from '../../../../shared/hooks/useCurrentUser';
 import { colors } from '../../../../shared/styles/color';
@@ -20,7 +21,7 @@ const COLUMN_COUNT = 2;
 // 장르별 기록 전체. limit 없이 모든 장르를 한 줄에 두 개씩 보여준다.
 const GenreScreen = ({ navigation }) => {
   const { userId } = useCurrentUser();
-  const { genres, isLoading } = useMyFeedGenres({ userId });
+  const { genres, isLoading, isError, refetch } = useMyFeedGenres({ userId });
   const insets = useSafeAreaInsets();
 
   const queryClient = useQueryClient();
@@ -36,8 +37,12 @@ const GenreScreen = ({ navigation }) => {
 
   // 하단 edge는 SafeAreaView에서 빼두었으니 마지막 줄이 Android 내비게이션 바에 가리지 않게 inset만큼 더 띄운다
   const containerStyle = useMemo(
-    () => [styles.container, { paddingBottom: padding.XXL + insets.bottom }],
-    [insets.bottom],
+    () => [
+      styles.container,
+      isError && styles.errorContainer,
+      { paddingBottom: padding.XXL + insets.bottom },
+    ],
+    [insets.bottom, isError],
   );
 
   return (
@@ -54,6 +59,8 @@ const GenreScreen = ({ navigation }) => {
       <ScrollView contentContainerStyle={containerStyle}>
         {/* 처음 불러오는 동안 장르 카드 자리 */}
         {isLoading && genres.length === 0 && <SquareGridSkeleton rows={4} style={styles.skeleton} />}
+
+        {isError && <Empty type="error" onButtonPress={() => refetch()} />}
 
         {genreRows.map(row => (
           <View key={row[0].genre} style={styles.row}>
@@ -86,6 +93,11 @@ const styles = StyleSheet.create({
     paddingBottom: padding.XXL,
     flexDirection: 'column',
     gap: gap.M,
+  },
+  // 실패 화면을 헤더 아래 남은 높이 가운데에 둔다
+  errorContainer: {
+    flexGrow: 1,
+    justifyContent: 'center',
   },
   row: {
     flexDirection: 'row',

@@ -5,6 +5,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import ListControlBar from '../../../../../shared/components/action/ListControlBar';
 import Menu from '../../../../../shared/components/action/menu/Menu';
+import Empty from '../../../../../shared/components/content/Empty';
 import TopSubNavigation from '../../../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import useCurrentUser from '../../../../../shared/hooks/useCurrentUser';
 import useFeedMusicPlayback from '../../../../../shared/hooks/useFeedMusicPlayback';
@@ -40,7 +41,15 @@ const GenreDetailScreen = ({ navigation, route }) => {
     closeSortMenu,
     sortMenuItems,
   } = useSortMenu(SORT_OPTIONS);
-  const { feeds, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = useGenreFeeds({ userId, genre, sort: sortKey });
+  const {
+    feeds,
+    isLoading,
+    isError,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+    refetch,
+  } = useGenreFeeds({ userId, genre, sort: sortKey });
 
   const posts = useMemo(() => feeds.map(toShortPost), [feeds]);
 
@@ -76,8 +85,12 @@ const GenreDetailScreen = ({ navigation, route }) => {
 
   // 하단 edge는 SafeAreaView에서 빼두었으니 마지막 카드가 Android 내비게이션 바에 가리지 않게 inset만큼 더 띄운다
   const containerStyle = useMemo(
-    () => [styles.container, { paddingBottom: padding.XXL + insets.bottom }],
-    [insets.bottom],
+    () => [
+      styles.container,
+      isError && styles.errorContainer,
+      { paddingBottom: padding.XXL + insets.bottom },
+    ],
+    [insets.bottom, isError],
   );
 
   // ListControlBar가 리스트 헤더로 같이 스크롤되므로, 메뉴를 열 때 리스트 위치·헤더 높이·스크롤 오프셋으로 위치를 계산한다
@@ -133,7 +146,15 @@ const GenreDetailScreen = ({ navigation, route }) => {
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.5}
           contentContainerStyle={containerStyle}
-          ListEmptyComponent={isLoading ? <PostSummaryListSkeleton /> : null}
+          ListEmptyComponent={
+            isLoading ? (
+              <PostSummaryListSkeleton />
+            ) : isError ? (
+              <View style={styles.errorContent}>
+                <Empty type="error" onButtonPress={() => refetch()} />
+              </View>
+            ) : null
+          }
         />
 
         {/* 메뉴가 열리면 화면 전체(헤더·ListControlBar 포함)를 덮는 레이어를 깔아 바깥 어디를 눌러도 닫는다 */}
@@ -172,6 +193,14 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     gap: gap.M,
     alignSelf: 'stretch',
+  },
+  // 실패 화면을 정렬 바 아래 남은 높이 가운데에 둔다
+  errorContainer: {
+    flexGrow: 1,
+  },
+  errorContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
   },
   // 헤더 뒤에도 gap이 붙으므로, ListControlBar와 첫 카드 사이가 기존처럼 padding.L이 되도록 모자란 만큼만 더한다
   listHeader: {

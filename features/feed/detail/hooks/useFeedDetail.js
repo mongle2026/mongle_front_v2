@@ -21,8 +21,10 @@ export default function useFeedDetail({ feedId, userId, onDeleteSuccess, onDelet
 
   const {
     data: feed,
-    isLoading,
+    isLoading: isQueryLoading,
+    isFetching,
     error,
+    refetch,
   } = useQuery({
     queryKey: detailQueryKey,
 
@@ -69,11 +71,15 @@ export default function useFeedDetail({ feedId, userId, onDeleteSuccess, onDelet
     },
   });
 
+  // 실패 후 다시 시도하는 동안에도 스켈레톤을 보여준다
+  const isLoading = isQueryLoading || (feed === undefined && isFetching);
+
   return {
     feed,
     isConfigured,
     isLoading,
     error,
+    refetch,
     deleteFeed: deleteFeedMutation.mutate,
     isDeletingFeed: deleteFeedMutation.isPending,
   };

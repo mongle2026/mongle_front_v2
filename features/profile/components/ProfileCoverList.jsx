@@ -9,6 +9,7 @@ import { gap, padding, radius } from '../../../shared/styles/token';
 import { chunk } from '../../../shared/utils/arrayUtils';
 
 import { SquareGridSkeleton } from '../../../shared/components/feedback/SkeletonPresets';
+import Empty from '../../../shared/components/content/Empty';
 
 import ProfileMusicCard, { ProfileMusicCardSpacer } from './ProfileMusicCard';
 
@@ -26,6 +27,8 @@ const ProfileCoverList = ({
   header,
   covers,
   isLoading = false,
+  isError = false,
+  refetch,
   hasNextPage,
   isFetchingNextPage,
   fetchNextPage,
@@ -41,8 +44,12 @@ const ProfileCoverList = ({
   const bottomInset = isInTab ? 0 : insets.bottom;
 
   const contentContainerStyle = useMemo(
-    () => [styles.container, { paddingBottom: padding.XXL + bottomInset }],
-    [bottomInset],
+    () => [
+      styles.container,
+      isError && styles.errorContainer,
+      { paddingBottom: padding.XXL + bottomInset },
+    ],
+    [bottomInset, isError],
   );
 
   const handleEndReached = useCallback(() => {
@@ -85,7 +92,15 @@ const ProfileCoverList = ({
       ListHeaderComponent={<View style={styles.header}>{header}</View>}
       ItemSeparatorComponent={RowSeparator}
       // 커버를 처음 불러오는 동안 프로필 정보 아래에 커버 자리를 보여준다
-      ListEmptyComponent={isLoading ? <SquareGridSkeleton rows={3} /> : null}
+      ListEmptyComponent={
+        isLoading ? (
+          <SquareGridSkeleton rows={3} />
+        ) : isError ? (
+          <View style={styles.errorContent}>
+            <Empty type="error" onButtonPress={() => refetch()} />
+          </View>
+        ) : null
+      }
       onEndReached={handleEndReached}
       onEndReachedThreshold={END_REACHED_THRESHOLD}
       showsVerticalScrollIndicator={false}
@@ -103,6 +118,15 @@ const styles = StyleSheet.create({
     // 커버 그리드 아래 여백(padding.XXL + 하단 inset)은 contentContainerStyle 에서 준다
     flexDirection: 'column',
     borderRadius: radius.XL,
+  },
+
+  // 실패 화면을 프로필 정보 아래 남은 높이 가운데에 둔다
+  errorContainer: {
+    flexGrow: 1,
+  },
+  errorContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
   },
 
   header: {

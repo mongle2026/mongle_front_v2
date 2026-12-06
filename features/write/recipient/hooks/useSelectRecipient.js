@@ -153,6 +153,12 @@ export default function useSelectRecipient(
     loading:
       userQuery.loading,
 
+    isError:
+      userQuery.isError,
+
+    refetch:
+      userQuery.refetch,
+
     loadingMore:
       userQuery.loadingMore,
 

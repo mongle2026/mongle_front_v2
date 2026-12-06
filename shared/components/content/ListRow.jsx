@@ -214,12 +214,10 @@ const styles = StyleSheet.create({
 });
 
 /**
- * 이 줄을 불러오는 동안 같은 자리에 두는 스켈레톤 (프로필 사진 + 이름 · 아이디). 바깥 XS, 안쪽 L 여백이 같다.
+ * 한 줄을 불러오는 동안 같은 자리에 두는 스켈레톤. 사진 · 이름 · 아래 줄. 오른쪽 버튼은 그리지 않는다.
  * 여러 줄을 둘 땐 SkeletonList 나 Skeleton.Group 으로 감싼다.
- *
- * @param {boolean} [showButton] 오른쪽 버튼 자리
  */
-const ListRowSkeleton = memo(({ showButton = false }) => (
+const ListRowSkeleton = memo(() => (
   <View style={skeletonStyles.row}>
     <View style={skeletonStyles.inner}>
       <Skeleton width={40} height={40} radius={radius.S} />
@@ -227,22 +225,25 @@ const ListRowSkeleton = memo(({ showButton = false }) => (
         <Skeleton width={88} height={15} />
         <Skeleton width={64} height={12} />
       </View>
-      {showButton && <Skeleton width={64} height={28} radius={radius.S} />}
     </View>
   </View>
 ));
 
 ListRowSkeleton.displayName = 'ListRow.Skeleton';
 
+const ROW_HEIGHT = 66;
+
 const skeletonStyles = StyleSheet.create({
   row: {
     width: '100%',
     paddingHorizontal: padding.XS,
   },
+  // 실제 ListRow 와 같은 높이 66
   inner: {
+    height: ROW_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
-    padding: padding.L,
+    paddingHorizontal: padding.L,
     gap: gap.M,
   },
   text: {

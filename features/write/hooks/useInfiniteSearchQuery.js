@@ -156,9 +156,12 @@ export default function useInfiniteSearchQuery({
     query.isPlaceholderData,
   ]);
 
+  // 실패 후 다시 시도하는 동안에도 스켈레톤을 보여준다
   const loading =
-    query.isPending &&
-    items.length === 0;
+    (query.isPending &&
+      items.length === 0) ||
+    (query.data === undefined &&
+      query.isFetching);
 
   return {
     items,
@@ -181,6 +184,12 @@ export default function useInfiniteSearchQuery({
       Boolean(query.hasNextPage),
 
     error: query.error,
+    // 첫 페이지부터 실패해 보여줄 결과가 없을 때
+    isError:
+      queryEnabled &&
+      query.isError &&
+      query.data === undefined &&
+      !query.isFetching,
 
     handleLoadMore,
     refetch: query.refetch,

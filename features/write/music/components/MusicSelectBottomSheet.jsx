@@ -26,6 +26,8 @@ const MusicSelectBottomSheet = ({
     musicList,
 
     loading,
+    isError,
+    refetch,
     loadingMore,
     hasNextPage,
 
@@ -75,6 +77,8 @@ const MusicSelectBottomSheet = ({
       keyExtractor={keyExtractor}
       renderItem={renderItem}
       loading={loading}
+      isError={isError}
+      onRetry={refetch}
       loadingMore={loadingMore}
       hasNextPage={hasNextPage}
       onLoadMore={handleLoadMore}

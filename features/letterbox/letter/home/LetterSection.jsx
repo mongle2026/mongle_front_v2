@@ -109,7 +109,7 @@ const LetterSection = ({ userId, isSignedIn = true, bottomInset = 0, resetKey = 
   // 기본 필터를 정하는 중에는 목록을 그리지 않는다 (전체 → 안 읽음으로 깜빡이지 않게)
   const isDecidingFilter = activeFilter === null;
 
-  const { letters, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, refetchLetters } = useLetterBox({
+  const { letters, isLoading, isError, isFetchingNextPage, hasNextPage, fetchNextPage, refetchLetters } = useLetterBox({
     userId,
     filter: activeFilter,
   });
@@ -130,7 +130,7 @@ const LetterSection = ({ userId, isSignedIn = true, bottomInset = 0, resetKey = 
   // 상세에서 읽음 처리된 편지는 안 읽음 목록에서 바로 뺀다 (useLetterDetail 이 캐시의 isRead 를 갱신)
   const unreadLetters = useMemo(() => letters.filter(letter => !letter.isRead), [letters]);
   const visibleLetters = isUnread ? unreadLetters : letters;
-  const isEmpty = !isDecidingFilter && !isLoading && visibleLetters.length === 0;
+  const isEmpty = !isDecidingFilter && !isLoading && !isError && visibleLetters.length === 0;
   // 기본 필터를 정하는 중이거나 처음 불러오는 중이면 카드 자리를 보여준다
   const showsSkeleton = isDecidingFilter || (isLoading && visibleLetters.length === 0);
 
@@ -205,10 +205,19 @@ const LetterSection = ({ userId, isSignedIn = true, bottomInset = 0, resetKey = 
         </PullToRefresh>
       )}
 
+      {isSignedIn && !isDecidingFilter && isError && (
+        <Animated.ScrollView
+          contentContainerStyle={emptyContentStyle}
+          showsVerticalScrollIndicator={false}
+        >
+          <Empty type="error" onButtonPress={() => refetchLetters()} />
+        </Animated.ScrollView>
+      )}
+
       {isSignedIn && showsSkeleton && <LetterListSkeleton style={styles.skeleton} />}
 
       {/* 목록을 Tabs 하단 그라데이션 밑으로 올려 스크롤 시 흐려지며 사라지게 한다 */}
-      {isSignedIn && !showsSkeleton && !isEmpty && (
+      {isSignedIn && !showsSkeleton && !isEmpty && !isError && (
         <View style={styles.listContainer}>
           {isUnread && (
             <UnreadLetterStack

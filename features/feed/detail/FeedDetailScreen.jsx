@@ -113,6 +113,7 @@ const FeedDetailScreen = ({ navigation, route }) => {
     isConfigured,
     isLoading,
     error,
+    refetch,
     deleteFeed,
     isDeletingFeed,
   } = useFeedDetail({
@@ -524,13 +525,14 @@ const FeedDetailScreen = ({ navigation, route }) => {
           onPressMore={handlePressMore}
         />
 
-        {isLoading ? (
+        {isLoading && !isDeleted ? (
           <FeedDetailSkeleton />
+        ) : error && !isDeleted ? (
+          <View style={styles.errorBody}>
+            <Empty type="error" onButtonPress={() => refetch()} />
+          </View>
         ) : (
-          <LoadStateView
-            isConfigured={isConfigured}
-            errorMessage={error && !isDeleted ? '기록을 불러오지 못했습니다.' : null}
-          />
+          <LoadStateView isConfigured={isConfigured} />
         )}
       </View>
     );
@@ -716,6 +718,12 @@ const styles = StyleSheet.create({
 
   // 가려진 피드 안내를 화면 가운데에 둔다
   blindedBody: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+
+  // 처음 불러오기에 실패했을 때 헤더 아래 남은 높이 가운데
+  errorBody: {
     flex: 1,
     justifyContent: 'center',
   },

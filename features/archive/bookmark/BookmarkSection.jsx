@@ -58,6 +58,7 @@ const BookmarkSection = ({ navigation, userId }) => {
   const {
     feeds,
     isBookmarkFeedsLoading,
+    isBookmarkFeedsError,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
@@ -65,7 +66,7 @@ const BookmarkSection = ({ navigation, userId }) => {
   } = useBookmarkFeeds({ userId, filter: activeFilter, sort: sortKey });
 
   const posts = useMemo(() => feeds.map(toOthersPost), [feeds]);
-  const isEmpty = !isBookmarkFeedsLoading && posts.length === 0;
+  const isEmpty = !isBookmarkFeedsLoading && !isBookmarkFeedsError && posts.length === 0;
 
   const { isPullRefreshing, handleRefresh } = usePullRefresh({
     refetch: refetchBookmarkFeeds,
@@ -148,6 +149,15 @@ const BookmarkSection = ({ navigation, userId }) => {
       </View>
 
       {isBookmarkFeedsLoading && posts.length === 0 && <PostSummaryListSkeleton style={styles.skeleton} />}
+
+      {isBookmarkFeedsError && (
+        <Animated.ScrollView
+          contentContainerStyle={styles.emptyContainer}
+          showsVerticalScrollIndicator={false}
+        >
+          <Empty type="error" onButtonPress={() => refetchBookmarkFeeds()} />
+        </Animated.ScrollView>
+      )}
 
       {/* 엠티뷰에서도 당겨서 새로고침할 수 있게 ScrollView 로 감싼다 */}
       {isEmpty && (

@@ -13,6 +13,8 @@ const useBookmarkFeeds = ({ userId, filter = 'all', sort = 'latest' }) => {
   const {
     data,
     isPending,
+    isFetching,
+    isError,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
@@ -26,7 +28,9 @@ const useBookmarkFeeds = ({ userId, filter = 'all', sort = 'latest' }) => {
 
   return {
     feeds,
-    isBookmarkFeedsLoading: isConfigured && isPending,
+    isBookmarkFeedsLoading: isConfigured && (isPending || (data === undefined && isFetching)),
+    // 첫 페이지부터 실패해 보여줄 글이 없을 때
+    isBookmarkFeedsError: isConfigured && isError && data === undefined && !isFetching,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,

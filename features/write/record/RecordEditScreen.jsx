@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Shared Components & Providers
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
-import LoadStateView from '../../../shared/components/feedback/LoadStateView';
+import Empty from '../../../shared/components/content/Empty';
 import Skeleton from '../../../shared/components/feedback/Skeleton';
 import { useGlobalOverlay } from '../../../shared/providers/GlobalOverlayProvider';
 
@@ -38,6 +38,7 @@ const RecordEditScreen = ({ navigation, route }) => {
   const {
     loading: isLoadingFeed,
     error: loadFeedError,
+    refetch: refetchFeed,
     originalFileIds,
   } = useFeedEditForm({ feedId, userId });
 
@@ -174,7 +175,9 @@ const RecordEditScreen = ({ navigation, route }) => {
             <Skeleton.Text lines={5} lineHeight={16} />
           </Skeleton.Group>
         ) : (
-          <LoadStateView errorMessage={loadFeedError ? '기록을 불러오지 못했습니다.' : null} />
+          <View style={styles.errorBody}>
+            <Empty type="error" onButtonPress={() => refetchFeed()} />
+          </View>
         )}
       </SafeAreaView>
     );
@@ -219,5 +222,10 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.bgSurface,
+  },
+  // 처음 불러오기에 실패했을 때 헤더 아래 남은 높이 가운데
+  errorBody: {
+    flex: 1,
+    justifyContent: 'center',
   },
 });

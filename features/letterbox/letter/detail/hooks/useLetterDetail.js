@@ -104,7 +104,7 @@ const useLetterDetail = ({ letterId, userId, onDeleteSuccess } = {}) => {
   const isConfigured = isApiConfigured;
   const detailQueryKey = letterDetailKeys.detail(letterId, userId);
 
-  const { data: letter, error, isLoading, refetch } = useQuery({
+  const { data: letter, error, isLoading: isQueryLoading, isFetching, refetch } = useQuery({
     queryKey: detailQueryKey,
     enabled: isConfigured && hasId(letterId) && hasId(userId),
     staleTime: DETAIL_STALE_TIME,
@@ -141,6 +141,9 @@ const useLetterDetail = ({ letterId, userId, onDeleteSuccess } = {}) => {
       console.warn('편지 삭제에 실패했습니다.', getApiErrorDetail(mutationError));
     },
   });
+
+  // 실패 후 다시 시도하는 동안에도 스켈레톤을 보여준다
+  const isLoading = isQueryLoading || (letter === undefined && isFetching);
 
   return {
     letter,

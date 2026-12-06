@@ -11,7 +11,6 @@ import Empty from '../../../../shared/components/content/Empty';
 import ListHeader from '../../../../shared/components/content/ListHeader';
 
 import Comment from './Comment';
-import { CommentListSkeleton } from './FeedDetailSkeleton';
 
 /*
  * 방금 보낸 댓글(서버 저장 전 임시 댓글)은 위에서 살짝 내려오며 나타나고,
@@ -90,9 +89,8 @@ const CommentSection = ({
     <View>
       <ListHeader title="댓글" />
 
-      {isLoading ? (
-        <CommentListSkeleton />
-      ) : comments.length === 0 ? (
+      {/* 댓글을 불러오는 동안은 비워 둔다 (본문 스켈레톤만 보여준다) */}
+      {isLoading ? null : comments.length === 0 ? (
         <Empty type="comment" body={EMPTY_COMMENT_BODY} />
       ) : (
         comments.map(comment => {

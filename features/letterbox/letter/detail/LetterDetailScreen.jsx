@@ -344,13 +344,14 @@ const LetterDetailScreen = ({ navigation, route }) => {
       </SafeAreaView>
 
       {/* 삭제됐으면 캐시에 예전 편지가 남아 있어도 내용을 보여주지 않는다 */}
-      {!letter && isLoading ? (
+      {!letter && isLoading && !isDeleted ? (
         <LetterDetailSkeleton />
+      ) : !letter && error && !isDeleted ? (
+        <View style={styles.errorBody}>
+          <Empty type="error" onButtonPress={() => refetchLetter()} />
+        </View>
       ) : !letter || isDeleted ? (
-        <LoadStateView
-          isConfigured={isConfigured}
-          errorMessage={error && !isDeleted ? '편지를 불러오지 못했습니다.' : null}
-        />
+        <LoadStateView isConfigured={isConfigured} />
       ) : isBlinded ? (
         // 운영자가 가린 편지는 보낸 사람 · 받는 사람 모두 내용 없이 안내만 본다
         <View style={styles.blindedBody}>
@@ -496,6 +497,11 @@ const styles = StyleSheet.create({
   },
   // 가린 편지 안내를 화면 가운데에 둔다
   blindedBody: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  // 처음 불러오기에 실패했을 때 헤더 아래 남은 높이 가운데
+  errorBody: {
     flex: 1,
     justifyContent: 'center',
   },

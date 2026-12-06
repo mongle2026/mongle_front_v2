@@ -3,13 +3,14 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import Skeleton from '../../../shared/components/feedback/Skeleton';
 import { SkeletonList } from '../../../shared/components/feedback/SkeletonPresets';
-import { colors } from '../../../shared/styles/color';
 import { gap, padding, radius } from '../../../shared/styles/token';
 
 import ShortPostCard from './ShortPostCard';
 
 // 최근 기록 카드는 다음 카드가 32 만큼 보이게 폭을 정한다 (RecentFeedList 와 같다)
 const NEXT_CARD_PEEK = 32;
+// 최근 기록 카드 높이 (커버 56 + 본문 두 줄 + 날짜). 카드 모양 통블록 하나로 둔다
+const RECENT_CARD_HEIGHT = 118;
 const GENRE_CARD_SIZE = 144;
 const MONTH_CARD_HEIGHT = 48;
 
@@ -31,12 +32,8 @@ export const MyFeedHomeSkeleton = memo(() => {
       <View>
         <SectionHeader />
         <View style={styles.horizontalRow}>
-          <View style={{ width: recentCardWidth }}>
-            <ShortPostCard.Skeleton />
-          </View>
-          <View style={{ width: recentCardWidth }}>
-            <ShortPostCard.Skeleton />
-          </View>
+          <Skeleton width={recentCardWidth} height={RECENT_CARD_HEIGHT} radius={radius.M} />
+          <Skeleton width={recentCardWidth} height={RECENT_CARD_HEIGHT} radius={radius.M} />
         </View>
       </View>
 
@@ -54,14 +51,8 @@ export const MyFeedHomeSkeleton = memo(() => {
         <View style={styles.monthGrid}>
           {[0, 1, 2].map(rowIndex => (
             <View key={rowIndex} style={styles.monthRow}>
-              <View style={styles.monthCard}>
-                <Skeleton width={32} height={32} />
-                <Skeleton width={56} height={14} />
-              </View>
-              <View style={styles.monthCard}>
-                <Skeleton width={32} height={32} />
-                <Skeleton width={56} height={14} />
-              </View>
+              <Skeleton width={null} height={MONTH_CARD_HEIGHT} radius={radius.M} style={styles.monthCard} />
+              <Skeleton width={null} height={MONTH_CARD_HEIGHT} radius={radius.M} style={styles.monthCard} />
             </View>
           ))}
         </View>
@@ -108,12 +99,5 @@ const styles = StyleSheet.create({
   },
   monthCard: {
     flex: 1,
-    height: MONTH_CARD_HEIGHT,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: gap.M,
-    padding: padding.M,
-    borderRadius: radius.M,
-    backgroundColor: colors.bgSurface,
   },
 });

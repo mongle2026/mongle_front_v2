@@ -66,9 +66,11 @@ const NotificationScreen = ({ navigation }) => {
   const {
     notifications,
     isLoading,
+    isError,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
+    refetch,
   } = useNotifications({ userId, type });
 
   const handleEndReached = useCallback(() => {
@@ -98,10 +100,14 @@ const NotificationScreen = ({ navigation }) => {
         <SkeletonList count={NOTIFICATION_SKELETON_COUNT} itemGap={gap.S} renderItem={renderNotificationSkeleton} />
       ) : (
         <View style={styles.emptyContainer}>
-          <Empty type="notification" body={EMPTY_NOTIFICATION_BODY} />
+          {isError ? (
+            <Empty type="error" onButtonPress={() => refetch()} />
+          ) : (
+            <Empty type="notification" body={EMPTY_NOTIFICATION_BODY} />
+          )}
         </View>
       ),
-    [isLoading]
+    [isLoading, isError, refetch]
   );
 
   const listContentStyle = useMemo(

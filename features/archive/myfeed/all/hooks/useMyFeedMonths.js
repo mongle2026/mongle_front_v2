@@ -15,7 +15,7 @@ import { hasId } from '../../../../../shared/utils/id';
 const useMyFeedMonths = ({ userId, limit, keyword = '' }) => {
   const isConfigured = Boolean(isApiConfigured && hasId(userId));
 
-  const { data, isPending } = useQuery({
+  const { data, isPending, isFetching, isError, refetch } = useQuery({
     queryKey: archiveKeys.myFeedMonths(userId, limit, keyword),
     enabled: isConfigured,
     queryFn: async () => {
@@ -42,7 +42,11 @@ const useMyFeedMonths = ({ userId, limit, keyword = '' }) => {
 
   return {
     months,
-    isMonthsLoading: isConfigured && isPending,
+    // 실패 후 다시 시도하는 동안에도 스켈레톤을 보여준다
+    isMonthsLoading: isConfigured && (isPending || (data === undefined && isFetching)),
+    // 처음 불러오기에 실패해 보여줄 목록이 없을 때
+    isMonthsError: isConfigured && isError && data === undefined && !isFetching,
+    refetchMonths: refetch,
   };
 };
 

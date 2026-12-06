@@ -2,6 +2,7 @@ import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import Empty from '../../../../shared/components/content/Empty';
 import PullToRefresh from '../../../../shared/components/layout/PullToRefresh';
 import usePullRefresh from '../../../../shared/hooks/usePullRefresh';
 import { gap, padding } from '../../../../shared/styles/token';
@@ -48,7 +49,7 @@ const FeedPostList = forwardRef(
     },
     ref
   ) => {
-    const { posts, error, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, refetchFeed } = feed;
+    const { posts, pageCount, error, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, refetchFeed } = feed;
 
     const listRef = useRef(null);
 
@@ -133,10 +134,11 @@ const FeedPostList = forwardRef(
           </Skeleton.Group>
         );
       }
-      if (error) return <FeedListState message="피드를 불러오지 못했습니다." />;
+      // 받아 둔 페이지가 없을 때만. 새로고침이 실패한 거면 받아 둔 목록(빈 목록 포함)을 그대로 둔다
+      if (error && pageCount === 0) return <Empty type="error" onButtonPress={() => refetchFeed()} />;
 
       return emptyComponent;
-    }, [emptyComponent, error, isConfigured, isLoading, paddingBottom, paddingTop, snapInterval]);
+    }, [emptyComponent, error, isConfigured, isLoading, pageCount, paddingBottom, paddingTop, refetchFeed, snapInterval]);
 
     return (
       <View

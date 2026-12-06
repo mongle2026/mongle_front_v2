@@ -149,9 +149,22 @@ export default function useSelectMusic(
     popularQuery.data,
   ]);
 
+  // 실패 후 다시 시도하는 동안에도 스켈레톤을 보여준다
   const loading = trimmedKeyword
     ? searchQuery.loading
-    : popularQuery.isPending;
+    : popularQuery.isPending ||
+      (popularQuery.data === undefined &&
+        popularQuery.isFetching);
+
+  const isError = trimmedKeyword
+    ? searchQuery.isError
+    : popularQuery.isError &&
+      popularQuery.data === undefined &&
+      !popularQuery.isFetching;
+
+  const refetch = trimmedKeyword
+    ? searchQuery.refetch
+    : popularQuery.refetch;
 
   const handleChangeKeyword =
     useCallback(text => {
@@ -198,6 +211,8 @@ export default function useSelectMusic(
     musicList,
 
     loading,
+    isError,
+    refetch,
 
     loadingMore:
       trimmedKeyword

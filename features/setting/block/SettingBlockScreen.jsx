@@ -30,7 +30,7 @@ const keyExtractor = user => String(user.id);
 // 차단한 사람이 없을 때 헤더 아래 남은 영역 가운데에 띄운다
 // 처음 불러오는 동안은 차단한 사람 줄 자리를 보여준다
 const renderListSkeleton = () => (
-  <SkeletonList count={8} itemGap={0} renderItem={() => <ListRow.Skeleton showButton />} />
+  <SkeletonList count={8} itemGap={0} renderItem={() => <ListRow.Skeleton />} />
 );
 
 const renderListEmpty = () => (
@@ -50,12 +50,20 @@ const SettingBlockScreen = () => {
   const {
     users,
     isLoading,
+    isError,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
+    refetch,
   } = useBlockedUsers({ userId });
 
   const isEmpty = users.length === 0;
+
+  const renderListError = useCallback(() => (
+    <View style={styles.emptyContainer}>
+      <Empty type="error" onButtonPress={() => refetch()} />
+    </View>
+  ), [refetch]);
 
   const handleEndReached = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -104,7 +112,7 @@ const SettingBlockScreen = () => {
         renderItem={renderItem}
         onEndReached={handleEndReached}
         onEndReachedThreshold={END_REACHED_THRESHOLD}
-        ListEmptyComponent={isLoading ? renderListSkeleton : renderListEmpty}
+        ListEmptyComponent={isLoading ? renderListSkeleton : isError ? renderListError : renderListEmpty}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
       />
