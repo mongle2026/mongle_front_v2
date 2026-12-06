@@ -157,6 +157,21 @@ const UserProfileScreen = () => {
     setIsMenuOpen(false);
   }, []);
 
+  // 편지 아이콘을 누르면 이 사람을 수신인으로 정해 둔 편지 작성 화면을 연다
+  const handlePressLetter = useCallback(() => {
+    if (!requireLogin(LOGIN_DIALOG_DESCRIPTION.WRITE_LETTER)) return;
+
+    navigation.navigate('Record', {
+      type: 'letter',
+      receiver: {
+        id: ownerId,
+        nickname: user?.nickname ?? '',
+        profileImageUrl: user?.profileImageUri ?? null,
+        isMe: false,
+      },
+    });
+  }, [navigation, ownerId, requireLogin, user?.nickname, user?.profileImageUri]);
+
   const handlePressReport = useCallback(() => {
     setIsMenuOpen(false);
 
@@ -271,6 +286,15 @@ const UserProfileScreen = () => {
               {followLabel}
             </Button>
           </View>
+
+          <Button
+            variant={BUTTON_VARIANT.WEAK}
+            size={BUTTON_SIZE.L}
+            icon={{ name: 'letter', variant: 'filled' }}
+            onPress={handlePressLetter}
+            accessibilityLabel={`${user?.nickname ?? '사용자'}에게 편지 보내기`}
+            style={!isFollowStatusLoaded && styles.hidden}
+          />
         </View>
       )}
     </>
@@ -376,6 +400,7 @@ const styles = StyleSheet.create({
     paddingBottom: padding.M,
     flexDirection: 'row',
     alignItems: 'center',
+    gap: padding.XS,
     alignSelf: 'stretch',
   },
 

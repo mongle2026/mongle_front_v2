@@ -15,6 +15,7 @@ import { useGlobalOverlay } from '../../../shared/providers/GlobalOverlayProvide
 import useCurrentUser from '../../../shared/hooks/useCurrentUser';
 import useLeaveConfirm from '../../../shared/hooks/useLeaveConfirm';
 import { resolveMediaUri } from '../../../shared/utils/media';
+import { isSameId } from '../../../shared/utils/id';
 import { getApiErrorMessage } from '../../../shared/api/client';
 
 // Shared Styles
@@ -67,11 +68,30 @@ const RecordScreen = ({ navigation, route }) => {
   const receiver = useLetterFormStore(state => state.receiver);
   const deliveryAt = useLetterFormStore(state => state.deliveryAt);
   const setDeliveryAt = useLetterFormStore(state => state.setDeliveryAt);
+  const setReceiver = useLetterFormStore(state => state.setReceiver);
   const resetLetterForm = useLetterFormStore(state => state.resetLetterForm);
 
   /* feed / letter 구분 */
   const type = route?.params?.type ?? RECORD_TYPE.FEED;
   const isLetter = type === RECORD_TYPE.LETTER;
+
+  /*
+   * 다른 사람 프로필의 편지 버튼으로 들어오면 그 사람을 수신인으로 미리 정해 둔다.
+   * route params: { type: 'letter', receiver: { id, nickname, profileImageUrl, isMe } }
+   */
+  const presetReceiver = isLetter ? route?.params?.receiver ?? null : null;
+  const presetReceiverId = presetReceiver?.id;
+
+  useEffect(() => {
+    if (!presetReceiver) {
+      return;
+    }
+
+    resetLetterForm();
+    setReceiver(presetReceiver);
+    // 들어올 때 받은 수신인으로 한 번만 정한다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presetReceiverId]);
 
   /*
    * 타인에게 보내는 편지일 때만
@@ -109,11 +129,15 @@ const RecordScreen = ({ navigation, route }) => {
   const isNextReady = hasMusic && hasContent && hasRecipient && hasDeliveryDate;
   const nextTextColor = isNextReady ? colors.fgNeutralPrimary : colors.fgDisabled;
 
+  /* 미리 정해 둔 수신인은 작성한 값으로 치지 않는다 */
+  const hasChangedReceiver =
+    Boolean(receiver) && !(presetReceiver && isSameId(receiver.id, presetReceiverId));
+
   /* 작성 중인 값이 하나라도 있는지 (뒤로가기 시 확인 Dialog 노출 여부) */
   const hasWrittenAnything =
     hasMusic ||
     hasContent ||
-    (isLetter && (Boolean(receiver) || Boolean(deliveryAt)));
+    (isLetter && (hasChangedReceiver || Boolean(deliveryAt)));
 
   const { showToast } = useGlobalOverlay();
   const openFullScreenSheet = useFullScreenSheet();
