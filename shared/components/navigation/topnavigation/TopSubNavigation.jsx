@@ -166,8 +166,8 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
 
+    // 버튼이 L(44)이라 상하 패딩 없이 전체 높이 44
     paddingHorizontal: padding.L,
-    paddingVertical: padding.XS,
 
     flexDirection: 'row',
 
