@@ -149,7 +149,7 @@ const TopSubNavigation = ({
             {showMore && (
               <Button
                 variant={BUTTON_VARIANT.PLAIN}
-                icon="kebab"
+                icon={{ name: 'kebab', variant: 'filled' }}
                 size={BUTTON_SIZE.L}
                 onPress={onPressMore}
                 accessibilityLabel="더보기"
