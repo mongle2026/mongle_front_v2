@@ -8,6 +8,9 @@
       "developmentClient": true,
       "distribution": "internal",
       "environment": "development",
+      "env": {
+        "APP_VARIANT": "development"
+      },
       "node": "24.22.1"
     },
     "preview": {

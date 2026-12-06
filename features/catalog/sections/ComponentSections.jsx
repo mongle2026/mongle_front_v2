@@ -24,7 +24,7 @@ import { DIVIDER_TYPE, Divider } from '../../../shared/components/atomic/Divider
 import FontFallbackText from '../../../shared/components/atomic/FontFallbackText';
 import MusicCoverImg from '../../../shared/components/atomic/MusicCoverImg';
 import ProfileImg from '../../../shared/components/atomic/ProfileImg';
-import { WriteImg, WRITE_IMG_RATIO } from '../../../shared/components/atomic/WriteImg';
+import { WriteImg, WRITE_IMG_EFFECT, WRITE_IMG_RATIO } from '../../../shared/components/atomic/WriteImg';
 
 import ActionBar, { DATE_FORMAT } from '../../../shared/components/content/ActionBar';
 import Empty from '../../../shared/components/content/Empty';
@@ -337,8 +337,8 @@ const AtomicSection = () => (
 
     <Specimen name="WriteImg" note="ratio: 4:3 / 5:6">
       <View style={styles.row}>
-        <WriteImg imageSource={SampleCover} ratio={WRITE_IMG_RATIO.FOUR_THREE} style={styles.writeImg} />
-        <WriteImg imageSource={SampleCover} ratio={WRITE_IMG_RATIO.FIVE_SIX} style={styles.writeImg} />
+        <WriteImg imageSource={SampleCover} ratio={WRITE_IMG_RATIO.FOUR_THREE} effect={WRITE_IMG_EFFECT.FILM} style={styles.writeImg} />
+        <WriteImg imageSource={SampleCover} ratio={WRITE_IMG_RATIO.FIVE_SIX} effect={WRITE_IMG_EFFECT.FILM} style={styles.writeImg} />
       </View>
     </Specimen>
 

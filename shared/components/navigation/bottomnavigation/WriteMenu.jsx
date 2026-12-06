@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable as GesturePressable } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
   interpolate,
@@ -55,9 +56,10 @@ const CircleButton = ({
 }) => {
   const { animatedStyle, pressHandlers } = usePressAnimation({ onPress });
 
+  // gesture-handler Pressable 은 실제 네이티브 뷰 위치로 판정한다
   return (
     <Animated.View style={animatedStyle}>
-      <Pressable
+      <GesturePressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         disabled={disabled}
@@ -65,7 +67,7 @@ const CircleButton = ({
         style={[styles.circleButton, { backgroundColor }]}
       >
         <Icon name={icon.name} variant={icon.variant} size={WRITE_ICON_SIZE} color={iconColor} />
-      </Pressable>
+      </GesturePressable>
     </Animated.View>
   );
 };

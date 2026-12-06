@@ -10,10 +10,13 @@ import IlDialogDelete from '../../../assets/illustrations/il_dialog_delete.svg';
 
 /*
  * confirmText에 null을 넘기면 오른쪽 버튼 없이 왼쪽 버튼만 보여준다.
+ * cancelText에 null을 넘기면 왼쪽 버튼 없이 오른쪽 버튼만 보여준다.
  * illustration에 null을 넘기면 일러스트 없이 글자와 버튼만 보여주고, 높이는 내용에 맞춘다.
+ * illustrationColor를 넘기면 일러스트 선 색(#3A3D42)을 그 색으로 바꾼다.
  */
 export const Dialog = ({
   illustration: Illustration = IlDialogDelete,
+  illustrationColor,
   title,
   description,
   cancelText = '닫기',
@@ -27,7 +30,7 @@ export const Dialog = ({
     <View style={[styles.container, style]}>
       {Illustration && (
         <View style={styles.illustrationContainer}>
-          <Illustration width={200} height={144} />
+          <Illustration width={200} height={144} color={illustrationColor} />
         </View>
       )}
 
@@ -41,15 +44,17 @@ export const Dialog = ({
       </View>
 
       <View style={styles.buttonContainer}>
-        <Button
-          variant={BUTTON_VARIANT.WEAK}
-          size={BUTTON_SIZE.L}
-          font={FONT.SUIT}
-          onPress={onCancel}
-          style={styles.button}
-        >
-          {cancelText}
-        </Button>
+        {cancelText != null && (
+          <Button
+            variant={BUTTON_VARIANT.WEAK}
+            size={BUTTON_SIZE.L}
+            font={FONT.SUIT}
+            onPress={onCancel}
+            style={styles.button}
+          >
+            {cancelText}
+          </Button>
+        )}
 
         {confirmText != null && (
           <Button

@@ -1,19 +1,24 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
+import IlDialogDeletedfeed from '../../../assets/illustrations/il_dialog_deletedfeed.svg';
 
+import { MAIN_TAB_ROUTES } from '../../../shared/components/navigation/bottomnavigation/routeNames';
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import Empty from '../../../shared/components/content/Empty';
 import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../../shared/components/action/Button';
 import Menu from '../../../shared/components/action/menu/Menu';
+import { Dialog } from '../../../shared/components/feedback/Dialog';
 import useCurrentUser from '../../../shared/hooks/useCurrentUser';
+import useDeletedContentDialog, { isDeletedContentError } from '../../../shared/hooks/useDeletedContentDialog';
 import useLoginDialog, { LOGIN_DIALOG_DESCRIPTION } from '../../../shared/hooks/useLoginDialog';
 import { colors } from '../../../shared/styles/color';
 import { FONT } from '../../../shared/styles/fontType';
 import { gap, padding } from '../../../shared/styles/token';
 import { typo } from '../../../shared/styles/typo';
+import { isSameId } from '../../../shared/utils/id';
 
 import { REPORT_TARGET_TYPE } from '../../report/constants';
 import useBlockDialog from '../../block/hooks/useBlockDialog';
@@ -44,16 +49,51 @@ const UNKNOWN_USER_CODE = 'unknown';
 const UserProfileScreen = () => {
   const navigation = useNavigation();
   const { params } = useRoute();
-  const ownerId = params?.userId;
-
   const { userId } = useCurrentUser();
+
+  // 내 공유 링크 등으로 내 프로필이 열리면 하단 탭의 내 프로필로 보낸다.
+  // 그동안 다른 사람 프로필 요청을 보내지 않도록 ownerId 를 비운다
+  const isMyProfile = isSameId(params?.userId, userId);
+  const ownerId = isMyProfile ? null : params?.userId;
+
+  useEffect(() => {
+    if (!isMyProfile) return;
+
+    navigation.popTo('MainTabs', { screen: MAIN_TAB_ROUTES.PROFILE });
+  }, [isMyProfile, navigation]);
+
   const insets = useSafeAreaInsets();
   // 케밥을 누르면 신고 / 차단 Menu 를 연다 (피드 상세 더보기 메뉴와 같다)
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { openBlockDialog } = useBlockDialog();
   const { unblockUser, isTargetPending: isBlockPending } = useUserBlock();
-  const { requireLogin } = useLoginDialog();
-  const { user } = useUserProfile({ ownerId });
+  const { isSignedIn, requireLogin } = useLoginDialog();
+  const { user, error: userError } = useUserProfile({ viewerId: userId, ownerId });
+  const isNotFound = isDeletedContentError(userError);
+
+  // 없는 회원의 공유 링크로 들어오면 빈 프로필 대신 안내 Dialog를 띄운다.
+  // 탈퇴한 회원은 404가 아니라 '(탈퇴한 회원)' 프로필로 받으므로 Dialog를 띄우지 않는다
+  useDeletedContentDialog({
+    navigation,
+    isDeleted: isNotFound,
+    id: 'profile-not-found-dialog',
+    accessibilityLabel: '확인할 수 없는 프로필 안내',
+    renderContent: ({ close }) => (
+      <Dialog
+        illustration={IlDialogDeletedfeed}
+        illustrationColor={colors.fgNeutralSecondary}
+        title="프로필을 확인할 수 없어요."
+        description="존재하지 않거나 삭제된 계정이에요."
+        cancelText={null}
+        confirmText="확인"
+        confirmVariant={BUTTON_VARIANT.SOLID}
+        onConfirm={() => {
+          close();
+          navigation.goBack();
+        }}
+      />
+    ),
+  });
   const { followStatus } = useFollowStatus({ userId, ownerId });
   const coverQuery = useProfileFeedCovers({
     ownerId,
@@ -79,12 +119,16 @@ const UserProfileScreen = () => {
   // 팔로우해야 하면 '팔로우'(Solid), 팔로우 중이면 '팔로잉'(Ghost). 피드 ProfileBar 와 같다
   const followVariant = isFollowing ? BUTTON_VARIANT.GHOST : BUTTON_VARIANT.SOLID;
   const followLabel = isFollowing ? '팔로잉' : '팔로우';
-  // 팔로우 상태를 받기 전에는 '팔로우' → '팔로잉'으로 바뀌어 보이지 않게 자리만 잡아 둔다
-  const isFollowStatusLoaded = followStatus != null;
+  // 팔로우 상태를 받기 전에는 '팔로우' → '팔로잉'으로 바뀌어 보이지 않게 자리만 잡아 둔다.
+  // 로그인하지 않았으면 팔로우 상태를 받지 않으므로 바로 '팔로우'를 보여준다
+  const isFollowStatusLoaded = !isSignedIn || followStatus != null;
 
   const handlePressFollow = useCallback(() => {
+    // 팔로우는 로그인해야 할 수 있다
+    if (!requireLogin(LOGIN_DIALOG_DESCRIPTION.FOLLOW)) return;
+
     toggleFollow(ownerId, isFollowing);
-  }, [toggleFollow, ownerId, isFollowing]);
+  }, [requireLogin, toggleFollow, ownerId, isFollowing]);
 
   const handlePressBlock = useCallback(() => {
     setIsMenuOpen(false);
@@ -129,6 +173,26 @@ const UserProfileScreen = () => {
       toastBottomOffset: insets.bottom,
     });
   }, [navigation, ownerId, requireLogin, user, insets.bottom]);
+
+  // 내 프로필 탭으로 넘어가는 동안 빈 화면만 둔다
+  if (isMyProfile) {
+    return <SafeAreaView edges={['top']} style={styles.screen} />;
+  }
+
+  // 없는 회원이면 Dialog 뒤에 뒤로가기만 남긴다 (이름 · 아이디 · 케밥을 숨긴다)
+  if (isNotFound) {
+    return (
+      <SafeAreaView edges={['top']} style={styles.screen}>
+        <TopSubNavigation
+          leftIcon="chevron_left"
+          leftAccessibilityLabel="뒤로가기"
+          onPressClose={navigation.goBack}
+          showShare={false}
+          showMore={false}
+        />
+      </SafeAreaView>
+    );
+  }
 
   const header = (
     <>

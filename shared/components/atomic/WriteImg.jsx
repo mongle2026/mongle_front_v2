@@ -13,8 +13,7 @@ export const WRITE_IMG_RATIO = Object.freeze({
 });
 
 /*
- * print: 하프톤 인쇄 질감 (기본값, 편지·작성 화면)
- * film : 필름카메라 보정 (피드 썸네일)
+ * film : 필름 카메라 보정 (피드 썸네일, 피드·편지 화면)
  * none : 보정 없는 원본 (게시물 상세)
  */
 export const WRITE_IMG_EFFECT = Object.freeze({
@@ -34,18 +33,6 @@ export const getWriteImgRatio = ({ width, height } = {}) => {
   return height > width ? WRITE_IMG_RATIO.FIVE_SIX : WRITE_IMG_RATIO.FOUR_THREE;
 };
 
-const WRITE_IMG_HALFTONE_OPTIONS = Object.freeze({
-  dotSize: 4,
-  dotScale: 1.33,
-  softness: 1,
-  rotation: 0,
-});
-
-const WRITE_IMG_TEXTURE_OPTIONS = Object.freeze({
-  size: 19.2,
-  radius: 4,
-});
-
 export const WriteImg = memo(
   ({
     imageSource,
@@ -53,7 +40,7 @@ export const WriteImg = memo(
     pointerEvents,
     ratio = WRITE_IMG_RATIO.FOUR_THREE,
     borderRadius = radius.XL,
-    effect = WRITE_IMG_EFFECT.PRINT,
+    effect = WRITE_IMG_EFFECT.FILM,
   }) => {
     const aspectRatio =
       WRITE_IMG_ASPECT_RATIO[ratio] ??
@@ -94,9 +81,6 @@ export const WriteImg = memo(
         pointerEvents={pointerEvents}
         style={containerStyle}
         borderRadius={borderRadius}
-        effect={effect}
-        halftoneOptions={WRITE_IMG_HALFTONE_OPTIONS}
-        textureOptions={WRITE_IMG_TEXTURE_OPTIONS}
       />
     );
   },

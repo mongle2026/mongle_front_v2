@@ -2,8 +2,7 @@ import { Platform, Share } from 'react-native';
 
 const SHARE_BASE_URL = process.env.EXPO_PUBLIC_SHARE_BASE_URL;
 
-// 피드 공유(/feed/share/:feedId)와 같은 방식의 프로필 공유 웹페이지 주소.
-// TODO: 백엔드에 /user/share/:publicId 페이지가 생기면 그대로 동작한다 (지금은 404일 수 있다)
+// 피드 공유(/feed/share/:feedId)와 같은 방식의 프로필 공유 웹페이지 주소 (/user/share/:publicId).
 // 웹페이지는 mongle://profile?userId=... 로 앱의 UserProfile 을 연다 (App.js linking)
 const createProfileShareUrl = userId => {
   if (!SHARE_BASE_URL) return null;

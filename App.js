@@ -79,6 +79,8 @@ const linking = {
   prefixes: [
     // 공유 웹페이지(/feed/share/:feedId)가 앱으로 딥링크할 때 사용하는 커스텀 스킴
     'mongle://',
+    // 개발용 빌드(com.dongle.mongle.dev)의 스킴. 스토어 앱과 겹치지 않게 따로 쓴다.
+    'mongle-dev://',
   ],
   config: {
     // 콜드 스타트로 딥링크를 열어도 MainTabs를 아래에 깔아서
@@ -254,8 +256,8 @@ const StampDetailRoute = props => (
 );
 
 /*
- * MainTabs · FeedDetail · Notification · Setting 은 로그인하지 않아도 볼 수 있다
- * (피드 추천 · 상세만 내용이 보이고 나머지 탭과 알림은 로그인 엠티뷰, 설정은 약관 및 정책부터).
+ * MainTabs · FeedDetail · Notification · Setting · UserProfile 은 로그인하지 않아도 볼 수 있다
+ * (피드 추천 · 상세 · 다른 사람 프로필만 내용이 보이고 나머지 탭과 알림은 로그인 엠티뷰, 설정은 약관 및 정책부터).
  * 나머지는 로그인 여부에 따라 묶음을 바꾼다. 로그인하지 않았을 때 Welcome 은 로그인 버튼 · Dialog 로 위에 띄운다.
  * 로그인 · 가입하면 Welcome · 약관 · 가입 화면이 빠지면서 보던 화면(MainTabs / FeedDetail)으로 돌아오고
  * (가입은 가입 완료 화면을 먼저 띄우고, 시작하기로 닫으면 돌아온다. 가입 완료 다음 · 로그인 직후에는
@@ -288,6 +290,14 @@ const RootNavigator = ({ isSignedIn, showOnboarding }) => (
     <Stack.Screen
       name="Setting"
       component={SettingScreen}
+      options={{
+        animation: 'ios_from_right',
+      }}
+    />
+    {/* 다른 사람 프로필. params: { userId } (publicId). 로그인하지 않아도 볼 수 있다 (팔로우 · 신고 · 차단은 로그인 Dialog) */}
+    <Stack.Screen
+      name="UserProfile"
+      component={UserProfileScreen}
       options={{
         animation: 'ios_from_right',
       }}
@@ -386,14 +396,6 @@ const RootNavigator = ({ isSignedIn, showOnboarding }) => (
         <Stack.Screen
           name="ProfileFollow"
           component={ProfileFollowScreen}
-          options={{
-            animation: 'ios_from_right',
-          }}
-        />
-        {/* 다른 사람 프로필. params: { userId } (publicId) */}
-        <Stack.Screen
-          name="UserProfile"
-          component={UserProfileScreen}
           options={{
             animation: 'ios_from_right',
           }}

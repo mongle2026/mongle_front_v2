@@ -8,7 +8,17 @@ if (fs.existsSync(envFile)) {
   process.loadEnvFile(envFile);
 }
 
-const kakaoNativeAppKey = process.env.KAKAO_NATIVE_APP_KEY;
+// 개발용 빌드(eas.json 의 development 프로필)는 번들 ID 를 따로 써서 스토어 앱과 나란히 설치되게 한다.
+// .env 에 넣으면 운영 빌드에도 적용되니, 명령을 실행할 때 환경변수로만 준다.
+const isDevVariant = process.env.APP_VARIANT === 'development';
+const appId = isDevVariant ? 'com.dongle.mongle.dev' : 'com.dongle.mongle';
+
+// 카카오 콘솔은 네이티브 앱 키 하나에 패키지명을 하나만 받아서, 같은 카카오 앱 안에 개발용 키를 따로 둔다.
+// 같은 카카오 앱이라 유저 ID 는 운영 키와 같다.
+const kakaoKeyName = isDevVariant
+  ? 'KAKAO_NATIVE_APP_KEY_DEV'
+  : 'KAKAO_NATIVE_APP_KEY';
+const kakaoNativeAppKey = process.env[kakaoKeyName];
 
 // 안드로이드 푸시(FCM)용 Firebase 설정 파일. 파일이 있을 때만 연결해서, 없어도 빌드는 된다.
 // git 에 올리지 않는 파일이라 EAS 빌드 서버에서는 파일 환경변수 GOOGLE_SERVICES_JSON 이 파일 경로를 준다.
@@ -20,14 +30,21 @@ const hasGoogleServicesFile = fs.existsSync(
 
 if (!kakaoNativeAppKey) {
   throw new Error(
-    'KAKAO_NATIVE_APP_KEY가 설정되어 있지 않습니다. .env 파일을 확인해주세요.',
+    `${kakaoKeyName}가 설정되어 있지 않습니다. .env 파일을 확인해주세요.`,
   );
 }
 
 module.exports = ({ config }) => ({
   ...config,
+  name: isDevVariant ? '몽글 Dev' : config.name,
+  scheme: isDevVariant ? 'mongle-dev' : config.scheme,
+  ios: {
+    ...config.ios,
+    bundleIdentifier: appId,
+  },
   android: {
     ...config.android,
+    package: appId,
     ...(hasGoogleServicesFile && { googleServicesFile }),
   },
   extra: {
