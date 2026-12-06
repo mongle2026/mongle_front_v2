@@ -4,7 +4,7 @@ import { useSharedValue } from 'react-native-reanimated';
 
 
 import { colors } from '../../../shared/styles/color';
-import { gap } from '../../../shared/styles/token';
+import { gap, radius } from '../../../shared/styles/token';
 import { FONT } from '../../../shared/styles/fontType';
 import { typo } from '../../../shared/styles/typo';
 import { STAMPS } from '../../../shared/data/envelopeData';
@@ -39,6 +39,7 @@ import CheckboxRow, { CHECK_POSITION } from '../../../shared/components/input/Ch
 
 import LoadStateView from '../../../shared/components/feedback/LoadStateView';
 import RefreshSpinner from '../../../shared/components/feedback/RefreshSpinner';
+import Skeleton from '../../../shared/components/feedback/Skeleton';
 import Toast from '../../../shared/components/feedback/Toast';
 
 import TabBar from '../../../shared/components/navigation/tabbar/TabBar';
@@ -446,6 +447,20 @@ const FeedbackSection = () => {
         <LoadStateView isLoading style={styles.loadState} />
         <LoadStateView errorMessage="불러오지 못했어요" style={styles.loadState} />
       </Specimen>
+
+      <Specimen name="Skeleton" note="block / circle / Text · Group 으로 박자 맞춤" contentStyle={stretch}>
+        <Skeleton.Group style={styles.skeletonCard}>
+          <View style={styles.row}>
+            <Skeleton circle width={36} />
+            <View style={styles.skeletonName}>
+              <Skeleton width={96} height={14} />
+              <Skeleton width={56} height={12} />
+            </View>
+          </View>
+          <Skeleton height={180} radius={radius.M} />
+          <Skeleton.Text lines={3} />
+        </Skeleton.Group>
+      </Specimen>
     </CatalogSection>
   );
 };
@@ -560,5 +575,13 @@ const styles = StyleSheet.create({
   loadState: {
     flex: 0,
     height: 48,
+  },
+
+  skeletonCard: {
+    gap: gap.L,
+  },
+
+  skeletonName: {
+    gap: gap.S,
   },
 });

@@ -18,9 +18,13 @@ const useProfileFeedCovers = ({ ownerId, queryKey }) => {
 
   const {
     data,
+    isPending,
+    isFetching,
+    isError,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
+    refetch,
   } = useInfiniteQuery({
     queryKey,
     enabled: isConfigured,
@@ -38,9 +42,14 @@ const useProfileFeedCovers = ({ ownerId, queryKey }) => {
 
   return {
     covers,
+    // 처음 불러오는 중 (스켈레톤을 보여줄 때)
+    isLoading: isConfigured && (isPending || (data === undefined && isFetching)),
+    // 첫 페이지부터 실패해 보여줄 커버가 없을 때
+    isError: isConfigured && isError && data === undefined && !isFetching,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
+    refetch,
   };
 };
 

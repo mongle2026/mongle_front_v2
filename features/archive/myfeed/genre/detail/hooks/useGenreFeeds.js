@@ -39,9 +39,13 @@ const useGenreFeeds = ({ userId, genre, sort = DEFAULT_SORT }) => {
 
   const {
     data,
+    isPending,
+    isFetching,
+    isError,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
+    refetch,
   } = useInfiniteQuery({
     ...getGenreFeedsQueryOptions({ userId, genre, sort }),
     enabled: isConfigured,
@@ -51,9 +55,14 @@ const useGenreFeeds = ({ userId, genre, sort = DEFAULT_SORT }) => {
 
   return {
     feeds,
+    // 처음 불러오는 중 (스켈레톤을 보여줄 때)
+    isLoading: isConfigured && (isPending || (data === undefined && isFetching)),
+    // 첫 페이지부터 실패해 보여줄 기록이 없을 때
+    isError: isConfigured && isError && data === undefined && !isFetching,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
+    refetch,
   };
 };
 

@@ -6,6 +6,7 @@ import { useNavigation } from '@react-navigation/native';
 
 
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
+import Empty from '../../../shared/components/content/Empty';
 import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../../shared/components/action/Button';
 import useCurrentUser from '../../../shared/hooks/useCurrentUser';
 import { colors } from '../../../shared/styles/color';
@@ -17,6 +18,7 @@ import ProfileMusicCard, { ProfileMusicCardSpacer } from '../components/ProfileM
 
 import useProfileFeedEditCovers from './hooks/useProfileFeedEditCovers';
 import useUpdateProfileFeeds from './hooks/useUpdateProfileFeeds';
+import { SquareGridSkeleton } from '../../../shared/components/feedback/SkeletonPresets';
 
 const HEADER_TEXT = '게시글 편집';
 const NEXT_TEXT = '확인';
@@ -39,7 +41,15 @@ const isCoverSelected = (cover, changedSelections) =>
 const ProfileFeedEditScreen = () => {
   const navigation = useNavigation();
   const { userId } = useCurrentUser();
-  const { covers, hasNextPage, isFetchingNextPage, fetchNextPage } = useProfileFeedEditCovers({ userId });
+  const {
+    covers,
+    isLoading,
+    isError,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    refetch,
+  } = useProfileFeedEditCovers({ userId });
   const { updateProfileFeeds, isUpdatingProfileFeeds } = useUpdateProfileFeeds({
     userId,
     onSuccess: navigation.goBack,
@@ -164,7 +174,14 @@ const ProfileFeedEditScreen = () => {
         onEndReached={handleEndReached}
         onEndReachedThreshold={END_REACHED_THRESHOLD}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[styles.container, isError && styles.errorContainer]}
+        ListEmptyComponent={
+          isLoading ? (
+            <SquareGridSkeleton rows={4} />
+          ) : isError ? (
+            <Empty type="error" onButtonPress={() => refetch()} />
+          ) : null
+        }
       />
     </SafeAreaView>
   );
@@ -183,6 +200,12 @@ const styles = StyleSheet.create({
     paddingBottom: padding.XXL,
     flexDirection: 'column',
     borderRadius: radius.XL,
+  },
+
+  // 실패 화면을 헤더 아래 남은 높이 가운데에 둔다
+  errorContainer: {
+    flexGrow: 1,
+    justifyContent: 'center',
   },
 
   coverRow: {

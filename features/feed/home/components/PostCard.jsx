@@ -13,6 +13,7 @@ import { colors } from '../../../../shared/styles/color';
 import { getImageKey } from '../../../../shared/utils/media';
 import { gap, padding, radius } from '../../../../shared/styles/token';
 import { FONT, getBodyFontStyle, normalizeFont } from '../../../../shared/styles/fontType';
+import Skeleton from '../../../../shared/components/feedback/Skeleton';
 
 const TEXT_LINES_WITH_IMAGES = 8;
 const TEXT_LINES_WITHOUT_IMAGES = 13;
@@ -281,4 +282,68 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(PostCard);
+const SKELETON_COVER_SIZE = 72;
+
+/**
+ * 이 카드를 불러오는 동안 같은 자리에 두는 스켈레톤. 프로필 줄 · 음악 줄 · 본문을 같은 위치에 둔다 (팔로우 버튼 · 아래 버튼 줄은 그리지 않는다).
+ * 빛이 지나가는 박자는 바깥 Skeleton.Group 이 맞춘다.
+ *
+ * @param {number} height 카드 높이 (useFeedListLayout 의 postCardHeight)
+ */
+const PostCardSkeleton = memo(({ height }) => (
+  <View style={[skeletonStyles.card, { height }]}>
+    <View style={skeletonStyles.profile}>
+      <Skeleton width={32} height={32} radius={radius.S} />
+      <Skeleton width={80} height={24} />
+    </View>
+
+    <View style={skeletonStyles.music}>
+      <Skeleton width={SKELETON_COVER_SIZE} height={SKELETON_COVER_SIZE} />
+      <View style={skeletonStyles.musicText}>
+        <Skeleton width="80%" height={16} />
+        <Skeleton width="40%" height={14} />
+      </View>
+    </View>
+
+    <View style={skeletonStyles.body}>
+      <Skeleton.Text lines={3} lineHeight={16} />
+    </View>
+  </View>
+));
+
+PostCardSkeleton.displayName = 'PostCard.Skeleton';
+
+const skeletonStyles = StyleSheet.create({
+  card: {
+    width: '100%',
+    borderRadius: radius.M,
+    overflow: 'hidden',
+    backgroundColor: colors.bgSurface,
+  },
+  profile: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: gap.M,
+    paddingTop: padding.L,
+    paddingHorizontal: padding.L,
+  },
+  music: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: gap.M,
+    marginTop: gap.M,
+    paddingVertical: padding.M,
+    paddingHorizontal: padding.L,
+  },
+  musicText: {
+    flex: 1,
+    gap: gap.M,
+  },
+  body: {
+    flex: 1,
+    paddingVertical: padding.M,
+    paddingHorizontal: padding.L,
+  },
+});
+
+export default Object.assign(memo(PostCard), { Skeleton: PostCardSkeleton });

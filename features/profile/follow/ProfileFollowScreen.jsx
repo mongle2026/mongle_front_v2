@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { FlatList, StyleSheet } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 
@@ -7,6 +7,8 @@ import { useNavigation } from '@react-navigation/native';
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import TabBar from '../../../shared/components/navigation/tabbar/TabBar';
 import ListRow, { LIST_ROW_TYPE } from '../../../shared/components/content/ListRow';
+import Empty from '../../../shared/components/content/Empty';
+import { SkeletonList } from '../../../shared/components/feedback/SkeletonPresets';
 import useCurrentUser from '../../../shared/hooks/useCurrentUser';
 import { resolveMediaUri } from '../../../shared/utils/media';
 
@@ -22,6 +24,11 @@ const FOLLOW_TAB_TYPES = [FOLLOW_LIST_TYPE.FOLLOWINGS, FOLLOW_LIST_TYPE.FOLLOWER
 
 const keyExtractor = user => String(user.id);
 
+// 처음 불러오는 동안은 사람 줄 자리를 보여준다
+const renderListSkeleton = () => (
+  <SkeletonList count={8} itemGap={0} renderItem={() => <ListRow.Skeleton />} />
+);
+
 // 프로필 탭에서 프로필 편집 옆 버튼으로 들어오는 팔로우/팔로워 목록
 const ProfileFollowScreen = () => {
   const navigation = useNavigation();
@@ -29,7 +36,7 @@ const ProfileFollowScreen = () => {
 
   const [activeTabIndex, setActiveTabIndex] = useState(0);
 
-  const { users, hasNextPage, isFetchingNextPage, fetchNextPage } = useFollowUsers({
+  const { users, isLoading, isError, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = useFollowUsers({
     userId,
     type: FOLLOW_TAB_TYPES[activeTabIndex],
   });
@@ -39,6 +46,12 @@ const ProfileFollowScreen = () => {
       fetchNextPage();
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  const renderListError = useCallback(() => (
+    <View style={styles.emptyContainer}>
+      <Empty type="error" onButtonPress={() => refetch()} />
+    </View>
+  ), [refetch]);
 
   const renderItem = useCallback(({ item: user }) => (
     <ListRow
@@ -73,6 +86,8 @@ const ProfileFollowScreen = () => {
         onEndReached={handleEndReached}
         onEndReachedThreshold={END_REACHED_THRESHOLD}
         showsVerticalScrollIndicator={false}
+        ListEmptyComponent={isLoading ? renderListSkeleton : isError ? renderListError : null}
+        contentContainerStyle={styles.listContent}
       />
     </SafeAreaView>
   );
@@ -82,6 +97,16 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bgSurface,
+  },
+
+  // 실패 화면이 탭 아래 남은 높이를 다 쓰도록 늘린다
+  listContent: {
+    flexGrow: 1,
+  },
+
+  emptyContainer: {
+    flexGrow: 1,
+    justifyContent: 'center',
   },
 });
 

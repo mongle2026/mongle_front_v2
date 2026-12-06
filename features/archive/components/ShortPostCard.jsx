@@ -13,6 +13,7 @@ import { gap, padding, radius } from '../../../shared/styles/token';
 import { typo } from '../../../shared/styles/typo';
 import { formatDateDetail } from '../../../shared/utils/dateUtils';
 import { getImageKey } from '../../../shared/utils/media';
+import Skeleton from '../../../shared/components/feedback/Skeleton';
 
 const CONTENT_HEIGHT = 44;
 const IMAGE_WIDTH = (CONTENT_HEIGHT * 4) / 3;
@@ -168,4 +169,40 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(ShortPostCard);
+/**
+ * 요약 카드를 불러오는 동안 같은 자리에 두는 스켈레톤. 음악 줄(커버 · 제목 · 가수)만 둔다.
+ * 보관함의 다른 요약 카드(북마크의 OthersPostCard)도 같은 모양으로 같이 쓴다.
+ */
+const ShortPostCardSkeleton = memo(() => (
+  <View style={skeletonStyles.card}>
+    <View style={skeletonStyles.row}>
+      <Skeleton width={56} height={56} />
+      <View style={skeletonStyles.musicText}>
+        <Skeleton width="70%" height={15} />
+        <Skeleton width="40%" height={13} />
+      </View>
+    </View>
+  </View>
+));
+
+ShortPostCardSkeleton.displayName = 'ShortPostCard.Skeleton';
+
+const skeletonStyles = StyleSheet.create({
+  card: {
+    width: '100%',
+    padding: padding.L,
+    borderRadius: radius.M,
+    backgroundColor: colors.bgSurface,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: gap.M,
+  },
+  musicText: {
+    flex: 1,
+    gap: gap.S,
+  },
+});
+
+export default Object.assign(memo(ShortPostCard), { Skeleton: ShortPostCardSkeleton });

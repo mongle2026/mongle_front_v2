@@ -11,6 +11,7 @@ import useRecentMyFeeds from './hooks/useRecentMyFeeds';
 import AllFeedPreview from './components/AllFeedPreview';
 import GenrePreview from './components/GenrePreview';
 import RecentFeedList from './components/RecentFeedList';
+import { MyFeedHomeSkeleton } from '../../components/ArchiveSkeletons';
 
 const MAX_RECENT_FEEDS = 5;
 const MAX_GENRES = 8;
@@ -19,9 +20,14 @@ const MAX_MONTHS = 6;
 
 // 보관함 - 내 기록. 편지는 들어가지 않고 내가 쓴 피드만 보여준다.
 const MyFeedSection = ({ navigation, userId, onPressWriteFeed, onPressGenreMore, onPressGenre, onPressAllFeed }) => {
-  const { recentFeeds, isRecentFeedsLoading } = useRecentMyFeeds({ userId, limit: MAX_RECENT_FEEDS });
-  const { genres } = useMyFeedGenres({ userId, limit: MAX_GENRES });
-  const { months } = useMyFeedMonths({ userId, limit: MAX_MONTHS });
+  const {
+    recentFeeds,
+    isRecentFeedsLoading,
+    isRecentFeedsError,
+    refetchRecentFeeds,
+  } = useRecentMyFeeds({ userId, limit: MAX_RECENT_FEEDS });
+  const { genres, isError: isGenresError, refetch: refetchGenres } = useMyFeedGenres({ userId, limit: MAX_GENRES });
+  const { months, isMonthsError, refetchMonths } = useMyFeedMonths({ userId, limit: MAX_MONTHS });
   const { playingFeedId, handlePressPlayback } = useFeedMusicPlayback({ navigation });
 
   const handlePressFeed = useCallback(
@@ -44,14 +50,25 @@ const MyFeedSection = ({ navigation, userId, onPressWriteFeed, onPressGenreMore,
     onPressAllFeed?.(month, anchorCursor);
   }, [months, onPressAllFeed]);
 
-  // 불러오는 중에는 빈 화면 안내를 띄우지 않는다
-  if (isRecentFeedsLoading) return null;
+  // 세 묶음 중 처음 불러오기에 실패한 것만 다시 불러온다
+  const isError = isRecentFeedsError || isGenresError || isMonthsError;
+
+  const handleRetry = useCallback(() => {
+    if (isRecentFeedsError) refetchRecentFeeds();
+    if (isGenresError) refetchGenres();
+    if (isMonthsError) refetchMonths();
+  }, [isRecentFeedsError, isGenresError, isMonthsError, refetchRecentFeeds, refetchGenres, refetchMonths]);
+
+  // 불러오는 중에는 빈 화면 안내 대신 세 묶음 자리를 보여준다
+  if (isRecentFeedsLoading) return <MyFeedHomeSkeleton />;
 
   const isEmpty = recentFeeds.length === 0;
 
   return (
-    <ScrollView contentContainerStyle={[styles.container, isEmpty && styles.emptyContainer]}>
-      {isEmpty ? (
+    <ScrollView contentContainerStyle={[styles.container, (isEmpty || isError) && styles.emptyContainer]}>
+      {isError ? (
+        <Empty type="error" onButtonPress={handleRetry} />
+      ) : isEmpty ? (
         <Empty
           type="archive"
           title="보관하고 있는 기록이 없어요."

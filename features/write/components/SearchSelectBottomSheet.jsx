@@ -12,6 +12,8 @@ import useCollapseOnScroll from '../../../shared/hooks/useCollapseOnScroll';
 
 import { colors } from '../../../shared/styles/color';
 import { padding } from '../../../shared/styles/token';
+import { SkeletonList } from '../../../shared/components/feedback/SkeletonPresets';
+import ListRow from '../../../shared/components/content/ListRow';
 
 /**
  * 검색해서 하나를 고르는 BottomSheet (음악 선택 / 수신인 선택).
@@ -23,6 +25,8 @@ import { padding } from '../../../shared/styles/token';
  * @param {string} placeholder 검색창 placeholder
  * @param {React.ReactNode} [header] 검색어가 없을 때 목록 위에 보여줄 영역
  * @param {object} empty 검색 결과가 없을 때 Empty 에 넘길 { type, title, body }
+ * @param {boolean} [isError] 목록을 처음부터 불러오지 못했을 때 true
+ * @param {() => void} [onRetry] 실패 화면의 '다시 시도'를 누르면 호출
  */
 const SearchSelectBottomSheet = ({
   onClose,
@@ -42,6 +46,9 @@ const SearchSelectBottomSheet = ({
   onLoadMore,
 
   empty,
+
+  isError = false,
+  onRetry,
 }) => {
   const isSearching = keyword.trim().length > 0;
   const showHeader = !isSearching && !!header;
@@ -92,8 +99,10 @@ const SearchSelectBottomSheet = ({
         onEndReachedThreshold={0.4}
         ListEmptyComponent={
           loading ? (
-            <View style={styles.loadingContainer}>
-              <ActivityIndicator color={colors.fgNeutralSecondary} />
+            <SkeletonList count={6} itemGap={0} renderItem={() => <ListRow.Skeleton />} />
+          ) : isError ? (
+            <View style={styles.errorContainer}>
+              <Empty type="error" onButtonPress={() => onRetry?.()} />
             </View>
           ) : isSearching ? (
             <Empty
@@ -128,11 +137,9 @@ const styles = StyleSheet.create({
   listContent: {
     flexGrow: 1,
   },
-  loadingContainer: {
-    flex: 1,
-    paddingVertical: padding.XL,
+  errorContainer: {
+    flexGrow: 1,
     justifyContent: 'center',
-    alignItems: 'center',
   },
   loadingMore: {
     width: '100%',

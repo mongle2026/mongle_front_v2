@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View, Image } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -52,6 +52,8 @@ function Letter({
   isDark = false,
   style,
   flapStyle,
+  // 봉투의 모든 겹(바탕 · 그림자 · 덮개)을 그릴 준비가 끝났을 때 한 번 불린다. 봉투 위에 올리는 것(CD · 우표)을 같이 보여줄 때 쓴다
+  onReady,
 }) {
   const isBack = type === 'back';
   const isSvgFlap = Boolean(FlapSvg);
@@ -59,6 +61,14 @@ function Letter({
 
   const [wrapperSize, setWrapperSize] = useState(null);
   const [flapSize, setFlapSize] = useState(null);
+
+  // 그림자 · 덮개는 크기를 잰 뒤에야 그려서, 그대로 두면 바탕 → 그림자 → 덮개 순서로 한 겹씩 나타난다.
+  // 크기를 다 잴 때까지 봉투 전체를 숨겼다가 한 번에 보여준다
+  const isReady = Boolean(wrapperSize) && (isBack || Boolean(flapSize));
+
+  useEffect(() => {
+    if (isReady) onReady?.();
+  }, [isReady, onReady]);
 
   // 크기를 재느라(onLayout) 마운트 직후 몇 번 다시 렌더링되는데, 그때 봉투 SVG(요소 수가 많다)는
   // 다시 그리지 않도록 엘리먼트를 고정한다
@@ -73,7 +83,7 @@ function Letter({
 
   return (
     <View
-      style={[styles.wrapper, style]}
+      style={[styles.wrapper, style, !isReady && styles.hidden]}
       onLayout={(e) => {
         const { width, height } = e.nativeEvent.layout;
         setWrapperSize({ width, height });
@@ -179,6 +189,10 @@ function paddedBoxStyle(box, pad, shiftX = 0) {
 }
 
 const styles = StyleSheet.create({
+  hidden: {
+    opacity: 0,
+  },
+
   // width: 320px / height: 232px 대신 비율(40:29)로. 부모가 width 를 정한다.
   wrapper: {
     width: '100%',

@@ -2,11 +2,14 @@ import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import Empty from '../../../../shared/components/content/Empty';
 import PullToRefresh from '../../../../shared/components/layout/PullToRefresh';
 import usePullRefresh from '../../../../shared/hooks/usePullRefresh';
 import { gap, padding } from '../../../../shared/styles/token';
 
 import FeedListState from './FeedListState';
+import PostCard from './PostCard';
+import Skeleton from '../../../../shared/components/feedback/Skeleton';
 import { getSnapProps } from '../hooks/useFeedListLayout';
 
 const VIEWABILITY_CONFIG = {
@@ -46,7 +49,7 @@ const FeedPostList = forwardRef(
     },
     ref
   ) => {
-    const { posts, error, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, refetchFeed } = feed;
+    const { posts, pageCount, error, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, refetchFeed } = feed;
 
     const listRef = useRef(null);
 
@@ -122,11 +125,20 @@ const FeedPostList = forwardRef(
 
     const renderListEmpty = useCallback(() => {
       if (!isConfigured) return <FeedListState message="EXPO_PUBLIC_API_BASE_URL을 확인해 주세요." />;
-      if (isLoading) return <FeedListState loading />;
-      if (error) return <FeedListState message="피드를 불러오지 못했습니다." />;
+      // 처음 불러오는 동안 카드 자리를 미리 보여준다. 다음 카드가 살짝 보이도록 실제 목록과 같은 여백 · 간격을 둔다
+      if (isLoading) {
+        return (
+          <Skeleton.Group style={[styles.skeleton, { paddingTop, paddingBottom }]}>
+            <PostCard.Skeleton height={Math.max(snapInterval - gap.M, 0)} />
+            <PostCard.Skeleton height={Math.max(snapInterval - gap.M, 0)} />
+          </Skeleton.Group>
+        );
+      }
+      // 받아 둔 페이지가 없을 때만. 새로고침이 실패한 거면 받아 둔 목록(빈 목록 포함)을 그대로 둔다
+      if (error && pageCount === 0) return <Empty type="error" onButtonPress={() => refetchFeed()} />;
 
       return emptyComponent;
-    }, [emptyComponent, error, isConfigured, isLoading]);
+    }, [emptyComponent, error, isConfigured, isLoading, pageCount, paddingBottom, paddingTop, refetchFeed, snapInterval]);
 
     return (
       <View
@@ -189,6 +201,12 @@ const styles = StyleSheet.create({
   },
   postSeparator: {
     height: gap.M,
+  },
+  // 카드 두 장 중 둘째는 화면 아래로 넘쳐 잘린다
+  skeleton: {
+    flex: 1,
+    gap: gap.M,
+    overflow: 'hidden',
   },
   footerLoading: {
     width: '100%',

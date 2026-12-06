@@ -1,9 +1,5 @@
 import React, { memo, useCallback, useMemo, useRef } from 'react';
-import {
-  ActivityIndicator,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { View } from 'react-native';
 import Animated, {
   Easing,
   FadeInDown,
@@ -93,11 +89,8 @@ const CommentSection = ({
     <View>
       <ListHeader title="댓글" />
 
-      {isLoading ? (
-        <View style={styles.loading}>
-          <ActivityIndicator />
-        </View>
-      ) : comments.length === 0 ? (
+      {/* 댓글을 불러오는 동안은 비워 둔다 (본문 스켈레톤만 보여준다) */}
+      {isLoading ? null : comments.length === 0 ? (
         <Empty type="comment" body={EMPTY_COMMENT_BODY} />
       ) : (
         comments.map(comment => {
@@ -166,13 +159,5 @@ const CommentSection = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  loading: {
-    minHeight: 96,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
 
 export default memo(CommentSection);

@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 
 import SearchField, { SEARCH_FIELD_BOTTOM_FADE_HEIGHT } from '../../../../shared/components/action/SearchField';
+import Empty from '../../../../shared/components/content/Empty';
 import TopSubNavigation from '../../../../shared/components/navigation/topnavigation/TopSubNavigation';
 import useCollapseOnScroll from '../../../../shared/hooks/useCollapseOnScroll';
 import useCurrentUser from '../../../../shared/hooks/useCurrentUser';
@@ -17,6 +18,7 @@ import { gap, padding } from '../../../../shared/styles/token';
 
 import { archiveKeys } from '../../api/archiveKeys';
 import ShortPostCard from '../../components/ShortPostCard';
+import { PostSummaryListSkeleton } from '../../components/ArchiveSkeletons';
 import { formatMonthLabel } from '../utils/formatMonthLabel';
 import { toKstMonth } from '../utils/toKstMonth';
 import { toShortPost } from '../../utils/postCardProps';
@@ -110,12 +112,15 @@ const AllScreen = ({ navigation, route }) => {
 
   const {
     feeds,
+    isLoading: isFeedsLoading,
+    isError: isFeedsError,
     isFetchingNextPage,
     isFetchingPreviousPage,
     hasNextPage,
     hasPreviousPage,
     fetchNextPage,
     fetchPreviousPage,
+    refetch: refetchFeeds,
   } = useAllMyFeeds({
     userId,
     anchorMonth: anchor.month,
@@ -245,8 +250,12 @@ const AllScreen = ({ navigation, route }) => {
 
   // 하단 edge는 SafeAreaView에서 빼두었으니 마지막 카드가 Android 내비게이션 바에 가리지 않게 inset만큼 더 띄운다
   const containerStyle = useMemo(
-    () => [styles.container, { paddingBottom: padding.XXL + insets.bottom }],
-    [insets.bottom],
+    () => [
+      styles.container,
+      isFeedsError && styles.errorContainer,
+      { paddingBottom: padding.XXL + insets.bottom },
+    ],
+    [insets.bottom, isFeedsError],
   );
 
   return (
@@ -293,6 +302,14 @@ const AllScreen = ({ navigation, route }) => {
         keyboardDismissMode="on-drag"
         style={styles.list}
         contentContainerStyle={containerStyle}
+        // 처음 불러오는 중이거나 시작할 달을 아직 모를 때 카드 자리를 보여준다
+        ListEmptyComponent={
+          isFeedsLoading || !anchor.isReady ? (
+            <PostSummaryListSkeleton />
+          ) : isFeedsError ? (
+            <Empty type="error" onButtonPress={() => refetchFeeds()} />
+          ) : null
+        }
       />
     </SafeAreaView>
   );
@@ -322,6 +339,11 @@ const styles = StyleSheet.create({
     paddingTop: SEARCH_FIELD_BOTTOM_FADE_HEIGHT + padding.L,
     paddingHorizontal: padding.L,
     paddingBottom: padding.XXL,
+  },
+  // 실패 화면을 검색창 아래 남은 높이 가운데에 둔다
+  errorContainer: {
+    flexGrow: 1,
+    justifyContent: 'center',
   },
   card: {
     // ShortPostCard 기본 폭(320)을 풀어 화면 폭에 맞춘다

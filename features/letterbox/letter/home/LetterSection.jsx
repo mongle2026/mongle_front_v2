@@ -11,6 +11,7 @@ import { gap, padding } from '../../../../shared/styles/token';
 
 import { letterboxKeys } from '../../api/letterboxKeys';
 import Card from '../../components/Card';
+import { LetterListSkeleton } from '../../components/LetterSkeletons';
 import useLetterBox from './hooks/useLetterBox';
 import UnreadLetterStack from './components/UnreadLetterStack';
 
@@ -57,9 +58,9 @@ const letterKeyExtractor = letter => String(letter.letterId);
 const renderLetterSeparator = () => <View style={styles.letterSeparator} />;
 
 // 목록이 다시 그려져도 편지가 그대로면 카드(봉투 SVG)를 다시 그리지 않게 onPress 를 고정한다
-const LetterCard = memo(({ letter, onPressLetter }) => {
+const LetterCard = memo(({ letter, showType, onPressLetter }) => {
   const handlePress = useCallback(() => onPressLetter?.(letter), [letter, onPressLetter]);
-  return <Card letter={letter} onPress={handlePress} />;
+  return <Card letter={letter} showType={showType} onPress={handlePress} />;
 });
 
 // bottomInset: 목록 하단이 FAB에 가려지지 않도록 확보할 여백
@@ -108,7 +109,7 @@ const LetterSection = ({ userId, isSignedIn = true, bottomInset = 0, resetKey = 
   // 기본 필터를 정하는 중에는 목록을 그리지 않는다 (전체 → 안 읽음으로 깜빡이지 않게)
   const isDecidingFilter = activeFilter === null;
 
-  const { letters, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage, refetchLetters } = useLetterBox({
+  const { letters, isLoading, isError, isFetchingNextPage, hasNextPage, fetchNextPage, refetchLetters } = useLetterBox({
     userId,
     filter: activeFilter,
   });
@@ -129,7 +130,9 @@ const LetterSection = ({ userId, isSignedIn = true, bottomInset = 0, resetKey = 
   // 상세에서 읽음 처리된 편지는 안 읽음 목록에서 바로 뺀다 (useLetterDetail 이 캐시의 isRead 를 갱신)
   const unreadLetters = useMemo(() => letters.filter(letter => !letter.isRead), [letters]);
   const visibleLetters = isUnread ? unreadLetters : letters;
-  const isEmpty = !isDecidingFilter && !isLoading && visibleLetters.length === 0;
+  const isEmpty = !isDecidingFilter && !isLoading && !isError && visibleLetters.length === 0;
+  // 기본 필터를 정하는 중이거나 처음 불러오는 중이면 카드 자리를 보여준다
+  const showsSkeleton = isDecidingFilter || (isLoading && visibleLetters.length === 0);
 
   // 위로 당기면 현재 필터의 편지 목록을 다시 불러온다
   const { isPullRefreshing, handleRefresh } = usePullRefresh({
@@ -157,9 +160,11 @@ const LetterSection = ({ userId, isSignedIn = true, bottomInset = 0, resetKey = 
     [bottomInset]
   );
 
+  // 받은 / 보낸 / 나에게 쓴 편지 칩은 종류가 섞여 있는 '전체'에서만 보여준다
+  const showsLetterType = activeFilter === LETTER_FILTER.ALL;
   const renderLetter = useCallback(
-    ({ item }) => <LetterCard letter={item} onPressLetter={onPressLetter} />,
-    [onPressLetter]
+    ({ item }) => <LetterCard letter={item} showType={showsLetterType} onPressLetter={onPressLetter} />,
+    [onPressLetter, showsLetterType]
   );
 
   return (
@@ -200,8 +205,19 @@ const LetterSection = ({ userId, isSignedIn = true, bottomInset = 0, resetKey = 
         </PullToRefresh>
       )}
 
+      {isSignedIn && !isDecidingFilter && isError && (
+        <Animated.ScrollView
+          contentContainerStyle={emptyContentStyle}
+          showsVerticalScrollIndicator={false}
+        >
+          <Empty type="error" onButtonPress={() => refetchLetters()} />
+        </Animated.ScrollView>
+      )}
+
+      {isSignedIn && showsSkeleton && <LetterListSkeleton style={styles.skeleton} />}
+
       {/* 목록을 Tabs 하단 그라데이션 밑으로 올려 스크롤 시 흐려지며 사라지게 한다 */}
-      {isSignedIn && !isDecidingFilter && !isEmpty && (
+      {isSignedIn && !showsSkeleton && !isEmpty && !isError && (
         <View style={styles.listContainer}>
           {isUnread && (
             <UnreadLetterStack
@@ -266,6 +282,12 @@ const styles = StyleSheet.create({
   // 카드가 width 100% 라서 셀이 가로로 꽉 차야 한다 (alignItems 기본값 stretch 유지)
   letterContainer: {
     paddingHorizontal: padding.M,
+  },
+  // 목록 첫 카드와 같은 자리에서 시작한다 (목록은 Tabs 그라데이션만큼 올렸다 같은 만큼 내린다)
+  skeleton: {
+    flex: 1,
+    paddingHorizontal: padding.M,
+    overflow: 'hidden',
   },
   letterSeparator: {
     height: gap.M,

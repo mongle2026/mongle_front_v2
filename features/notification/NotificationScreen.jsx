@@ -15,6 +15,9 @@ import { colors } from '../../shared/styles/color';
 import { gap, padding } from '../../shared/styles/token';
 
 import InfoBanner from '../../shared/components/content/InfoBanner';
+import Skeleton from '../../shared/components/feedback/Skeleton';
+import { SkeletonList } from '../../shared/components/feedback/SkeletonPresets';
+import { radius } from '../../shared/styles/token';
 import NotificationListItem from './components/NotificationListItem';
 import { NOTIFICATION_TYPE } from './constants';
 import useNotifications from './hooks/useNotifications';
@@ -63,9 +66,11 @@ const NotificationScreen = ({ navigation }) => {
   const {
     notifications,
     isLoading,
+    isError,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
+    refetch,
   } = useNotifications({ userId, type });
 
   const handleEndReached = useCallback(() => {
@@ -88,15 +93,21 @@ const NotificationScreen = ({ navigation }) => {
     [navigation]
   );
 
-  // 로딩 중에는 엠티뷰가 깜빡이지 않게 띄우지 않는다
+  // 처음 불러오는 동안은 알림 줄 자리를 보여준다
   const renderListEmpty = useCallback(
     () =>
-      isLoading ? null : (
+      isLoading ? (
+        <SkeletonList count={NOTIFICATION_SKELETON_COUNT} itemGap={gap.S} renderItem={renderNotificationSkeleton} />
+      ) : (
         <View style={styles.emptyContainer}>
-          <Empty type="notification" body={EMPTY_NOTIFICATION_BODY} />
+          {isError ? (
+            <Empty type="error" onButtonPress={() => refetch()} />
+          ) : (
+            <Empty type="notification" body={EMPTY_NOTIFICATION_BODY} />
+          )}
         </View>
       ),
-    [isLoading]
+    [isLoading, isError, refetch]
   );
 
   const listContentStyle = useMemo(
@@ -170,7 +181,30 @@ const NotificationScreen = ({ navigation }) => {
   );
 };
 
+const NOTIFICATION_SKELETON_COUNT = 8;
+
+// NotificationListItem 과 같은 여백: 왼쪽 24 로고, 오른쪽 제목 · 본문 · 날짜
+const renderNotificationSkeleton = index => (
+  <View style={styles.skeletonRow}>
+    <Skeleton width={24} height={24} radius={radius.XS} />
+    <View style={styles.skeletonText}>
+      <Skeleton width={index % 2 === 0 ? '85%' : '65%'} height={15} />
+      <Skeleton width={56} height={12} />
+    </View>
+  </View>
+);
+
 const styles = StyleSheet.create({
+  skeletonRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    padding: padding.M,
+    gap: gap.M,
+  },
+  skeletonText: {
+    flex: 1,
+    gap: gap.S,
+  },
   screen: {
     flex: 1,
     backgroundColor: colors.bgSurface,

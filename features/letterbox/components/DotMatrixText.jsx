@@ -15,7 +15,7 @@ function circlePath(cx, cy, radius) {
 
 /**
  * 읽지 않은 편지의 제목/가수를 3줄 dot 격자로 보여준다.
- * 컨테이너 폭을 재서 왼쪽부터 dot을 채우고, 글자에 해당하는 dot만 강조색으로 칠한다.
+ * 컨테이너 폭을 재서 왼쪽부터 글자 길이만큼만 dot을 그리고, 글자에 해당하는 dot만 강조색으로 칠한다.
  * dot이 한 블록에 150개가 넘어가서, View를 쌓지 않고 색상별 path 2개로 그린다.
  *
  * @param {string}  [text]      dot으로 그릴 문자열
@@ -34,8 +34,12 @@ function DotMatrixText({ text, dotSize, colGap, rowPitch, baseColor, fillColor }
   const columnCount =
     width > 0 ? Math.floor((width + colGap) / colPitch) : 0;
 
-  const { basePath, fillPath } = useMemo(() => {
-    const columns = buildDotColumns(text, columnCount);
+  const { basePath, fillPath, drawWidth } = useMemo(() => {
+    const allColumns = buildDotColumns(text, columnCount);
+    // 글자가 끝나는 열까지만 그린다. 뒤에 남는 빈 열은 버린다
+    let usedCount = allColumns.length;
+    while (usedCount > 0 && allColumns[usedCount - 1] === 0) usedCount -= 1;
+    const columns = allColumns.slice(0, usedCount);
     const radius = dotSize / 2;
     const base = [];
     const fill = [];
@@ -49,16 +53,20 @@ function DotMatrixText({ text, dotSize, colGap, rowPitch, baseColor, fillColor }
       }
     }
 
-    return { basePath: base.join(''), fillPath: fill.join('') };
-  }, [text, columnCount, colPitch, rowPitch, dotSize]);
+    return {
+      basePath: base.join(''),
+      fillPath: fill.join(''),
+      drawWidth: usedCount > 0 ? usedCount * colPitch - colGap : 0,
+    };
+  }, [text, columnCount, colPitch, colGap, rowPitch, dotSize]);
 
   return (
     <View
       style={{ height, alignSelf: 'stretch' }}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
     >
-      {columnCount > 0 ? (
-        <Svg width={width} height={height}>
+      {drawWidth > 0 ? (
+        <Svg width={drawWidth} height={height}>
           <Path d={basePath} fill={baseColor} />
           {fillPath ? <Path d={fillPath} fill={fillColor} /> : null}
         </Svg>

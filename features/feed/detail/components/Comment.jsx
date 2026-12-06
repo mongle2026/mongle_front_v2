@@ -176,7 +176,7 @@ const Comment = ({
             <Button
               variant={BUTTON_VARIANT.PLAIN_WEAK}
               size={BUTTON_SIZE.S}
-              icon="kebab"
+              icon={{ name: 'kebab', variant: 'filled' }}
               onPress={handlePressMenu}
               accessibilityLabel="댓글 메뉴"
             />

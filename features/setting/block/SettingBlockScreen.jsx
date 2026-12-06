@@ -13,6 +13,7 @@ import { resolveMediaUri } from '../../../shared/utils/media';
 import { colors } from '../../../shared/styles/color';
 
 import InfoBanner from '../../../shared/components/content/InfoBanner';
+import { SkeletonList } from '../../../shared/components/feedback/SkeletonPresets';
 import useUserBlock from '../../block/hooks/useUserBlock';
 import useBlockedUsers from '../../block/hooks/useBlockedUsers';
 
@@ -27,6 +28,11 @@ const END_REACHED_THRESHOLD = 0.5;
 const keyExtractor = user => String(user.id);
 
 // 차단한 사람이 없을 때 헤더 아래 남은 영역 가운데에 띄운다
+// 처음 불러오는 동안은 차단한 사람 줄 자리를 보여준다
+const renderListSkeleton = () => (
+  <SkeletonList count={8} itemGap={0} renderItem={() => <ListRow.Skeleton />} />
+);
+
 const renderListEmpty = () => (
   <View style={styles.emptyContainer}>
     <Empty type="recipient" title={EMPTY_TITLE} body={EMPTY_BODY} />
@@ -44,12 +50,20 @@ const SettingBlockScreen = () => {
   const {
     users,
     isLoading,
+    isError,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
+    refetch,
   } = useBlockedUsers({ userId });
 
   const isEmpty = users.length === 0;
+
+  const renderListError = useCallback(() => (
+    <View style={styles.emptyContainer}>
+      <Empty type="error" onButtonPress={() => refetch()} />
+    </View>
+  ), [refetch]);
 
   const handleEndReached = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -98,7 +112,7 @@ const SettingBlockScreen = () => {
         renderItem={renderItem}
         onEndReached={handleEndReached}
         onEndReachedThreshold={END_REACHED_THRESHOLD}
-        ListEmptyComponent={isLoading ? null : renderListEmpty}
+        ListEmptyComponent={isLoading ? renderListSkeleton : isError ? renderListError : renderListEmpty}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
       />

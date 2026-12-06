@@ -21,6 +21,8 @@ const RecipientSelectBottomSheet = ({ onClose, currentUserId }) => {
     keyword,
     userList,
     loading,
+    isError,
+    refetch,
     loadingMore,
     hasNextPage,
     selectedRecipientId,
@@ -56,6 +58,8 @@ const RecipientSelectBottomSheet = ({ onClose, currentUserId }) => {
       keyExtractor={keyExtractor}
       renderItem={renderItem}
       loading={loading}
+      isError={isError}
+      onRetry={refetch}
       loadingMore={loadingMore}
       hasNextPage={hasNextPage}
       onLoadMore={handleLoadMore}

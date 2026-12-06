@@ -17,9 +17,12 @@ const useBlockedUsers = ({ userId }) => {
   const {
     data,
     isPending,
+    isFetching,
+    isError,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
+    refetch,
   } = useInfiniteQuery({
     queryKey: blockKeys.list(userId),
     enabled: isConfigured,
@@ -38,10 +41,13 @@ const useBlockedUsers = ({ userId }) => {
   return {
     users,
     // 첫 페이지를 받기 전에는 빈 화면을 띄우지 않는다
-    isLoading: isConfigured && isPending,
+    isLoading: isConfigured && (isPending || (data === undefined && isFetching)),
+    // 첫 페이지부터 실패해 보여줄 사람이 없을 때
+    isError: isConfigured && isError && data === undefined && !isFetching,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
+    refetch,
   };
 };
 
