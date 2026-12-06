@@ -30,6 +30,8 @@ export function normalizeLetterboxItem(item) {
     createdAt: item.createdAt,
     isRead: Boolean(item.isRead),
     isSent,
+    // 나에게 쓴 편지 (보낸 사람과 받는 사람이 모두 나)
+    isSelf: isSender && isReceiver,
     isSender,
     isReceiver,
     envelope: item.envelope ?? null,

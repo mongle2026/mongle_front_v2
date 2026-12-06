@@ -58,9 +58,9 @@ const letterKeyExtractor = letter => String(letter.letterId);
 const renderLetterSeparator = () => <View style={styles.letterSeparator} />;
 
 // 목록이 다시 그려져도 편지가 그대로면 카드(봉투 SVG)를 다시 그리지 않게 onPress 를 고정한다
-const LetterCard = memo(({ letter, onPressLetter }) => {
+const LetterCard = memo(({ letter, showType, onPressLetter }) => {
   const handlePress = useCallback(() => onPressLetter?.(letter), [letter, onPressLetter]);
-  return <Card letter={letter} onPress={handlePress} />;
+  return <Card letter={letter} showType={showType} onPress={handlePress} />;
 });
 
 // bottomInset: 목록 하단이 FAB에 가려지지 않도록 확보할 여백
@@ -160,9 +160,11 @@ const LetterSection = ({ userId, isSignedIn = true, bottomInset = 0, resetKey = 
     [bottomInset]
   );
 
+  // 받은 / 보낸 / 나에게 쓴 편지 칩은 종류가 섞여 있는 '전체'에서만 보여준다
+  const showsLetterType = activeFilter === LETTER_FILTER.ALL;
   const renderLetter = useCallback(
-    ({ item }) => <LetterCard letter={item} onPressLetter={onPressLetter} />,
-    [onPressLetter]
+    ({ item }) => <LetterCard letter={item} showType={showsLetterType} onPressLetter={onPressLetter} />,
+    [onPressLetter, showsLetterType]
   );
 
   return (
