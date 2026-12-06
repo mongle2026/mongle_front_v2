@@ -2,6 +2,7 @@
   "replaceAttrValues": {
     "#1F2124": "{props.color || '#1F2124'}",
     "#888C91": "{props.color || '#888C91'}",
-    "#505357": "{props.color || '#505357'}"
+    "#505357": "{props.color || '#505357'}",
+    "#3A3D42": "{props.color || '#3A3D42'}"
   }
 }

@@ -9,8 +9,9 @@ import { profileKeys } from '../../api/profileKeys';
 // GET /user/:publicId → { userId, userCode, nickname, hasProfileImage, profileImageUrl, isRestricted, isWithdrawn, hasBlockedMe }
 // isWithdrawn: 프로필 주인이 탈퇴했다
 // hasBlockedMe: 프로필 주인이 나를 차단했다
+// 없는 회원이면 404 를 준다 (탈퇴한 회원은 isWithdrawn 으로 준다)
 const useUserProfile = ({ ownerId }) => {
-  const { data: user } = useQuery({
+  const { data: user, error } = useQuery({
     queryKey: profileKeys.user(ownerId),
     enabled: Boolean(isApiConfigured && hasId(ownerId)),
     queryFn: async () => {
@@ -32,7 +33,7 @@ const useUserProfile = ({ ownerId }) => {
     },
   });
 
-  return { user };
+  return { user, error };
 };
 
 export default useUserProfile;
