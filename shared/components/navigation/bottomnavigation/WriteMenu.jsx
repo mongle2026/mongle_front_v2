@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
     right: 0,
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: gap.S,
+    gap: gap.M,
   },
 
   coachmark: {
