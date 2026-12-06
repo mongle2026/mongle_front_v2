@@ -10,14 +10,14 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { colors } from '../../styles/color';
-import { padding, radius } from '../../styles/token';
+import { gap, padding, radius } from '../../styles/token';
 import { typo } from '../../styles/typo';
 import { FONT, normalizeFont } from '../../styles/fontType';
 import FontFallbackText from '../atomic/FontFallbackText';
 import { renderIcon } from '../icon/Icon';
 
 // Figma 컴포넌트: action/Button (type × size × font × content)
-// content 는 icon prop 이 있으면 Icon, 없으면 Text 다.
+// content 는 icon 만 있으면 Icon, 글자만 있으면 Text, 둘 다 있으면 IconText(아이콘 + 글자) 다.
 // 지난 IconButton · ButtonText 는 Content=Icon, Type=Plain/PlainWeak 로 합쳐졌다.
 export const BUTTON_VARIANT = Object.freeze({
   SOLID: 'Solid',
@@ -85,6 +85,20 @@ const SIZE_STYLES = {
 };
 
 const resolveSize = size => (SIZE_STYLES[size] ? size : S);
+
+/**
+ * Content=IconText: 글자 앞에 아이콘을 둔다.
+ * 높이 · 라운딩 · 글자는 Text 와 같다.
+ * 아이콘 쪽(왼쪽) 여백은 Text 보다 한 단계 작고, 오른쪽은 Text 와 같다.
+ * S 아이콘 16 · 여백 6/8 / M 18 · 8/12 / L 20 · 12/16 / XL 22 · 16/20
+ * 아이콘-글자 간격 4 (XL 만 8)
+ */
+const ICON_TEXT_SIZE_STYLES = {
+  [S]: { iconSize: 16, gap: gap.S, paddingLeft: padding.S, paddingRight: padding.M },
+  [M]: { iconSize: 18, gap: gap.S, paddingLeft: padding.M, paddingRight: padding.L },
+  [L]: { iconSize: 20, gap: gap.S, paddingLeft: padding.L, paddingRight: padding.XL },
+  [XL]: { iconSize: 22, gap: gap.M, paddingLeft: padding.XL, paddingRight: padding.XXL },
+};
 
 /**
  * Content=Icon 크기. 정사각형이고 아이콘을 가운데에 둔다.
@@ -258,7 +272,8 @@ const resolveVariant = variant => {
 export const Button = ({
   children,
 
-  // 'share' · { name, variant } · 완성된 엘리먼트. 있으면 Content=Icon 으로 그린다
+  // 'share' · { name, variant } · 완성된 엘리먼트.
+  // 글자(children) 없이 주면 Content=Icon, 글자와 함께 주면 Content=IconText 로 그린다
   icon,
   // 아이콘 색을 type 색 대신 쓸 때 (사진 위 흰 아이콘 등)
   iconColor,
@@ -283,10 +298,19 @@ export const Button = ({
 }) => {
   const currentVariant = resolveVariant(variant);
   const currentSize = resolveSize(size);
-  const currentFont = resolveFont(currentVariant, currentSize, font);
+  const hasIcon = icon != null;
+  const hasText = children != null && children !== false && children !== '';
+  // Content=Icon (아이콘만) / IconText (아이콘 + 글자) / Text (글자만)
+  const isIconContent = hasIcon && !hasText;
+  const isIconTextContent = hasIcon && hasText;
+
+  // IconText 는 Figma 에 SUIT 만 있다
+  const currentFont = isIconTextContent
+    ? FONT.SUIT
+    : resolveFont(currentVariant, currentSize, font);
 
   const variantStyle = VARIANT_STYLES[currentVariant];
-  const isIconContent = icon != null;
+  const iconTextSizeStyle = ICON_TEXT_SIZE_STYLES[currentSize];
   const iconSizeStyle = ICON_SIZE_STYLES[currentSize];
   const sizeStyle = isIconContent
     ? {
@@ -294,7 +318,16 @@ export const Button = ({
       height: iconSizeStyle.box,
       borderRadius: iconSizeStyle.borderRadius,
     }
-    : SIZE_STYLES[currentSize];
+    : isIconTextContent
+      ? {
+        minHeight: SIZE_STYLES[currentSize].minHeight,
+        borderRadius: SIZE_STYLES[currentSize].borderRadius,
+        paddingLeft: iconTextSizeStyle.paddingLeft,
+        paddingRight: iconTextSizeStyle.paddingRight,
+        flexDirection: 'row',
+        gap: iconTextSizeStyle.gap,
+      }
+      : SIZE_STYLES[currentSize];
 
   const typographyStyle =
     TYPOGRAPHY_STYLES[currentSize][currentFont] ??
@@ -310,6 +343,10 @@ export const Button = ({
 
   // 로딩 중에는 모습은 그대로 두고 누르는 것만 막는다
   const isPressable = !isDisabled && !loading;
+
+  const resolvedIconColor = isDisabled
+    ? colors.fgDisabled
+    : iconColor ?? variantStyle.text.color;
 
   /*
    * variant 전환 크로스페이드.
@@ -343,10 +380,16 @@ export const Button = ({
   // 테두리가 있는 variant(Ghost)도 Figma 처럼 테두리를 안쪽에 그려, 다른 variant 와 크기를 같게 맞춘다
   const borderWidth = variantStyle.container.borderWidth ?? 0;
   const sizeWithBorderStyle = borderWidth > 0 && !isIconContent
-    ? {
-      ...sizeStyle,
-      paddingHorizontal: sizeStyle.paddingHorizontal - borderWidth,
-    }
+    ? isIconTextContent
+      ? {
+        ...sizeStyle,
+        paddingLeft: sizeStyle.paddingLeft - borderWidth,
+        paddingRight: sizeStyle.paddingRight - borderWidth,
+      }
+      : {
+        ...sizeStyle,
+        paddingHorizontal: sizeStyle.paddingHorizontal - borderWidth,
+      }
     : sizeStyle;
 
   return (
@@ -372,6 +415,21 @@ export const Button = ({
       ]}
     >
       {/* 로딩 중에도 글자 자리를 그대로 두어 버튼 크기가 바뀌지 않게 한다 */}
+      {isIconTextContent && (
+        <View
+          pointerEvents="none"
+          style={[
+            { width: iconTextSizeStyle.iconSize, height: iconTextSizeStyle.iconSize },
+            loading && styles.hidden,
+          ]}
+        >
+          {renderIcon(icon, {
+            size: iconTextSizeStyle.iconSize,
+            color: resolvedIconColor,
+          })}
+        </View>
+      )}
+
       {isIconContent ? (
         <View
           pointerEvents="none"
@@ -382,9 +440,7 @@ export const Button = ({
         >
           {renderIcon(icon, {
             size: iconSizeStyle.iconSize,
-            color: isDisabled
-              ? colors.fgDisabled
-              : iconColor ?? variantStyle.text.color,
+            color: resolvedIconColor,
           })}
         </View>
       ) : (
@@ -418,6 +474,11 @@ export const Button = ({
           backdropColor={transitionBackdropColor}
           typographyStyle={typographyStyle}
           textStyle={textStyle}
+          // IconText 는 직전 모습에 아이콘도 직전 type 색으로 같이 그린다
+          icon={isIconTextContent ? icon : null}
+          iconSize={iconTextSizeStyle.iconSize}
+          iconColor={iconColor}
+          contentGap={iconTextSizeStyle.gap}
           onEnd={handleTransitionEnd}
         >
           {transition.from.children}
@@ -436,6 +497,10 @@ const VariantFadeOutLayer = ({
   backdropColor,
   typographyStyle,
   textStyle,
+  icon,
+  iconSize,
+  iconColor,
+  contentGap,
   onEnd,
   children,
 }) => {
@@ -462,9 +527,19 @@ const VariantFadeOutLayer = ({
         fromVariantStyle.container.backgroundColor === 'transparent' && {
           backgroundColor: backdropColor,
         },
+        icon != null && { flexDirection: 'row', gap: contentGap },
         animatedStyle,
       ]}
     >
+      {icon != null && (
+        <View style={{ width: iconSize, height: iconSize }}>
+          {renderIcon(icon, {
+            size: iconSize,
+            color: iconColor ?? fromVariantStyle.text.color,
+          })}
+        </View>
+      )}
+
       <FontFallbackText
         numberOfLines={1}
         style={[typographyStyle, fromVariantStyle.text, textStyle]}

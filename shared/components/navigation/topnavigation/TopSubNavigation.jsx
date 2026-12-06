@@ -11,7 +11,7 @@ import { typo } from '../../../styles/typo';
 import Icon from '../../icon/Icon';
 
 // Figma 컴포넌트: navigation/TopSubNavigation (type icon / text)
-// 아이콘 버튼은 모두 Button Plain · Icon M(36), 아이콘 색 fgNeutralPrimary
+// 아이콘 버튼은 모두 Button Plain · Icon L(44), 아이콘 색 fgNeutralPrimary
 const TopSubNavigation = ({
   type = 'icon',
 
@@ -60,7 +60,7 @@ const TopSubNavigation = ({
           <Button
             variant={BUTTON_VARIANT.PLAIN}
             icon={leftIcon}
-            size={BUTTON_SIZE.M}
+            size={BUTTON_SIZE.L}
             onPress={onPressClose}
             accessibilityLabel={leftAccessibilityLabel}
           />
@@ -99,7 +99,7 @@ const TopSubNavigation = ({
               >
                 <Button
                   variant={BUTTON_VARIANT.PLAIN_WEAK}
-                  size={BUTTON_SIZE.M}
+                  size={BUTTON_SIZE.L}
                   onPress={onPressNext}
                   textStyle={nextTextStyle}
                 >
@@ -121,7 +121,7 @@ const TopSubNavigation = ({
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
             >
-              <Button variant={BUTTON_VARIANT.PLAIN} icon={leftIcon} size={BUTTON_SIZE.M} />
+              <Button variant={BUTTON_VARIANT.PLAIN} icon={leftIcon} size={BUTTON_SIZE.L} />
             </View>
           )}
         </View>
@@ -130,7 +130,7 @@ const TopSubNavigation = ({
           <Button
             variant={BUTTON_VARIANT.PLAIN}
             icon={leftIcon}
-            size={BUTTON_SIZE.M}
+            size={BUTTON_SIZE.L}
             onPress={onPressClose}
             accessibilityLabel={leftAccessibilityLabel}
           />
@@ -139,8 +139,8 @@ const TopSubNavigation = ({
             {showShare && (
               <Button
                 variant={BUTTON_VARIANT.PLAIN}
-                icon={{ name: 'share', variant: 'filled' }}
-                size={BUTTON_SIZE.M}
+                icon="share"
+                size={BUTTON_SIZE.L}
                 onPress={onPressShare}
                 accessibilityLabel="공유하기"
               />
@@ -150,7 +150,7 @@ const TopSubNavigation = ({
               <Button
                 variant={BUTTON_VARIANT.PLAIN}
                 icon="kebab"
-                size={BUTTON_SIZE.M}
+                size={BUTTON_SIZE.L}
                 onPress={onPressMore}
                 accessibilityLabel="더보기"
               />

@@ -12,9 +12,8 @@ import MusicCard from '../../../../shared/components/content/MusicCard';
 
 import { colors } from '../../../../shared/styles/color';
 import { padding } from '../../../../shared/styles/token';
-import { typo } from '../../../../shared/styles/typo';
 
-import LabeledButton from '../../components/LabeledButton';
+import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../../../shared/components/action/Button';
 import BottomBar from '../../components/bottombar/BottomBar';
 import KeyboardGapFill from '../../../../shared/components/layout/KeyboardGapFill';
 import SelectedImageList from './SelectedImageList';
@@ -255,15 +254,14 @@ const RecordEditorBody = ({
           </View>
         ) : (
           <View style={styles.musicContainer}>
-            <LabeledButton
+            <Button
+              variant={BUTTON_VARIANT.WEAK}
+              size={BUTTON_SIZE.M}
               icon={{ name: 'music', variant: 'filled' }}
-              label="음악 선택"
-              typography={typo.suitBodyMedium600}
-              color={colors.fgNeutralSecondary}
-              iconColor={colors.fgNeutralSecondary}
-              backgroundColor={colors.fillNeutralWeak}
               onPress={handleOpenMusicSelect}
-            />
+            >
+              음악 선택
+            </Button>
           </View>
         )}
 

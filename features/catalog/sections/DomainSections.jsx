@@ -36,7 +36,6 @@ import NotificationListItem from '../../notification/components/NotificationList
 import { NOTIFICATION_STATUS, NOTIFICATION_TYPE, REPORT_TARGET_TYPE } from '../../notification/constants';
 
 // write
-import WriteLabeledButton from '../../write/components/LabeledButton';
 import ListRow, { LIST_ROW_TYPE } from '../../../shared/components/content/ListRow';
 import ColorItem from '../../write/components/ColorItem';
 import PatternItem from '../../write/components/PatternItem';
@@ -332,13 +331,6 @@ const WriteSection = () => {
 
   return (
     <CatalogSection title="Write">
-      <Specimen name="LabeledButton (write)" note="icon 은 엘리먼트로 넘긴다 · 기본 / disabled">
-        <View style={styles.row}>
-          <WriteLabeledButton icon={{ name: 'pencil', variant: 'filled' }} label="수정" onPress={noop} />
-          <WriteLabeledButton icon={{ name: 'pencil', variant: 'filled' }} label="수정" disabled />
-        </View>
-      </Specimen>
-
       <Specimen name="ListRow" note="recipient / recipient(나) / music · pressed / button" contentStyle={stretch}>
         <ListRow imageUri={SAMPLE_IMAGE_URI} nickname="동글" userId="dongle" onPress={noop} />
         <ListRow imageUri={SAMPLE_IMAGE_URI} nickname="몽글" userId="mongle" isMe isPressed onPress={noop} />
