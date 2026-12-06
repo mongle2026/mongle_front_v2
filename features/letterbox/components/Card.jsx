@@ -8,6 +8,7 @@ import { gap, padding, radius } from '../../../shared/styles/token';
 import { typo } from '../../../shared/styles/typo';
 import { formatDate } from '../../../shared/utils/dateUtils';
 import CdCover from '../../../shared/components/atomic/CdCover';
+import { StampImage } from '../../../shared/components/content/Stamp';
 import DotMatrixText from './DotMatrixText';
 import Letter, { LETTER_ASPECT_RATIO } from '../../../shared/components/content/Letter';
 import useResolvedEnvelope from '../hooks/useResolvedEnvelope';
@@ -22,6 +23,9 @@ const CARD_LETTER_WIDTH = 112;
 const CARD_LETTER_HEIGHT = CARD_LETTER_WIDTH / LETTER_ASPECT_RATIO;
 const CD_SIZE = 80;
 const ENVELOPE_AREA_WIDTH = 149;
+// 안 읽은 편지는 CD 자리에 우표(44 x 64)가 봉투 뒤로 나와 있다. 봉투 높이 안에서 세로 가운데, 4도 기울임
+const STAMP_WIDTH = 44;
+const STAMP_HEIGHT = 64;
 
 // 카드 높이: 디자인 기준 padding 포함 142. read/unread 모두 동일하게 고정 (가린 편지는 제외)
 const CARD_HEIGHT = 142;
@@ -68,7 +72,7 @@ function Card({ letter = {}, type, showType = true, onPress, style }) {
     isSelf,
   } = letter;
   const music = letter.music ?? {};
-  const { FrontSvg, FlapSvg } = useResolvedEnvelope(letter.envelope);
+  const { FrontSvg, FlapSvg, StampSvg } = useResolvedEnvelope(letter.envelope);
 
   const resolvedType = type ?? (isSent || isRead ? 'read' : 'unread');
   // 받은 / 보낸 / 나에게 쓴 편지 칩
@@ -114,15 +118,15 @@ function Card({ letter = {}, type, showType = true, onPress, style }) {
       </View>
 
       <View style={styles.body}>
-        {/* 봉투 + 뒤로 나온 CD. 가린 편지는 보여주지 않는다. 안 읽은 편지는 앨범 커버 없이 빈 CD.
-            봉투가 다 그려진 뒤(onReady) CD 와 함께 한꺼번에 나타난다 */}
+        {/* 봉투 + 뒤로 나온 CD(읽은 편지 · 보낸 편지) 또는 우표(안 읽은 편지). 가린 편지는 보여주지 않는다.
+            봉투가 다 그려진 뒤(onReady) CD · 우표와 함께 한꺼번에 나타난다 */}
         {!isBlinded && (
           <Animated.View style={[styles.envelopeArea, envelopeFadeStyle]}>
-            <CdCover
-              imageUri={isReadType ? music.artworkUri : undefined}
-              size={CD_SIZE}
-              style={styles.cd}
-            />
+            {isReadType ? (
+              <CdCover imageUri={music.artworkUri} size={CD_SIZE} style={styles.cd} />
+            ) : (
+              <StampImage StampSvg={StampSvg} style={styles.stamp} pointerEvents="none" />
+            )}
             <Letter
               onReady={handleLetterReady}
               type="front"
@@ -237,6 +241,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     right: 0,
+  },
+  // 우표도 봉투 뒤, 영역 오른쪽 끝에 붙는다
+  stamp: {
+    position: 'absolute',
+    top: (CARD_LETTER_HEIGHT - STAMP_HEIGHT) / 2,
+    right: 0,
+    width: STAMP_WIDTH,
+    height: STAMP_HEIGHT,
+    transform: [{ rotate: '4deg' }],
   },
   letter: {
     position: 'absolute',
