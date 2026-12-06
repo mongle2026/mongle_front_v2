@@ -15,8 +15,8 @@ export const profileKeys = {
   follows: (userId, type) => [...profileKeys.followsAll(userId), type],
 
   // 다른 사람 프로필. viewerId: 나, ownerId: 프로필 주인
-  // 사용자 정보 (닉네임 · 아이디 · 프로필 사진)
-  user: ownerId => ['profile', 'user', toIdKey(ownerId)],
+  // 사용자 정보 (닉네임 · 아이디 · 프로필 사진). 나를 차단했는지가 보는 사람마다 달라서 보는 사람도 키에 넣는다
+  user: (viewerId, ownerId) => ['profile', 'user', toIdKey(viewerId), toIdKey(ownerId)],
   // 내가 프로필 주인을 팔로우 중인지
   followStatus: (viewerId, ownerId) => ['profile', 'follow-status', toIdKey(viewerId), toIdKey(ownerId)],
   // 노래 커버 그리드. 팔로우 여부에 따라 보이는 글(팔로워 공개)이 달라서 보는 사람도 키에 넣는다

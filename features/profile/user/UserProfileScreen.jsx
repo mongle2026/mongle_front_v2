@@ -67,8 +67,8 @@ const UserProfileScreen = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { openBlockDialog } = useBlockDialog();
   const { unblockUser, isTargetPending: isBlockPending } = useUserBlock();
-  const { requireLogin } = useLoginDialog();
-  const { user, error: userError } = useUserProfile({ ownerId });
+  const { isSignedIn, requireLogin } = useLoginDialog();
+  const { user, error: userError } = useUserProfile({ viewerId: userId, ownerId });
   const isNotFound = isDeletedContentError(userError);
 
   // 없는 회원의 공유 링크로 들어오면 빈 프로필 대신 안내 Dialog를 띄운다.
@@ -119,12 +119,16 @@ const UserProfileScreen = () => {
   // 팔로우해야 하면 '팔로우'(Solid), 팔로우 중이면 '팔로잉'(Ghost). 피드 ProfileBar 와 같다
   const followVariant = isFollowing ? BUTTON_VARIANT.GHOST : BUTTON_VARIANT.SOLID;
   const followLabel = isFollowing ? '팔로잉' : '팔로우';
-  // 팔로우 상태를 받기 전에는 '팔로우' → '팔로잉'으로 바뀌어 보이지 않게 자리만 잡아 둔다
-  const isFollowStatusLoaded = followStatus != null;
+  // 팔로우 상태를 받기 전에는 '팔로우' → '팔로잉'으로 바뀌어 보이지 않게 자리만 잡아 둔다.
+  // 로그인하지 않았으면 팔로우 상태를 받지 않으므로 바로 '팔로우'를 보여준다
+  const isFollowStatusLoaded = !isSignedIn || followStatus != null;
 
   const handlePressFollow = useCallback(() => {
+    // 팔로우는 로그인해야 할 수 있다
+    if (!requireLogin(LOGIN_DIALOG_DESCRIPTION.FOLLOW)) return;
+
     toggleFollow(ownerId, isFollowing);
-  }, [toggleFollow, ownerId, isFollowing]);
+  }, [requireLogin, toggleFollow, ownerId, isFollowing]);
 
   const handlePressBlock = useCallback(() => {
     setIsMenuOpen(false);
