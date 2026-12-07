@@ -173,12 +173,12 @@ const styles = StyleSheet.create({
 
   title: {
     width: '100%',
-    color: colors.fgNeutralSecondary,
+    color: colors.fgNeutralPrimary,
   },
 
   artist: {
     width: '100%',
-    color: colors.fgNeutralTertiary,
+    color: colors.fgNeutralSecondary,
   },
 
   playButton: {
