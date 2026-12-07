@@ -19,7 +19,6 @@ import useCurrentUser from '../../../shared/hooks/useCurrentUser';
 import { useIsSignedIn } from '../../../shared/auth/useAuthStore';
 import { colors } from '../../../shared/styles/color';
 
-import FeedListState from './components/FeedListState';
 import FeedPostItem from './components/FeedPostItem';
 import FeedPostList from './components/FeedPostList';
 import useFeedActions from '../hooks/useFeedActions';
@@ -340,8 +339,9 @@ const FeedHomeScreen = ({ navigation, route }) => {
   );
 
   // 다 받았는데 글이 없을 때 (추천 · 최신). 로딩 · 오류 화면은 FeedPostList 가 띄운다
+  // 다른 엠티뷰와 같은 글자 스타일을 쓰도록 Empty 로 그린다 (일러스트 없이 제목만)
   const recommendedEmpty = useMemo(
-    () => <FeedListState message="아직 표시할 게시물이 없습니다." />,
+    () => <Empty title="아직 표시할 게시물이 없습니다." />,
     []
   );
 
