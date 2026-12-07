@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   contentText: {
     width: '100%',
     flexWrap: 'wrap',
-    color: colors.fgNeutralSecondary,
+    color: colors.fgNeutralPrimary,
     textAlign: 'justify',
   },
 

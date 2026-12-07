@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   },
   text: {
     width: '100%',
-    color: colors.fgNeutralSecondary,
+    color: colors.fgNeutralPrimary,
   },
   imageButton: {
     width: '100%',

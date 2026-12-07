@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
 
   contentText: {
     flex: 1,
-    color: colors.fgNeutralSecondary,
+    color: colors.fgNeutralPrimary,
   },
 
   image: {

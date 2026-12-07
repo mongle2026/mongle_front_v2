@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     flexWrap: 'wrap',
 
-    color: colors.fgNeutralSecondary,
+    color: colors.fgNeutralPrimary,
     textAlign: 'left',
   },
 
