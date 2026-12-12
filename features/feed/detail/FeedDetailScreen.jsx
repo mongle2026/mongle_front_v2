@@ -729,6 +729,7 @@ const FeedDetailScreen = ({ navigation, route }) => {
           <CommentSection
             comments={comments}
             isLoading={isLoadingComments}
+            isSignedIn={isSignedIn}
             openCommentMenuId={commentMenu?.comment?.commentId ?? null}
             onPressMenu={handleOpenCommentMenu}
             onPressReply={handlePressReply}

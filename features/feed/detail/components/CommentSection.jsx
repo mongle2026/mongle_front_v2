@@ -29,9 +29,14 @@ const COMMENT_LAYOUT_TRANSITION = LinearTransition.duration(240).easing(Easing.o
 const EMPTY_COMMENT_BODY =
   '아직 댓글이 없어요.\n첫 댓글을 남겨 보세요!';
 
+// 로그인하지 않으면 댓글 목록을 불러오지 않는다 (서버도 로그인해야 댓글을 준다)
+const SIGNED_OUT_COMMENT_BODY = '로그인하면 댓글을 확인할 수 있어요.';
+
 const CommentSection = ({
   comments = [],
   isLoading = false,
+  // 로그인하지 않았으면 댓글 대신 로그인 안내 엠티뷰를 보여준다
+  isSignedIn = true,
   openCommentMenuId = null,
   onPressMenu,
   onPressReply,
@@ -93,7 +98,9 @@ const CommentSection = ({
       <ListHeader title="댓글" />
 
       {/* 댓글을 불러오는 동안은 비워 둔다 (본문 스켈레톤만 보여준다) */}
-      {isLoading ? null : comments.length === 0 ? (
+      {!isSignedIn ? (
+        <Empty type="comment" body={SIGNED_OUT_COMMENT_BODY} />
+      ) : isLoading ? null : comments.length === 0 ? (
         <Empty type="comment" body={EMPTY_COMMENT_BODY} />
       ) : (
         comments.map(comment => {
