@@ -249,6 +249,37 @@ const FeedHomeScreen = ({ navigation, route }) => {
     tabSwitchProgress.value = withTiming(1, TAB_SWITCH_TIMING);
   }, [activeTab, tabSwitchDirection, tabSwitchProgress]);
 
+  /*
+   * 상단 네비 접기: 목록을 아래로 내리면 접히고 위로 올리면 펴진다 (FeedPostList 가 navCollapse 를 바꾼다).
+   * 높이를 줄이면서 위로 밀어 올려, 목록이 접힌 만큼 위로 넓어진다. 상태 표시줄 영역은 그대로 둔다
+   */
+  const navCollapse = useSharedValue(0);
+  const navHeight = useSharedValue(0);
+
+  // 네비 원래 높이. 접히는 동안 안쪽 뷰가 같이 줄어 작은 값이 다시 들어올 수 있어서 가장 큰 값만 쓴다.
+  // (작은 값이 들어오면 펼 높이가 줄어들어, 접히기만 하고 다시 안 펴진다)
+  const handleNavLayout = useCallback(
+    event => {
+      const nextHeight = event.nativeEvent.layout.height;
+      if (nextHeight > navHeight.value) navHeight.value = nextHeight;
+    },
+    [navHeight]
+  );
+
+  // 탭을 바꾸면 새 목록 위치와 상관없이 네비를 펴 둔다
+  useEffect(() => {
+    navCollapse.value = withTiming(0, TAB_SWITCH_TIMING);
+  }, [activeTab, navCollapse]);
+
+  const navContainerStyle = useAnimatedStyle(() =>
+    navHeight.value > 0 ? { height: navHeight.value - navCollapse.value } : {}
+  );
+
+  const navContentStyle = useAnimatedStyle(() => ({
+    opacity: navHeight.value > 0 ? 1 - navCollapse.value / navHeight.value : 1,
+    transform: [{ translateY: -navCollapse.value }],
+  }));
+
   const tabSwitchStyle = useAnimatedStyle(() => ({
     opacity: tabSwitchProgress.value,
     transform: [
@@ -367,13 +398,17 @@ const FeedHomeScreen = ({ navigation, route }) => {
   return (
     <View style={styles.screen}>
       <SafeAreaView edges={['top']} style={styles.topSafeArea}>
-        <TopNavigation
-          tabs={FEED_TOP_NAVIGATION_TABS}
-          activeTab={activeTab}
-          onChangeTab={handleChangeTab}
-          onPressButton={handlePressBell}
-          showDot={hasUnreadNotification}
-        />
+        <Animated.View style={[styles.navContainer, navContainerStyle]}>
+          <Animated.View onLayout={handleNavLayout} style={[styles.navContent, navContentStyle]}>
+            <TopNavigation
+              tabs={FEED_TOP_NAVIGATION_TABS}
+              activeTab={activeTab}
+              onChangeTab={handleChangeTab}
+              onPressButton={handlePressBell}
+              showDot={hasUnreadNotification}
+            />
+          </Animated.View>
+        </Animated.View>
       </SafeAreaView>
 
       <Animated.View style={[styles.listTransition, tabSwitchStyle]}>
@@ -392,6 +427,8 @@ const FeedHomeScreen = ({ navigation, route }) => {
           onLayout={handleListLayout}
           onVisibleFeedChange={handleVisibleFeedChange}
           onBeforeRefresh={resetPlayback}
+          navCollapse={navCollapse}
+          navCollapseRange={navHeight}
         />
 
         {hasOpenedLatest && (
@@ -410,6 +447,8 @@ const FeedHomeScreen = ({ navigation, route }) => {
             onLayout={handleListLayout}
             onVisibleFeedChange={handleVisibleFeedChange}
             onBeforeRefresh={resetPlayback}
+            navCollapse={navCollapse}
+            navCollapseRange={navHeight}
           />
         )}
 
@@ -429,6 +468,8 @@ const FeedHomeScreen = ({ navigation, route }) => {
             onLayout={handleListLayout}
             onVisibleFeedChange={handleVisibleFeedChange}
             onBeforeRefresh={resetPlayback}
+            navCollapse={navCollapse}
+            navCollapseRange={navHeight}
           />
         )}
 
@@ -459,6 +500,14 @@ const styles = StyleSheet.create({
     width: '100%',
     zIndex: 10,
     backgroundColor: colors.bgBase,
+  },
+  // 접히는 동안 높이를 줄여 아래로 넘친 부분을 잘라낸다
+  navContainer: {
+    overflow: 'hidden',
+  },
+  // 바깥 높이가 줄어도 안쪽은 원래 높이를 지킨다 (넘친 부분은 navContainer 가 잘라낸다)
+  navContent: {
+    flexShrink: 0,
   },
   listTransition: {
     flex: 1,
