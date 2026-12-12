@@ -1,5 +1,5 @@
 import React, { memo, useCallback } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -10,11 +10,12 @@ import * as Haptics from 'expo-haptics';
 
 import Profile from '../../../shared/components/content/profile/Profile';
 import { USERNAME_TAG_VARIANT } from '../../../shared/components/content/profile/UsernameTag';
-import { BUTTON_VARIANT, Button } from '../../../shared/components/action/Button';
+import { BUTTON_SIZE, BUTTON_VARIANT, Button } from '../../../shared/components/action/Button';
 import { Divider } from '../../../shared/components/atomic/Divider';
 
 import { colors } from '../../../shared/styles/color';
 import { gap, padding } from '../../../shared/styles/token';
+import { typo } from '../../../shared/styles/typo';
 
 /*
  * 팔로우 버튼 인터랙션
@@ -39,15 +40,25 @@ const playHaptic = isFollow => {
 const ProfileBar = ({
   imageUri,
   username,
+  // 오른쪽 버튼(팔로우 · 케밥) 앞에 붙는 작성 시간 (이미 포맷된 문자열)
+  dateText,
   font = 'kyobo',
   // 팔로우한 사람이면 username 태그는 Solid, 팔로우 버튼은 '팔로잉'(Ghost)
   isFollowing = false,
 
   showFollowButton = true,
   followDisabled = false,
+  // 팔로우 버튼 오른쪽 케밥(더보기) 버튼
+  showMenuButton = false,
+  // 프로필 줄 아래 구분선
+  showDivider = true,
 
   onPressProfile,
   onPressFollow,
+  onPressMenu,
+  // 바깥 여백(좌우) · 안쪽 줄 여백(위)을 화면마다 덮어쓸 때
+  style,
+  contentStyle,
 }) => {
   const profileVariant = isFollowing ? USERNAME_TAG_VARIANT.SOLID : USERNAME_TAG_VARIANT.GHOST;
   const followVariant = isFollowing ? BUTTON_VARIANT.GHOST : BUTTON_VARIANT.SOLID;
@@ -76,15 +87,24 @@ const ProfileBar = ({
   );
 
   return (
-    <View style={styles.profileBar}>
-      <View style={styles.container}>
-        <Profile
-          imageUri={imageUri}
-          username={username}
-          font={font}
-          variant={profileVariant}
-          onPress={onPressProfile}
-        />
+    <View style={[styles.profileBar, style]}>
+      <View style={[styles.container, contentStyle]}>
+        <View style={styles.profileArea}>
+          <Profile
+            imageUri={imageUri}
+            username={username}
+            font={font}
+            variant={profileVariant}
+            onPress={onPressProfile}
+          />
+        </View>
+
+        <View style={styles.actions}>
+        {dateText ? (
+          <Text numberOfLines={1} style={styles.date}>
+            {dateText}
+          </Text>
+        ) : null}
 
         {showFollowButton && (
           <Animated.View style={[styles.followButton, followButtonStyle]}>
@@ -102,11 +122,24 @@ const ProfileBar = ({
             </Button>
           </Animated.View>
         )}
+
+        {showMenuButton && (
+          <Button
+            variant={BUTTON_VARIANT.PLAIN_WEAK}
+            size={BUTTON_SIZE.S}
+            icon={{ name: 'kebab', variant: 'filled' }}
+            onPress={onPressMenu}
+            accessibilityLabel="피드 메뉴"
+          />
+        )}
+        </View>
       </View>
 
-      <View style={styles.dividerArea}>
-        <Divider />
-      </View>
+      {showDivider ? (
+        <View style={styles.dividerArea}>
+          <Divider />
+        </View>
+      ) : null}
     </View>
   );
 };
@@ -130,6 +163,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+
+  profileArea: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: gap.M,
+  },
+
+  date: {
+    ...typo.suitCaptionMedium600,
+    flexShrink: 1,
+    color: colors.fgNeutralQuaternary,
+  },
+
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: gap.M,
+    flexShrink: 0,
   },
 
   followButton: {

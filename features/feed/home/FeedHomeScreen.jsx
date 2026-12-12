@@ -114,11 +114,9 @@ const FeedHomeScreen = ({ navigation, route }) => {
   });
 
   const {
-    postCardHeight,
-    snapInterval,
+    skeletonHeight,
     paddingTop,
     paddingBottom,
-    getItemLayout,
     handleListLayout,
   } = useFeedListLayout();
 
@@ -263,10 +261,6 @@ const FeedHomeScreen = ({ navigation, route }) => {
     [pendingTargetUserIds, playingFeedId]
   );
 
-  // 카드마다 새 객체를 넘기면 FeedPostItem memo가 깨져서
-  // 재생 중인 카드가 바뀔 때마다 보이는 카드 전부가 다시 그려진다
-  const cardStyle = useMemo(() => ({ height: postCardHeight }), [postCardHeight]);
-
   const handlePressPost = useCallback(
     item => {
       const feedId = item?.feedId;
@@ -310,7 +304,6 @@ const FeedHomeScreen = ({ navigation, route }) => {
         <FeedPostItem
           item={item}
           userId={userId}
-          cardStyle={cardStyle}
           followDisabled={pendingTargetUserIds.has(targetUserId)}
           isMusicPlaying={isMusicPlaying}
           onPressPost={handlePressPost}
@@ -324,7 +317,6 @@ const FeedHomeScreen = ({ navigation, route }) => {
       );
     },
     [
-      cardStyle,
       handlePressBookmark,
       handlePressComment,
       handlePressFollow,
@@ -373,6 +365,7 @@ const FeedHomeScreen = ({ navigation, route }) => {
           onChangeTab={handleChangeTab}
           onPressButton={handlePressBell}
           showDot={hasUnreadNotification}
+          style={styles.topNavigation}
         />
       </SafeAreaView>
 
@@ -385,8 +378,7 @@ const FeedHomeScreen = ({ navigation, route }) => {
           emptyComponent={recommendedEmpty}
           renderItem={renderPost}
           extraData={feedExtraData}
-          getItemLayout={getItemLayout}
-          snapInterval={snapInterval}
+          skeletonHeight={skeletonHeight}
           paddingTop={paddingTop}
           paddingBottom={paddingBottom}
           onLayout={handleListLayout}
@@ -403,8 +395,7 @@ const FeedHomeScreen = ({ navigation, route }) => {
             emptyComponent={recommendedEmpty}
             renderItem={renderPost}
             extraData={feedExtraData}
-            getItemLayout={getItemLayout}
-            snapInterval={snapInterval}
+            skeletonHeight={skeletonHeight}
             paddingTop={paddingTop}
             paddingBottom={paddingBottom}
             onLayout={handleListLayout}
@@ -422,8 +413,7 @@ const FeedHomeScreen = ({ navigation, route }) => {
             emptyComponent={followingEmpty}
             renderItem={renderPost}
             extraData={feedExtraData}
-            getItemLayout={getItemLayout}
-            snapInterval={snapInterval}
+            skeletonHeight={skeletonHeight}
             paddingTop={paddingTop}
             paddingBottom={paddingBottom}
             onLayout={handleListLayout}
@@ -453,12 +443,16 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     position: 'relative',
-    backgroundColor: colors.bgBase,
+    backgroundColor: colors.bgSurface,
   },
   topSafeArea: {
     width: '100%',
     zIndex: 10,
-    backgroundColor: colors.bgBase,
+    backgroundColor: colors.bgSurface,
+  },
+  // 공용 TopNavigation 은 bgBase 라서 피드 홈에서만 흰색으로 덮는다
+  topNavigation: {
+    backgroundColor: colors.bgSurface,
   },
   listTransition: {
     flex: 1,
@@ -467,7 +461,7 @@ const styles = StyleSheet.create({
   loginEmpty: {
     ...StyleSheet.absoluteFill,
     justifyContent: 'center',
-    backgroundColor: colors.bgBase,
+    backgroundColor: colors.bgSurface,
   },
 });
 

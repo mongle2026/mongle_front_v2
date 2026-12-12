@@ -42,6 +42,8 @@ const ActionBar = ({
 
   likeDisabled = false,
 
+  // 날짜를 다른 곳(예: 프로필 옆)에 보여줄 때 끈다. 버튼은 그대로 오른쪽에 남는다
+  showDate = true,
   showCommentButton = true,
   showLikeButton = true,
   showBookmarkButton = true,
@@ -68,13 +70,17 @@ const ActionBar = ({
 
   return (
     <View style={[styles.container, style]}>
-      <Text
-        numberOfLines={1}
-        ellipsizeMode="tail"
-        style={styles.date}
-      >
-        {formattedDate}
-      </Text>
+      {showDate ? (
+        <Text
+          numberOfLines={1}
+          ellipsizeMode="tail"
+          style={styles.date}
+        >
+          {formattedDate}
+        </Text>
+      ) : (
+        <View style={styles.spacer} />
+      )}
 
       <View style={styles.actions}>
         {showCommentButton && (
@@ -155,6 +161,10 @@ const styles = StyleSheet.create({
 
     color: colors.fgNeutralQuaternary,
     textAlign: 'justify',
+  },
+
+  spacer: {
+    flex: 1,
   },
 
   actions: {

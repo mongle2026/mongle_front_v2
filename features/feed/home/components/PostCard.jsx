@@ -1,6 +1,11 @@
-import React, { memo, useCallback, useState } from 'react';
+import React, { memo, useCallback, useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import Animated, {
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import ProfileBar from '../../components/ProfileBar';
 import ActionBar from '../../../../shared/components/content/ActionBar';
@@ -9,11 +14,33 @@ import MusicCard from '../../../../shared/components/content/MusicCard';
 import { WriteImg, WRITE_IMG_EFFECT } from '../../../../shared/components/atomic/WriteImg';
 import FontFallbackText from '../../../../shared/components/atomic/FontFallbackText';
 import usePressAnimation from '../../../../shared/hooks/usePressAnimation';
+import useArtworkColor from '../../../../shared/hooks/useArtworkColor';
 import { colors } from '../../../../shared/styles/color';
 import { getImageKey } from '../../../../shared/utils/media';
+import { formatRelativeDate } from '../../../../shared/utils/dateUtils';
 import { gap, padding, radius } from '../../../../shared/styles/token';
 import { FONT, getBodyFontStyle, normalizeFont } from '../../../../shared/styles/fontType';
 import Skeleton from '../../../../shared/components/feedback/Skeleton';
+
+// 앨범 커버 색이 뽑히면 기본 회색에서 이 시간 동안 스며들듯 바뀐다
+const ARTWORK_COLOR_TIMING = { duration: 400 };
+
+// '#rrggbb' 또는 '#rrggbbaa' 반투명 색을 아래 색 위에 겹쳤을 때 실제로 보이는 불투명 색
+const flattenColor = (topHex, bottomHex) => {
+  const parse = hex => {
+    const value = hex.replace('#', '');
+    return [0, 2, 4, 6].map(i => (i < value.length ? parseInt(value.slice(i, i + 2), 16) : 255));
+  };
+  const [tr, tg, tb, ta] = parse(topHex);
+  const [br, bg, bb] = parse(bottomHex);
+  const alpha = ta / 255;
+  const mix = (top, bottom) => Math.round(top * alpha + bottom * (1 - alpha));
+  return `rgb(${mix(tr, br)}, ${mix(tg, bg)}, ${mix(tb, bb)})`;
+};
+
+// 반투명한 fillNeutralWeak 를 그대로 앨범색과 섞으면 중간에 진한 남색이 비쳐 어두워졌다 밝아진다(깜빡임).
+// 흰 카드 위에서 보이는 색과 같은 불투명 회색에서 시작해, 밝기가 곧게 바뀌도록 한다
+const MUSIC_CARD_BASE_COLOR = flattenColor(colors.fillNeutralWeak, colors.bgSurface);
 
 const TEXT_LINES_WITH_IMAGES = 8;
 const TEXT_LINES_WITHOUT_IMAGES = 13;
@@ -30,14 +57,29 @@ const PostCard = ({
 }) => {
   const { animatedStyle, pressHandlers } = usePressAnimation({ onPress });
 
-  // textViewport가 실제로 차지하는 높이를 측정해서, 남는 공간이 있으면
-  // 고정 줄 수(TEXT_LINES_*)보다 더 많은 줄을 보여주기 위한 값
-  const [textViewportHeight, setTextViewportHeight] = useState(0);
+  // 앨범 커버에서 뽑은 색을 음악 카드 배경에 깐다. 뽑기 전 · 실패하면 기본 회색
+  const artworkColor = useArtworkColor(musicProps?.imageSource?.uri);
 
-  const handleTextViewportLayout = useCallback(event => {
-    const nextHeight = Math.round(event.nativeEvent.layout.height);
-    setTextViewportHeight(currentHeight => (currentHeight === nextHeight ? currentHeight : nextHeight));
-  }, []);
+  // 회색 → 뽑힌 색으로 천천히 넘어간다. 이미 뽑아 둔 색이면(다시 그릴 때) 처음부터 그 색으로 시작한다
+  const artworkColorProgress = useSharedValue(artworkColor ? 1 : 0);
+  const artworkTargetColor = useSharedValue(artworkColor ?? MUSIC_CARD_BASE_COLOR);
+
+  useEffect(() => {
+    if (!artworkColor) {
+      artworkColorProgress.value = 0;
+      return;
+    }
+    artworkTargetColor.value = artworkColor;
+    artworkColorProgress.value = withTiming(1, ARTWORK_COLOR_TIMING);
+  }, [artworkColor, artworkColorProgress, artworkTargetColor]);
+
+  const musicBackgroundStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(
+      artworkColorProgress.value,
+      [0, 1],
+      [MUSIC_CARD_BASE_COLOR, artworkTargetColor.value],
+    ),
+  }));
 
   const hasContent =
     typeof content === 'string' && content.trim().length > 0;
@@ -51,18 +93,10 @@ const PostCard = ({
   const contentFontStyle =
     getBodyFontStyle(normalizedFont);
 
-  const fallbackNumberOfLines = hasImages
+  // 카드는 내용 높이에 맞춘다(hug). 본문은 최대 줄 수까지만 보여준다
+  const textNumberOfLines = hasImages
     ? TEXT_LINES_WITH_IMAGES
     : TEXT_LINES_WITHOUT_IMAGES;
-
-  // textViewport 높이가 측정되면 그 공간에 실제로 들어가는 줄 수를 계산해서
-  // 여백이 남는 카드는 고정값보다 더 많은 텍스트를 보여준다.
-  const lineHeight = contentFontStyle.lineHeight || 1;
-  const measuredNumberOfLines = textViewportHeight > 0
-    ? Math.floor(textViewportHeight / lineHeight)
-    : 0;
-
-  const textNumberOfLines = Math.max(fallbackNumberOfLines, measuredNumberOfLines);
 
   // iOS는 numberOfLines의 마지막 줄이 빈 줄이거나 문단 끝에서 끝나면 말줄임표 대신
   // 아래 문단을 끌어오거나 '…' 없이 잘라버린다. 숨긴 Text로 전체 줄을 측정해서,
@@ -107,14 +141,14 @@ const PostCard = ({
         MusicCard는 재생 버튼을 제외한 영역에 카드와 같은 press 핸들러를 연결합니다.
       */}
       <ProfileBar
+        showMenuButton
+        showDivider={false}
+        style={styles.profileBar}
+        contentStyle={styles.profileBarContent}
         {...profileProps}
+        showFollowButton={false}
+        dateText={actionProps?.createdAt ? formatRelativeDate(actionProps.createdAt) : ''}
         font={normalizedFont}
-      />
-
-      <MusicCard
-        {...musicProps}
-        font={normalizedFont}
-        {...pressHandlers}
       />
 
       <Pressable
@@ -123,7 +157,7 @@ const PostCard = ({
       >
         <View style={styles.contentArea}>
           <View style={styles.textContainer}>
-            <View style={styles.textViewport} onLayout={handleTextViewportLayout}>
+            <View style={styles.textViewport}>
               {shouldMeasureContent && (
                 <FontFallbackText
                   aria-hidden
@@ -172,8 +206,20 @@ const PostCard = ({
         </View>
       </Pressable>
 
+      <Animated.View style={[styles.musicCard, musicBackgroundStyle]}>
+        <MusicCard
+          {...musicProps}
+          font={normalizedFont}
+          inset={false}
+          style={styles.musicCardContent}
+          {...pressHandlers}
+        />
+      </Animated.View>
+
       <ActionBar
         {...actionProps}
+        showDate={false}
+        style={styles.actionBar}
         font={normalizedFont}
       />
     </Animated.View>
@@ -197,8 +243,43 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgSurface,
   },
 
+  // 카드 안쪽 여백은 모두 L 로 맞춘다 (맨 위만 XXL)
+  profileBar: {
+    paddingHorizontal: padding.L,
+  },
+
+  // 위 카드 · 디바이더와 떨어져 보이도록 카드 맨 위만 한 단계 크게 둔다
+  profileBarContent: {
+    paddingTop: padding.XXL,
+  },
+
+  actionBar: {
+    paddingVertical: padding.L,
+    paddingLeft: padding.L,
+    paddingRight: padding.L,
+  },
+
+  // 본문 아래 음악 카드를 회색 면으로 감싸 본문 · 버튼 줄과 구분한다. 카드 좌우 안쪽 여백(L)에 맞춰 들여 둔다
+  musicCard: {
+    width: 'auto',
+    alignSelf: 'stretch',
+    marginTop: gap.M,
+    marginHorizontal: padding.L,
+    borderRadius: radius.M,
+    overflow: 'hidden',
+  },
+
+  // 배경은 바깥(musicCard)이 그리므로 투명하게 둔다.
+  // inset 을 끄고 사방 여백을 L 로 직접 준다. MusicCard 의 inset=false 가 paddingRight: 0 을 주는데,
+  // RN 은 padding 묶음보다 개별 값을 먼저 쓰므로 하나씩 적는다
+  musicCardContent: {
+    paddingVertical: padding.L,
+    paddingLeft: padding.L,
+    paddingRight: padding.L,
+    backgroundColor: 'transparent',
+  },
+
   pressArea: {
-    flex: 1,
     width: '100%',
     minWidth: 0,
     maxWidth: '100%',
@@ -206,7 +287,6 @@ const styles = StyleSheet.create({
   },
 
   contentArea: {
-    flex: 1,
     width: '100%',
     minWidth: 0,
     maxWidth: '100%',
@@ -214,13 +294,12 @@ const styles = StyleSheet.create({
   },
 
   textContainer: {
-    flex: 1,
     width: '100%',
     minWidth: 0,
     maxWidth: '100%',
     alignSelf: 'stretch',
 
-    paddingVertical: padding.M,
+    paddingVertical: padding.L,
     paddingHorizontal: padding.L,
 
     flexDirection: 'row',
@@ -263,7 +342,7 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     alignSelf: 'stretch',
 
-    paddingVertical: padding.XS,
+    paddingVertical: padding.L,
     paddingHorizontal: padding.L,
 
     flexDirection: 'row',
@@ -288,7 +367,7 @@ const SKELETON_COVER_SIZE = 72;
  * 이 카드를 불러오는 동안 같은 자리에 두는 스켈레톤. 프로필 줄 · 음악 줄 · 본문을 같은 위치에 둔다 (팔로우 버튼 · 아래 버튼 줄은 그리지 않는다).
  * 빛이 지나가는 박자는 바깥 Skeleton.Group 이 맞춘다.
  *
- * @param {number} height 카드 높이 (useFeedListLayout 의 postCardHeight)
+ * @param {number} height 카드 높이 (useFeedListLayout 의 skeletonHeight)
  */
 const PostCardSkeleton = memo(({ height }) => (
   <View style={[skeletonStyles.card, { height }]}>
@@ -324,7 +403,7 @@ const skeletonStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: gap.M,
-    paddingTop: padding.L,
+    paddingTop: padding.XXL,
     paddingHorizontal: padding.L,
   },
   music: {
@@ -332,7 +411,7 @@ const skeletonStyles = StyleSheet.create({
     alignItems: 'center',
     gap: gap.M,
     marginTop: gap.M,
-    paddingVertical: padding.M,
+    paddingVertical: padding.L,
     paddingHorizontal: padding.L,
   },
   musicText: {
@@ -341,7 +420,7 @@ const skeletonStyles = StyleSheet.create({
   },
   body: {
     flex: 1,
-    paddingVertical: padding.M,
+    paddingVertical: padding.L,
     paddingHorizontal: padding.L,
   },
 });
