@@ -20,9 +20,11 @@ import { useIsSignedIn } from '../../../shared/auth/useAuthStore';
 import { colors } from '../../../shared/styles/color';
 
 import FeedPostItem from './components/FeedPostItem';
+import FeedCardMenuOverlay from './components/FeedCardMenuOverlay';
 import FeedPostList from './components/FeedPostList';
 import useFeedActions from '../hooks/useFeedActions';
 import useFeedHome from './hooks/useFeedHome';
+import useFeedCardMenu from './hooks/useFeedCardMenu';
 import useFeedListLayout from './hooks/useFeedListLayout';
 import useNotificationDeniedToast from './hooks/useNotificationDeniedToast';
 import useBrowseNotificationPermission from './hooks/useBrowseNotificationPermission';
@@ -86,6 +88,18 @@ const FeedHomeScreen = ({ navigation, route }) => {
     handlePressLike,
     handlePressBookmark,
   } = useFeedActions({ userId });
+
+  // 카드 케밥 메뉴 (피드 상세 더보기 메뉴와 같은 항목)
+  const {
+    menu: cardMenu,
+    openMenu: handlePressMenu,
+    closeMenu: closeCardMenu,
+    isDeletingFeed,
+    handlePressEdit,
+    handlePressDelete,
+    handlePressReport,
+    handlePressBlock,
+  } = useFeedCardMenu({ navigation, userId });
 
   const isFocused = useIsFocused();
   const isCoachmarkRestored = useFeedCoachmarkStore(state => state.isRestored);
@@ -307,6 +321,7 @@ const FeedHomeScreen = ({ navigation, route }) => {
           onPressComment={handlePressComment}
           onPressLike={handlePressLike}
           onPressBookmark={handlePressBookmark}
+          onPressMenu={handlePressMenu}
           onPressMusicPlayback={handlePressMusicPlayback}
         />
       );
@@ -315,6 +330,7 @@ const FeedHomeScreen = ({ navigation, route }) => {
       handlePressBookmark,
       handlePressComment,
       handlePressLike,
+      handlePressMenu,
       handlePressMusicPlayback,
       handlePressPost,
       handlePressProfile,
@@ -428,6 +444,20 @@ const FeedHomeScreen = ({ navigation, route }) => {
         )}
       </Animated.View>
 
+      {cardMenu && (
+        <FeedCardMenuOverlay
+          // 다른 카드의 메뉴를 열면 위치를 처음부터 다시 잰다
+          key={String(cardMenu.feed.feedId)}
+          menu={cardMenu}
+          bottomInset={fabHeight}
+          onClose={closeCardMenu}
+          onPressEdit={handlePressEdit}
+          onPressDelete={handlePressDelete}
+          deleteDisabled={isDeletingFeed}
+          onPressReport={handlePressReport}
+          onPressBlock={handlePressBlock}
+        />
+      )}
     </View>
   );
 };

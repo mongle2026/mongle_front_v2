@@ -1,14 +1,9 @@
-import apiClient, { getApiErrorDetail, isApiConfigured } from '../../../../shared/api/client';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { isApiConfigured } from '../../../../shared/api/client';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import {
-  feedDetailKeys,
-  feedHomeKeys,
-  findFeedItemInHomeCache,
-  removeFeedItem,
-} from '../../api/feedCache';
+import { feedDetailKeys, findFeedItemInHomeCache } from '../../api/feedCache';
 import { fetchFeedDetail } from '../../api/fetchFeedDetail';
-import { archiveKeys } from '../../../archive/api/archiveKeys';
+import useDeleteFeed from '../../hooks/useDeleteFeed';
 import { hasId } from '../../../../shared/utils/id';
 
 const DETAIL_STALE_TIME = 2 * 60 * 1000;
@@ -43,32 +38,10 @@ export default function useFeedDetail({ feedId, userId, onDeleteSuccess, onDelet
     gcTime: DETAIL_GC_TIME,
   });
 
-  const deleteFeedMutation = useMutation({
-    mutationFn: async () => {
-      const response = await apiClient.delete(`/feed/${feedId}`);
-
-      return response.data;
-    },
-
-    onSuccess: () => {
-      queryClient.setQueriesData(
-        { queryKey: feedHomeKeys.user(userId) },
-        currentData => removeFeedItem(currentData, feedId),
-      );
-
-      queryClient.removeQueries({ queryKey: detailQueryKey });
-      queryClient.invalidateQueries({ queryKey: archiveKeys.all });
-      onDeleteSuccess?.();
-    },
-
-    onError: mutationError => {
-      console.warn(
-        '피드 삭제에 실패했습니다.',
-        getApiErrorDetail(mutationError),
-      );
-
-      onDeleteError?.(mutationError);
-    },
+  const { deleteFeed: deleteFeedById, isDeletingFeed } = useDeleteFeed({
+    userId,
+    onSuccess: onDeleteSuccess,
+    onError: onDeleteError,
   });
 
   // 실패 후 다시 시도하는 동안에도 스켈레톤을 보여준다
@@ -80,7 +53,7 @@ export default function useFeedDetail({ feedId, userId, onDeleteSuccess, onDelet
     isLoading,
     error,
     refetch,
-    deleteFeed: deleteFeedMutation.mutate,
-    isDeletingFeed: deleteFeedMutation.isPending,
+    deleteFeed: () => deleteFeedById(feedId),
+    isDeletingFeed,
   };
 }

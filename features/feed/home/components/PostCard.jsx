@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useState } from 'react';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   interpolateColor,
@@ -95,6 +95,17 @@ const PostCard = ({
 
   const dateText = actionProps?.createdAt ? formatRelativeDate(actionProps.createdAt) : '';
 
+  // 메뉴는 목록 밖에 띄우므로, 케밥 버튼의 화면 위치를 재는 함수를 함께 넘긴다
+  const menuAnchorRef = useRef(null);
+  const onPressMenu = profileProps?.onPressMenu;
+  const handlePressMenu = useCallback(() => {
+    onPressMenu?.(callback => {
+      menuAnchorRef.current?.measureInWindow((x, y, width, height) => {
+        callback({ x, y, width, height });
+      });
+    });
+  }, [onPressMenu]);
+
   const contentFontStyle =
     getBodyFontStyle(normalizedFont);
 
@@ -164,13 +175,16 @@ const PostCard = ({
             </Text>
           ) : null}
 
-          <Button
-            variant={BUTTON_VARIANT.PLAIN_WEAK}
-            size={BUTTON_SIZE.S}
-            icon={{ name: 'kebab', variant: 'filled' }}
-            onPress={profileProps?.onPressMenu}
-            accessibilityLabel="피드 메뉴"
-          />
+          {/* 위치를 재는 View 라 collapsable={false} 를 유지한다 (Android 에서 View 가 합쳐지면 측정이 안 됨) */}
+          <View ref={menuAnchorRef} collapsable={false}>
+            <Button
+              variant={BUTTON_VARIANT.PLAIN_WEAK}
+              size={BUTTON_SIZE.S}
+              icon={{ name: 'kebab', variant: 'filled' }}
+              onPress={handlePressMenu}
+              accessibilityLabel="피드 메뉴"
+            />
+          </View>
         </View>
       </View>
 

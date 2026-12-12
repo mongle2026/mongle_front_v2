@@ -17,6 +17,7 @@ const FeedPostItem = ({
   onPressComment,
   onPressLike,
   onPressBookmark,
+  onPressMenu,
   onPressMusicPlayback,
 }) => {
   const feedId = item?.feedId;
@@ -59,6 +60,11 @@ const FeedPostItem = ({
     onPressBookmark?.(item);
   }, [item, onPressBookmark]);
 
+  // measureAnchor: 케밥 버튼의 화면 위치를 재는 함수 (PostCard 가 넘긴다)
+  const handleMenu = useCallback(measureAnchor => {
+    onPressMenu?.(item, measureAnchor);
+  }, [item, onPressMenu]);
+
   const handleMusicPlayback = useCallback(() => {
     if (!musicPreviewUri) return;
 
@@ -91,6 +97,7 @@ const FeedPostItem = ({
         isFollowing,
         // 내 글이면 프로필로 이동하지 않는다
         onPressProfile: isMine ? undefined : handleProfile,
+        onPressMenu: handleMenu,
       }}
       musicProps={{
         imageSource: musicImageSource,
