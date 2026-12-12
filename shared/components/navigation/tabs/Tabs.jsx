@@ -1,5 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import { TabSwipeBlocker } from '../tabswipe/TabSwipeArea';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   Easing,
@@ -149,44 +151,47 @@ const Tabs = ({
       />
 
       {/* 탭이 화면 너비를 넘으면 가로 스크롤 */}
-      <ScrollView
-        ref={scrollViewRef}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.scroll}
-        contentContainerStyle={styles.itemContainer}
-        onLayout={(e) => {
-          scrollRef.current.layoutWidth = e.nativeEvent.layout.width;
-          updateRightFade();
-        }}
-        onContentSizeChange={(width) => {
-          scrollRef.current.contentWidth = width;
-          updateRightFade();
-        }}
-        onScroll={(e) => {
-          scrollRef.current.x = e.nativeEvent.contentOffset.x;
-          updateRightFade();
-        }}
-        scrollEventThrottle={16}
-      >
-        {/* 활성 칩 배경. 탭 글자 뒤에 깔리도록 먼저 그린다 */}
-        <Animated.View
-          pointerEvents="none"
-          style={[styles.activeChip, activeChipStyle]}
-        />
-
-        {tabs.map((label, index) => (
-          <Items
-            key={`${label}-${index}`}
-            label={label}
-            index={index}
-            isActive={index === activeIndex}
-            activePosition={isMeasured ? activePosition : null}
-            onPress={() => handlePressTab(index)}
-            onLayout={event => handleItemLayout(index, event)}
+      {/* 가로로 미는 동안에는 탭 스와이프가 넘기지 않는다 */}
+      <TabSwipeBlocker>
+        <ScrollView
+          ref={scrollViewRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.scroll}
+          contentContainerStyle={styles.itemContainer}
+          onLayout={(e) => {
+            scrollRef.current.layoutWidth = e.nativeEvent.layout.width;
+            updateRightFade();
+          }}
+          onContentSizeChange={(width) => {
+            scrollRef.current.contentWidth = width;
+            updateRightFade();
+          }}
+          onScroll={(e) => {
+            scrollRef.current.x = e.nativeEvent.contentOffset.x;
+            updateRightFade();
+          }}
+          scrollEventThrottle={16}
+        >
+          {/* 활성 칩 배경. 탭 글자 뒤에 깔리도록 먼저 그린다 */}
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.activeChip, activeChipStyle]}
           />
-        ))}
-      </ScrollView>
+  
+          {tabs.map((label, index) => (
+            <Items
+              key={`${label}-${index}`}
+              label={label}
+              index={index}
+              isActive={index === activeIndex}
+              activePosition={isMeasured ? activePosition : null}
+              onPress={() => handlePressTab(index)}
+              onLayout={event => handleItemLayout(index, event)}
+            />
+          ))}
+        </ScrollView>
+      </TabSwipeBlocker>
 
       {/* ScrollView 위에 겹치도록 뒤에 렌더링 */}
       {showRightFade && (

@@ -64,6 +64,7 @@ const Profile = ({
   textStyle,
 }) => {
   const [endpointOffset, setEndpointOffset] = useState(0);
+  const [usernameHeight, setUsernameHeight] = useState(0);
 
   const normalizedFont = normalizeFont(font);
 
@@ -82,7 +83,17 @@ const Profile = ({
 
       return nextOffset;
     });
+
+    setUsernameHeight(height);
   }, []);
+
+  /**
+   * username 태그는 minHeight 24라 폰트 줄 높이 · 시스템 글자 크기에 따라 더 커질 수 있습니다.
+   * 프로필 이미지를 태그 실제 높이에 맞춥니다. 측정 전에는 S(24) 크기를 씁니다.
+   */
+  const feedImageSizeStyle = usernameHeight > 0
+    ? { width: usernameHeight, height: usernameHeight }
+    : null;
 
   /**
    * Letter
@@ -188,6 +199,7 @@ const Profile = ({
           imageUri={imageUri}
           isWithdrawn={isWithdrawn}
           size="S"
+          style={feedImageSizeStyle}
         />
       </FeedImageArea>
 

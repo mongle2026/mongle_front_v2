@@ -1,5 +1,7 @@
 import { memo } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import { TabSwipeBlocker } from '../../../../../shared/components/navigation/tabswipe/TabSwipeArea';
 
 import ListHeader from '../../../../../shared/components/content/ListHeader';
 import { colors } from '../../../../../shared/styles/color';
@@ -20,22 +22,25 @@ const GenrePreview = ({ genres, onPressMore, onPressGenre }) => {
         style={styles.listHeader}
         textStyle={styles.listHeaderText}
       />
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.horizontalScroll}
-        contentContainerStyle={styles.section}
-      >
-        {genres.map(item => (
-          <GenreCard
-            key={item.genre}
-            genre={item.genre}
-            imageSource={item.imageSource}
-            onPress={() => onPressGenre?.(item.genre)}
-            style={styles.card}
-          />
-        ))}
-      </ScrollView>
+      {/* 가로로 미는 동안에는 탭 스와이프가 넘기지 않는다 */}
+      <TabSwipeBlocker>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.horizontalScroll}
+          contentContainerStyle={styles.section}
+        >
+          {genres.map(item => (
+            <GenreCard
+              key={item.genre}
+              genre={item.genre}
+              imageSource={item.imageSource}
+              onPress={() => onPressGenre?.(item.genre)}
+              style={styles.card}
+            />
+          ))}
+        </ScrollView>
+      </TabSwipeBlocker>
     </View>
   );
 };

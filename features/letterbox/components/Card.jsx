@@ -35,6 +35,11 @@ const CARD_HEIGHT = 142;
 const TITLE_DOT = { dotSize: 3, colGap: 1, rowPitch: 5 }; // 3줄 15px + padding 4px = 19px
 const SINGER_DOT = { dotSize: 2, colGap: 2, rowPitch: 4 }; // 3줄 12px + padding 4px = 16px
 
+// 흰 카드 배경에 묻히는 흰 봉투인지. 봉투 대표 색(envelopeData colors[].color)이 #ffffff 일 때만 흰 봉투로 본다
+function isWhiteColor(hex) {
+  return hex?.toLowerCase() === '#ffffff';
+}
+
 /**
  * 받은 편지 / 보낸 편지 카드.
  * 백엔드에서 편지 1건에 대한 정보를 letter 객체로 넘겨준다고 가정한다.
@@ -72,7 +77,8 @@ function Card({ letter = {}, type, showType = true, onPress, style }) {
     isSelf,
   } = letter;
   const music = letter.music ?? {};
-  const { FrontSvg, FlapSvg, StampSvg } = useResolvedEnvelope(letter.envelope);
+  const { FrontSvg, FlapSvg, StampSvg, color: envelopeColor } = useResolvedEnvelope(letter.envelope);
+  const isWhiteEnvelope = isWhiteColor(envelopeColor?.color);
 
   const resolvedType = type ?? (isSent || isRead ? 'read' : 'unread');
   // 받은 / 보낸 / 나에게 쓴 편지 칩
@@ -132,8 +138,11 @@ function Card({ letter = {}, type, showType = true, onPress, style }) {
               type="front"
               BackgroundSvg={FrontSvg}
               FlapSvg={FlapSvg}
+              shadow={false}
               style={styles.letter}
             />
+            {/* 흰 봉투는 흰 카드에 묻히므로 그림자 대신 둘레에 옅은 선을 그린다. 봉투 그림이 테두리를 덮지 않게 위에 겹친다 */}
+            {isWhiteEnvelope && <View pointerEvents="none" style={styles.letterStroke} />}
           </Animated.View>
         )}
 
@@ -251,12 +260,22 @@ const styles = StyleSheet.create({
     height: STAMP_HEIGHT,
     transform: [{ rotate: '4deg' }],
   },
+  // 봉투 바깥 그림자는 카드 안에서 무거워 그리지 않는다 (Letter shadow={false})
   letter: {
     position: 'absolute',
     top: 0,
     left: 0,
     width: CARD_LETTER_WIDTH,
     height: CARD_LETTER_HEIGHT,
+  },
+  letterStroke: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: CARD_LETTER_WIDTH,
+    height: CARD_LETTER_HEIGHT,
+    borderWidth: 0.5,
+    borderColor: colors.strokeNeutralQuaternary,
   },
 
   // 음악 정보 + 날짜: column, gap L

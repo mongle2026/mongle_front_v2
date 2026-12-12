@@ -3,7 +3,6 @@ import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import apiClient, { isApiConfigured } from '../../../../shared/api/client';
 import { flattenPages, getNextCursor, withCursor } from '../../../../shared/api/cursorPage';
 
-import useFeedFollow from '../../hooks/useFeedFollow';
 import { feedDetailKeys, feedHomeKeys } from '../../api/feedCache';
 import { normalizeFeedItem } from '../../api/normalizeFeed';
 import { hasId } from '../../../../shared/utils/id';
@@ -234,35 +233,10 @@ export default function useFeedHome({ userId, loadLatest = false, loadFollowing 
     recommendedPageCount,
   ]);
 
-  // 새로 팔로우하면 팔로잉 피드를 미리 불러온다
-  const handleFollowed = useCallback(
-    ({ nextFollowing }) => {
-      if (nextFollowing) {
-        void queryClient.prefetchInfiniteQuery(followingQueryOptions);
-      }
-    },
-    [followingQueryOptions, queryClient]
-  );
-
-  const { toggleFollow, pendingTargetUserIds } = useFeedFollow({
-    userId,
-    onFollowed: handleFollowed,
-  });
-
-  const handlePressFollow = useCallback(
-    feed => {
-      // 사용자 없음·내 글·요청 중 확인은 useFollow 가 한다
-      toggleFollow(feed?.user?.userId, Boolean(feed?.user?.isFollowing));
-    },
-    [toggleFollow]
-  );
-
   return {
     recommended,
     latest,
     following,
     isConfigured,
-    handlePressFollow,
-    pendingTargetUserIds,
   };
 }

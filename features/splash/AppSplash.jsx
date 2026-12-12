@@ -4,15 +4,15 @@ import { StatusBar } from 'expo-status-bar';
 import Animated, {
   Easing,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
   withDelay,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { Canvas, Mask, Path } from '@shopify/react-native-skia';
+import { Canvas, Circle, Mask, Path } from '@shopify/react-native-skia';
 
-import LogoDot from '../../assets/logo/logo_splash_dot.svg';
 import LogoWordmark from '../../assets/logo/logo_wordmark_ko.svg';
 
 import { colors, palette } from '../../shared/styles/color';
@@ -27,9 +27,12 @@ const SYMBOL_HEIGHT = 51;
 const WORDMARK_WIDTH = 71;
 const WORDMARK_HEIGHT = 38;
 
-// 점(.)의 중심을 기준으로 튀어 오르게 한다 (심볼을 원본 크기로 그려서 viewBox 좌표 91.19, 32.03 이 곧 px 위치).
-// 소수점이 긴 % 문자열은 RN 이 잘못 읽어서 [x, y, z] 숫자 배열로 넘긴다
-const DOT_TRANSFORM_ORIGIN = [91.19, 32.03, 0];
+// 점(.) 원(assets/logo/logo_splash_dot.svg 와 같은 좌표). 심볼을 원본 크기로 그려서 viewBox 좌표가 곧 px 위치.
+// SVG 뷰를 transform scale 로 키우면 다 커진 뒤 점이 비트맵처럼 뭉개져 보여서,
+// m 과 같은 Skia 캔버스에 원으로 그리고 반지름을 바꿔 매 프레임 벡터로 다시 그린다
+const DOT_CENTER_X = 91.1934;
+const DOT_CENTER_Y = 32.0274;
+const DOT_RADIUS = 5.1622;
 
 // 네이티브 스플래시(app.json expo-splash-screen backgroundColor)와 같은 색이라 넘어갈 때 티가 나지 않는다
 export const SPLASH_DARK_BACKGROUND = palette.neutral[1000];
@@ -132,9 +135,7 @@ const AppSplash = ({ isReady, onFinish }) => {
     transform: [{ scale: 0.96 + symbolOpacity.value * 0.04 }],
   }));
 
-  const dotStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: dotScale.value }],
-  }));
+  const dotRadius = useDerivedValue(() => DOT_RADIUS * Math.max(dotScale.value, 0));
 
   const wordmarkStyle = useAnimatedStyle(() => ({
     opacity: wordmarkProgress.value,
@@ -173,10 +174,8 @@ const AppSplash = ({ isReady, onFinish }) => {
           >
             <Path path={MARK_PATH} color="white" />
           </Mask>
+          <Circle cx={DOT_CENTER_X} cy={DOT_CENTER_Y} r={dotRadius} color="white" />
         </Canvas>
-        <Animated.View style={[StyleSheet.absoluteFill, styles.dot, dotStyle]}>
-          <LogoDot width={SYMBOL_WIDTH} height={SYMBOL_HEIGHT} />
-        </Animated.View>
       </Animated.View>
 
       {/* 흰 화면: 몽글 + 문구 */}
@@ -211,9 +210,6 @@ const styles = StyleSheet.create({
   markCanvas: {
     width: SYMBOL_WIDTH,
     height: SYMBOL_HEIGHT,
-  },
-  dot: {
-    transformOrigin: DOT_TRANSFORM_ORIGIN,
   },
   brand: {
     position: 'absolute',

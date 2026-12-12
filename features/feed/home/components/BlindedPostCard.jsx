@@ -6,7 +6,7 @@ import { colors } from '../../../../shared/styles/color';
 import { radius } from '../../../../shared/styles/token';
 
 /**
- * 운영자가 가린 피드 카드. PostCard 와 같은 크기의 카드 가운데에 가림 안내만 보여준다.
+ * 운영자가 가린 피드 카드. PostCard 와 같은 모양의 카드에 내용 높이만큼 가림 안내만 보여준다.
  * 작성자 · 음악 · 좋아요 같은 내용은 서버가 보내지 않아서 그리지 않는다.
  */
 const BlindedPostCard = ({ style }) => (

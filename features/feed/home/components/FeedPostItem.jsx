@@ -11,14 +11,13 @@ const FeedPostItem = ({
   item,
   userId,
   cardStyle,
-  followDisabled = false,
   isMusicPlaying = false,
   onPressPost,
   onPressProfile,
   onPressComment,
   onPressLike,
   onPressBookmark,
-  onPressFollow,
+  onPressMenu,
   onPressMusicPlayback,
 }) => {
   const feedId = item?.feedId;
@@ -61,9 +60,10 @@ const FeedPostItem = ({
     onPressBookmark?.(item);
   }, [item, onPressBookmark]);
 
-  const handleFollow = useCallback(() => {
-    onPressFollow?.(item);
-  }, [item, onPressFollow]);
+  // measureAnchor: 케밥 버튼의 화면 위치를 재는 함수 (PostCard 가 넘긴다)
+  const handleMenu = useCallback(measureAnchor => {
+    onPressMenu?.(item, measureAnchor);
+  }, [item, onPressMenu]);
 
   const handleMusicPlayback = useCallback(() => {
     if (!musicPreviewUri) return;
@@ -95,11 +95,9 @@ const FeedPostItem = ({
         imageUri: profileImageUri,
         username: user?.userCode ?? '',
         isFollowing,
-        showFollowButton: !isMine,
-        followDisabled,
         // 내 글이면 프로필로 이동하지 않는다
         onPressProfile: isMine ? undefined : handleProfile,
-        onPressFollow: handleFollow,
+        onPressMenu: handleMenu,
       }}
       musicProps={{
         imageSource: musicImageSource,

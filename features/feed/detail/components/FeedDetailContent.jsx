@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     width: '100%',
     flexWrap: 'wrap',
     color: colors.fgNeutralPrimary,
-    textAlign: 'justify',
+    textAlign: 'left',
   },
 
   linkText: {

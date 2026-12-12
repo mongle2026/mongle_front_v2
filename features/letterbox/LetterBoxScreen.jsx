@@ -12,6 +12,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { BOTTOM_NAVIGATION_OVERFLOW } from '../../shared/components/navigation/bottomnavigation/BottomNavigation';
 import Empty from '../../shared/components/content/Empty';
 import TopNavigation from '../../shared/components/navigation/topnavigation/TopNavigation';
+import TabSwipeArea from '../../shared/components/navigation/tabswipe/TabSwipeArea';
 import { LETTER_BOX_TAB, LETTER_TOP_NAVIGATION_TABS } from './constants';
 import useCurrentUser from '../../shared/hooks/useCurrentUser';
 import { useIsSignedIn } from '../../shared/auth/useAuthStore';
@@ -27,6 +28,7 @@ import useHasUnreadNotification from '../notification/hooks/useHasUnreadNotifica
 const TAB_SWITCH_OFFSET = 24;
 const TAB_SWITCH_TIMING = { duration: 280, easing: Easing.out(Easing.cubic) };
 const getTabIndex = tab => LETTER_TOP_NAVIGATION_TABS.findIndex(item => item.key === tab);
+const LETTER_TAB_KEYS = LETTER_TOP_NAVIGATION_TABS.map(item => item.key);
 
 // 편지 · 우표 섹션을 같은 자리에 겹쳐 두고, 보이는 탭만 드러낸다.
 // display: 'none' 은 네이티브 뷰를 내려서 스크롤 위치가 사라지므로 투명하게만 숨기고, 터치 · 스크린리더에서 뺀다
@@ -145,34 +147,42 @@ const LetterBoxScreen = ({ navigation }) => {
       </SafeAreaView>
 
       {/* 로그인하지 않았으면 편지 탭은 필터 Tabs 아래에, 우표 탭은 바로 엠티뷰를 보여준다. 하단 탭 글쓰기 버튼을 누르면 로그인 안내 Dialog 를 띄운다 */}
-      <Animated.View style={[styles.content, tabSwitchStyle]}>
-        <TabLayer isActive={isLetterTab}>
-          <LetterSection
-            resetKey={letterResetKey}
-            userId={userId}
-            isSignedIn={isSignedIn}
-            bottomInset={fabHeight}
-            onPressLetter={handlePressLetter}
-            onPressLogin={handlePressLogin}
-          />
-        </TabLayer>
-        {hasOpenedStamp && (
-          <TabLayer isActive={isStampTab}>
-            {isSignedIn ? (
-              <StampSection userId={userId} bottomInset={fabHeight} onPressStamp={handlePressStamp} />
-            ) : (
-              <View style={[styles.loginEmpty, { paddingBottom: fabHeight }]}>
-                <Empty
-                  type="login"
-                  title="로그인이 필요해요"
-                  buttonLabel="로그인하러 가기"
-                  onButtonPress={handlePressLogin}
-                />
-              </View>
-            )}
+      {/* 본문을 좌우로 밀면 편지 · 우표 탭이 바뀐다 */}
+      <TabSwipeArea
+        tabKeys={LETTER_TAB_KEYS}
+        activeTab={activeTab}
+        onChangeTab={handleChangeTab}
+        style={styles.content}
+      >
+        <Animated.View style={[styles.content, tabSwitchStyle]}>
+          <TabLayer isActive={isLetterTab}>
+            <LetterSection
+              resetKey={letterResetKey}
+              userId={userId}
+              isSignedIn={isSignedIn}
+              bottomInset={fabHeight}
+              onPressLetter={handlePressLetter}
+              onPressLogin={handlePressLogin}
+            />
           </TabLayer>
-        )}
-      </Animated.View>
+          {hasOpenedStamp && (
+            <TabLayer isActive={isStampTab}>
+              {isSignedIn ? (
+                <StampSection userId={userId} bottomInset={fabHeight} onPressStamp={handlePressStamp} />
+              ) : (
+                <View style={[styles.loginEmpty, { paddingBottom: fabHeight }]}>
+                  <Empty
+                    type="login"
+                    title="로그인이 필요해요"
+                    buttonLabel="로그인하러 가기"
+                    onButtonPress={handlePressLogin}
+                  />
+                </View>
+              )}
+            </TabLayer>
+          )}
+        </Animated.View>
+      </TabSwipeArea>
 
     </View>
   );

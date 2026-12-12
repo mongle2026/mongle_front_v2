@@ -1,5 +1,7 @@
 import { memo, useMemo } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import { TabSwipeBlocker } from '../../../../../shared/components/navigation/tabswipe/TabSwipeArea';
 
 import ListHeader from '../../../../../shared/components/content/ListHeader';
 import { colors } from '../../../../../shared/styles/color';
@@ -24,30 +26,33 @@ const RecentFeedList = ({ feeds, playingFeedId, onPressPlayback, onPressFeed }) 
   return (
     <View style={styles.wrapper}>
       <ListHeader size="M" title="최근 기록" style={styles.listHeader} textStyle={styles.listHeaderText} />
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        snapToInterval={snapInterval}
-        snapToAlignment="start"
-        decelerationRate="fast"
-        style={styles.horizontalScroll}
-        contentContainerStyle={styles.section}
-      >
-        {feeds.map(toShortPost).map(post => (
-          <ShortPostCard
-            key={post.feedId}
-            feedId={post.feedId}
-            onPress={() => onPressFeed?.(post.feedId)}
-            music={post.music}
-            isPlaying={playingFeedId === String(post.feedId)}
-            onPressPlayback={onPressPlayback}
-            font={post.font}
-            content={post.content}
-            imageSources={post.imageSources}
-            style={cardStyle}
-          />
-        ))}
-      </ScrollView>
+      {/* 가로로 미는 동안에는 탭 스와이프가 넘기지 않는다 */}
+      <TabSwipeBlocker>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          snapToInterval={snapInterval}
+          snapToAlignment="start"
+          decelerationRate="fast"
+          style={styles.horizontalScroll}
+          contentContainerStyle={styles.section}
+        >
+          {feeds.map(toShortPost).map(post => (
+            <ShortPostCard
+              key={post.feedId}
+              feedId={post.feedId}
+              onPress={() => onPressFeed?.(post.feedId)}
+              music={post.music}
+              isPlaying={playingFeedId === String(post.feedId)}
+              onPressPlayback={onPressPlayback}
+              font={post.font}
+              content={post.content}
+              imageSources={post.imageSources}
+              style={cardStyle}
+            />
+          ))}
+        </ScrollView>
+      </TabSwipeBlocker>
     </View>
   );
 };

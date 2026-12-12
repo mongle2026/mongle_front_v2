@@ -1,13 +1,22 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import MusicCard from '../../../shared/components/content/MusicCard';
 import Empty from '../../../shared/components/content/Empty';
 import ImageViewer from '../../../shared/components/content/ImageViewer';
 import { Dialog } from '../../../shared/components/feedback/Dialog';
-import { BUTTON_VARIANT } from '../../../shared/components/action/Button';
+import { BUTTON_VARIANT, Button } from '../../../shared/components/action/Button';
+import Profile from '../../../shared/components/content/profile/Profile';
+import { USERNAME_TAG_VARIANT } from '../../../shared/components/content/profile/UsernameTag';
+import { Divider } from '../../../shared/components/atomic/Divider';
 import { MAIN_TAB_ROUTES } from '../../../shared/components/navigation/bottomnavigation/routeNames';
 
 import IlDialogDeletedfeed from '../../../assets/illustrations/il_dialog_deletedfeed.svg';
@@ -24,6 +33,7 @@ import useLoginDialog, { LOGIN_DIALOG_DESCRIPTION } from '../../../shared/hooks/
 import useDeletedContentDialog, { isDeletedContentError } from '../../../shared/hooks/useDeletedContentDialog';
 
 import { colors } from '../../../shared/styles/color';
+import { gap, padding } from '../../../shared/styles/token';
 import { normalizeFont } from '../../../shared/styles/fontType';
 
 import { getImageSources, resolveMediaUri, toImageSource } from '../../../shared/utils/media';
@@ -31,7 +41,6 @@ import { isEdited } from '../../../shared/utils/dateUtils';
 import { shareFeed } from '../utils/shareFeed';
 
 import ActionBar, { DATE_FORMAT } from '../../../shared/components/content/ActionBar';
-import ProfileBar from '../components/ProfileBar';
 
 import useFeedActions from '../hooks/useFeedActions';
 import useFeedFollow from '../hooks/useFeedFollow';
@@ -56,6 +65,26 @@ import { useSignupCompleteToast } from '../../signup/signupCompleteToast';
 import { hasId, isSameId } from '../../../shared/utils/id';
 import { REPORT_TARGET_TYPE } from '../../report/constants';
 import useBlockDialog from '../../block/hooks/useBlockDialog';
+
+/*
+ * 팔로우 버튼 인터랙션
+ * - 누르는 동안 거의 느껴지지 않을 만큼만 눌렸다가 천천히 돌아온다
+ * - 팔로우 ↔ 팔로잉은 크기 변화 없이 색 · 글자만 천천히 스며들듯 바뀐다 (Button 의 variant 크로스페이드)
+ * - 팔로우할 때 가벼운 햅틱으로만 알려 준다
+ */
+const FOLLOW_PRESSED_SCALE = 0.98;
+const FOLLOW_PRESS_IN_TIMING = { duration: 120, easing: Easing.out(Easing.quad) };
+const FOLLOW_SETTLE_TIMING = { duration: 280, easing: Easing.out(Easing.cubic) };
+
+const playFollowHaptic = isFollow => {
+  const haptic = isFollow
+    ? Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    : Haptics.selectionAsync();
+
+  void haptic.catch(() => {
+    /* 햅틱을 지원하지 않는 환경에서도 팔로우는 그대로 동작한다 */
+  });
+};
 
 const FeedDetailScreen = ({ navigation, route }) => {
   const { openDialog } = useDialog();
@@ -243,9 +272,25 @@ const FeedDetailScreen = ({ navigation, route }) => {
   const handlePressFollow = useCallback(() => {
     if (!feed) return;
 
+    const wasFollowing = Boolean(feed.user?.isFollowing);
+    playFollowHaptic(!wasFollowing);
+
     // 내 글·요청 중 확인은 useFollow 가 한다
-    toggleFollow(feed.user?.userId, Boolean(feed.user?.isFollowing));
+    toggleFollow(feed.user?.userId, wasFollowing);
   }, [feed, toggleFollow]);
+
+  const followScale = useSharedValue(1);
+  const followButtonStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: followScale.value }],
+  }));
+
+  const handleFollowPressIn = useCallback(() => {
+    followScale.value = withTiming(FOLLOW_PRESSED_SCALE, FOLLOW_PRESS_IN_TIMING);
+  }, [followScale]);
+
+  const handleFollowPressOut = useCallback(() => {
+    followScale.value = withTiming(1, FOLLOW_SETTLE_TIMING);
+  }, [followScale]);
 
   // 글 작성자 · 댓글 작성자 프로필로 이동 (내 프로필은 넘기지 않는다)
   const handlePressUserProfile = useCallback(targetUserId => {
@@ -614,16 +659,42 @@ const FeedDetailScreen = ({ navigation, route }) => {
         scrollEventThrottle={16}
         onScrollBeginDrag={handleScrollBeginDrag}
       >
-        <ProfileBar
-          imageUri={profileImageUri}
-          username={user.userCode ?? ''}
-          font={normalizedFont}
-          isFollowing={isFollowing}
-          showFollowButton={!isMine}
-          followDisabled={isTargetPending(user.userId)}
-          onPressProfile={isMine ? undefined : handlePressAuthorProfile}
-          onPressFollow={handlePressFollow}
-        />
+        <View style={styles.profileBar}>
+          <View style={styles.profileRow}>
+            <View style={styles.profileArea}>
+              <Profile
+                imageUri={profileImageUri}
+                username={user.userCode ?? ''}
+                font={normalizedFont}
+                // 팔로우한 사람이면 아이디 태그는 Solid
+                variant={isFollowing ? USERNAME_TAG_VARIANT.SOLID : USERNAME_TAG_VARIANT.GHOST}
+                onPress={isMine ? undefined : handlePressAuthorProfile}
+              />
+            </View>
+
+            {!isMine && (
+              <Animated.View style={[styles.followButton, followButtonStyle]}>
+                <Button
+                  // 팔로우해야 하면 '팔로우'(Solid), 팔로우 중이면 '팔로잉'(Ghost)
+                  variant={isFollowing ? BUTTON_VARIANT.GHOST : BUTTON_VARIANT.SOLID}
+                  font={normalizedFont}
+                  disabled={isTargetPending(user.userId)}
+                  showDisabledStyle={false}
+                  onPress={handlePressFollow}
+                  onPressIn={handleFollowPressIn}
+                  onPressOut={handleFollowPressOut}
+                  accessibilityLabel={`${user.userCode ?? '사용자'} ${isFollowing ? '팔로잉' : '팔로우'}`}
+                >
+                  {isFollowing ? '팔로잉' : '팔로우'}
+                </Button>
+              </Animated.View>
+            )}
+          </View>
+
+          <View style={styles.profileDivider}>
+            <Divider />
+          </View>
+        </View>
 
         <MusicCard
           imageSource={toImageSource(musicArtworkUri)}
@@ -734,6 +805,36 @@ const styles = StyleSheet.create({
 
   scrollContent: {
     width: '100%',
+  },
+
+  // 글 맨 위 프로필 줄: 왼쪽 프로필, 오른쪽 팔로우 버튼(내 글이면 없음), 아래 구분선
+  profileBar: {
+    width: '100%',
+    paddingTop: padding.L,
+    paddingHorizontal: padding.L,
+    backgroundColor: colors.bgSurface,
+  },
+
+  profileRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  profileArea: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  followButton: {
+    flexShrink: 0,
+  },
+
+  profileDivider: {
+    width: '100%',
+    marginTop: gap.M,
   },
 
   imageViewerDim: {
