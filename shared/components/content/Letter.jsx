@@ -52,6 +52,8 @@ function Letter({
   isDark = false,
   style,
   flapStyle,
+  // 봉투 바깥 그림자(PNG). 편지함 카드처럼 그림자가 무거워 보이는 곳에서 끈다
+  shadow = true,
   // 봉투의 모든 겹(바탕 · 그림자 · 덮개)을 그릴 준비가 끝났을 때 한 번 불린다. 봉투 위에 올리는 것(CD · 우표)을 같이 보여줄 때 쓴다
   onReady,
 }) {
@@ -89,7 +91,7 @@ function Letter({
         setWrapperSize({ width, height });
       }}
     >
-      {wrapperSize ? (
+      {shadow && wrapperSize ? (
         <Image
           source={LetterShadow}
           style={paddedBoxStyle(wrapperSize, LETTER_SHADOW_PAD)}

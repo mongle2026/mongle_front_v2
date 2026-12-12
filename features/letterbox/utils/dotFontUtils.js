@@ -356,28 +356,45 @@ function getGlyphColumns(char) {
   return columns;
 }
 
+// 넘칠 때 끝을 계단으로 깎는 칸 수. 맨 아랫줄은 끝까지, 위로 한 줄 갈 때마다 이만큼 일찍 끝난다
+const STAIR_STEP = 1;
+
 /**
  * 문자열을 dot 격자의 열 배열로 바꾼다.
- * 글자 사이는 1칸 비우고, 격자 폭을 넘기면 칸 단위로 잘라낸다.
+ * 글자 사이는 1칸 비우고, 격자 폭을 넘기면 칸 단위로 잘라낸 뒤 끝을 계단 모양으로 깎는다.
+ * (흐리게 사라지게 하면 옆으로 스크롤될 것처럼 보여서 계단으로 끝낸다)
  *
  * @param {string} text
  * @param {number} columnCount 격자의 전체 열 수
- * @returns {number[]} 길이 columnCount 의 비트마스크 배열 (남는 칸은 0)
+ * @returns {{ columns: number[], rowEnds: number[] | null }}
+ *   columns: 길이 columnCount 의 비트마스크 배열 (남는 칸은 0)
+ *   rowEnds: 넘쳤을 때 줄마다 dot을 그리는 마지막 열 + 1. 넘치지 않으면 null
  */
 export function buildDotColumns(text, columnCount) {
   const columns = new Array(Math.max(columnCount, 0)).fill(0);
-  if (!text || columnCount <= 0) return columns;
+  if (!text || columnCount <= 0) return { columns, rowEnds: null };
+
+  const glyphs = Array.from(text).map(getGlyphColumns);
+  const fullWidth = glyphs.reduce((sum, glyph, index) => sum + glyph.length + (index > 0 ? 1 : 0), 0);
 
   let cursor = 0;
-  for (const char of Array.from(text)) {
+  for (const glyph of glyphs) {
     if (cursor > 0) cursor += 1; // 글자 사이 1칸
     if (cursor >= columnCount) break;
 
-    const glyph = getGlyphColumns(char);
     for (let i = 0; i < glyph.length && cursor < columnCount; i += 1) {
       columns[cursor] = glyph[i];
       cursor += 1;
     }
   }
-  return columns;
+
+  if (fullWidth <= columnCount) return { columns, rowEnds: null };
+
+  const rowEnds = Array.from({ length: DOT_ROWS }, (_, y) =>
+    Math.max(columnCount - (DOT_ROWS - 1 - y) * STAIR_STEP, 0),
+  );
+  rowEnds.forEach((end, y) => {
+    for (let x = end; x < columnCount; x += 1) columns[x] &= ~(1 << y);
+  });
+  return { columns, rowEnds };
 }
