@@ -1,33 +1,14 @@
 import { memo, useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import FontFallbackText from '../../../../../shared/components/atomic/FontFallbackText';
-import { WriteImg, WRITE_IMG_EFFECT, getWriteImgRatio } from '../../../../../shared/components/atomic/WriteImg';
-import useImageSize from '../../../../../shared/hooks/useImageSize';
+import DetailImageList from '../../../../../shared/components/content/DetailImageList';
 import { colors } from '../../../../../shared/styles/color';
-import { getImageKey, prefetchImages } from '../../../../../shared/utils/media';
+import { prefetchImages } from '../../../../../shared/utils/media';
 import { FONT, getBodyFontStyle } from '../../../../../shared/styles/fontType';
 import { gap, padding } from '../../../../../shared/styles/token';
 
-// 가로 사진 4:3, 세로 사진 5:6. 편지 사진은 보정 없이 원본으로 보여 준다
-// 여기서 읽은 원본 크기를 뷰어로 넘겨, 뷰어가 크기를 다시 받지 않고 바로 뜨게 한다 (피드 상세와 동일)
-const LetterImage = ({ imageSource, onPress }) => {
-  const size = useImageSize(imageSource);
-  const ratio = getWriteImgRatio(size ?? undefined);
-
-  return (
-    <Pressable onPress={() => onPress?.(size)} style={styles.imageButton}>
-      <WriteImg
-        imageSource={imageSource}
-        ratio={ratio}
-        effect={WRITE_IMG_EFFECT.FILM}
-        pointerEvents="none"
-        style={styles.image}
-      />
-    </Pressable>
-  );
-};
-
+// 편지 사진은 피드 상세와 같이 가로로 이어 붙여 가로 스크롤로 보여 준다
 const LetterDetailContent = ({ text = '', imageSources = [], font = FONT.KYOBO, onPressImage }) => {
   const hasText = typeof text === 'string' && text.trim().length > 0;
   const visibleImages = imageSources.filter(Boolean);
@@ -48,37 +29,33 @@ const LetterDetailContent = ({ text = '', imageSources = [], font = FONT.KYOBO, 
     <View style={styles.textContainer}>
       {hasText && <FontFallbackText style={[styles.text, fontStyle]}>{text}</FontFallbackText>}
 
-      {visibleImages.map((imageSource, index) => (
-        <LetterImage
-          key={getImageKey(imageSource, index)}
-          imageSource={imageSource}
-          onPress={size => onPressImage?.(imageSource, index, size)}
+      {visibleImages.length > 0 && (
+        <DetailImageList
+          imageSources={visibleImages}
+          onPressImage={onPressImage}
+          contentContainerStyle={styles.imgContainer}
         />
-      ))}
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  // 가로 패딩은 본문과 사진 스크롤 안쪽에 각각 줘서, 사진은 화면 끝까지 스크롤된다
   textContainer: {
     alignSelf: 'stretch',
     paddingVertical: padding.M,
-    paddingHorizontal: padding.L,
     flexDirection: 'column',
     alignItems: 'flex-start',
     gap: gap.M,
   },
   text: {
-    width: '100%',
+    alignSelf: 'stretch',
+    paddingHorizontal: padding.L,
     color: colors.fgNeutralPrimary,
   },
-  imageButton: {
-    width: '100%',
-    alignSelf: 'stretch',
-  },
-  image: {
-    width: '100%',
-    alignSelf: 'stretch',
+  imgContainer: {
+    paddingHorizontal: padding.L,
   },
 });
 

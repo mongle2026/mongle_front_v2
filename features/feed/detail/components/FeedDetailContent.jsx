@@ -1,15 +1,13 @@
 import React, { memo, useCallback, useEffect, useMemo } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { WriteImg, WRITE_IMG_EFFECT, getWriteImgRatio } from '../../../../shared/components/atomic/WriteImg';
 import FontFallbackText from '../../../../shared/components/atomic/FontFallbackText';
-
-import useImageSize from '../../../../shared/hooks/useImageSize';
+import DetailImageList from '../../../../shared/components/content/DetailImageList';
 
 import { colors } from '../../../../shared/styles/color';
-import { getImageKey, prefetchImages } from '../../../../shared/utils/media';
+import { prefetchImages } from '../../../../shared/utils/media';
 import { FONT, getBodyFontStyle } from '../../../../shared/styles/fontType';
-import { gap, padding } from '../../../../shared/styles/token';
+import { padding } from '../../../../shared/styles/token';
 
 // http/https로 시작하는 URL 감지
 const URL_PATTERN = /https?:\/\/[^\s​-‍﻿]+/g;
@@ -112,26 +110,6 @@ const ContentText = memo(({ content, style }) => {
 
 const DETAIL_CONTENT_MIN_HEIGHT = 418;
 
-// 가로 사진 4:3, 세로 사진 5:6
-// 피드 홈과 같은 필름 보정. 사진을 눌러 크게 볼 때(ImageViewer)는 원본
-// 여기서 읽은 원본 크기를 뷰어로 넘겨, 뷰어가 크기를 다시 받지 않고 바로 뜨게 한다
-const DetailImage = ({ imageSource, onPress }) => {
-  const size = useImageSize(imageSource);
-  const ratio = getWriteImgRatio(size ?? undefined);
-
-  return (
-    <Pressable onPress={() => onPress?.(size)} style={styles.imageButton}>
-      <WriteImg
-        imageSource={imageSource}
-        ratio={ratio}
-        effect={WRITE_IMG_EFFECT.FILM}
-        pointerEvents="none"
-        style={styles.image}
-      />
-    </Pressable>
-  );
-};
-
 const FeedDetailContent = ({
   content = '',
   imageSources = [],
@@ -165,15 +143,11 @@ const FeedDetailContent = ({
       )}
 
       {visibleImages.length > 0 && (
-        <View style={styles.imgContainer}>
-          {visibleImages.map((imageSource, index) => (
-            <DetailImage
-              key={getImageKey(imageSource, index)}
-              imageSource={imageSource}
-              onPress={size => onPressImage?.(imageSource, index, size)}
-            />
-          ))}
-        </View>
+        <DetailImageList
+          imageSources={visibleImages}
+          onPressImage={onPressImage}
+          contentContainerStyle={styles.imgContainer}
+        />
       )}
     </View>
   );
@@ -212,23 +186,9 @@ const styles = StyleSheet.create({
   },
 
   imgContainer: {
-    width: '100%',
     paddingTop: padding.M,
     paddingBottom: padding.M,
     paddingHorizontal: padding.L,
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    gap: gap.M,
-  },
-
-  imageButton: {
-    width: '100%',
-    alignSelf: 'stretch',
-  },
-
-  image: {
-    width: '100%',
-    alignSelf: 'stretch',
   },
 });
 
