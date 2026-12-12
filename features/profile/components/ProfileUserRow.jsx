@@ -23,7 +23,7 @@ const getRotatedCornerOffset = (width, height) => {
 };
 
 // 프로필 사진 + 기울어진 @userCode 버튼 (내 프로필, 다른 사람 프로필, 가입 완료 공용)
-// 팔로우한 사람이면 userCode 버튼은 Solid, 아니면 Ghost (피드 ProfileBar 와 같다)
+// 팔로우한 사람이면 userCode 버튼은 Solid, 아니면 Ghost (피드 상세 프로필 줄과 같다)
 // style: 행 정렬 등 (위·아래 여백은 꼭짓점 계산으로 정한다), profileImgStyle: 사진 모서리 등
 // isRestricted: 이용 제한된 회원. 사진 대신 제한 이미지, 아이디는 fgDisabled
 // isUnknown: 탈퇴한 회원 · 나를 차단한 회원.사진 대신 탈퇴 회원 이미지, 아이디는 fgDisabled (제한 회원과 같은 모양)

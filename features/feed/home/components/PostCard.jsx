@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   interpolateColor,
   useAnimatedStyle,
@@ -7,7 +7,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import ProfileBar from '../../components/ProfileBar';
+import Profile from '../../../../shared/components/content/profile/Profile';
+import { USERNAME_TAG_VARIANT } from '../../../../shared/components/content/profile/UsernameTag';
+import { BUTTON_SIZE, BUTTON_VARIANT, Button } from '../../../../shared/components/action/Button';
 import ActionBar from '../../../../shared/components/content/ActionBar';
 
 import MusicCard from '../../../../shared/components/content/MusicCard';
@@ -16,6 +18,7 @@ import FontFallbackText from '../../../../shared/components/atomic/FontFallbackT
 import usePressAnimation from '../../../../shared/hooks/usePressAnimation';
 import useArtworkColor from '../../../../shared/hooks/useArtworkColor';
 import { colors } from '../../../../shared/styles/color';
+import { typo } from '../../../../shared/styles/typo';
 import { getImageKey } from '../../../../shared/utils/media';
 import { formatRelativeDate } from '../../../../shared/utils/dateUtils';
 import { gap, padding, radius } from '../../../../shared/styles/token';
@@ -90,6 +93,8 @@ const PostCard = ({
 
   const normalizedFont = normalizeFont(font);
 
+  const dateText = actionProps?.createdAt ? formatRelativeDate(actionProps.createdAt) : '';
+
   const contentFontStyle =
     getBodyFontStyle(normalizedFont);
 
@@ -136,20 +141,38 @@ const PostCard = ({
       ]}
     >
       {/*
-        팔로우/재생 버튼은 gesture-handler Pressable이라 카드 Pressable과 터치를 공유하지 않습니다.
+        프로필 · 케밥 · 재생 버튼은 gesture-handler Pressable이라 카드 Pressable과 터치를 공유하지 않습니다.
         카드 Pressable 밖에 형제로 두어 버튼 터치가 상세 이동으로 이어지지 않도록 합니다.
         MusicCard는 재생 버튼을 제외한 영역에 카드와 같은 press 핸들러를 연결합니다.
       */}
-      <ProfileBar
-        showMenuButton
-        showDivider={false}
-        style={styles.profileBar}
-        contentStyle={styles.profileBarContent}
-        {...profileProps}
-        showFollowButton={false}
-        dateText={actionProps?.createdAt ? formatRelativeDate(actionProps.createdAt) : ''}
-        font={normalizedFont}
-      />
+      <View style={styles.profileRow}>
+        <View style={styles.profileArea}>
+          <Profile
+            imageUri={profileProps?.imageUri}
+            username={profileProps?.username}
+            font={normalizedFont}
+            // 팔로우한 사람이면 아이디 태그는 Solid
+            variant={profileProps?.isFollowing ? USERNAME_TAG_VARIANT.SOLID : USERNAME_TAG_VARIANT.GHOST}
+            onPress={profileProps?.onPressProfile}
+          />
+        </View>
+
+        <View style={styles.profileActions}>
+          {dateText ? (
+            <Text numberOfLines={1} style={styles.date}>
+              {dateText}
+            </Text>
+          ) : null}
+
+          <Button
+            variant={BUTTON_VARIANT.PLAIN_WEAK}
+            size={BUTTON_SIZE.S}
+            icon={{ name: 'kebab', variant: 'filled' }}
+            onPress={profileProps?.onPressMenu}
+            accessibilityLabel="피드 메뉴"
+          />
+        </View>
+      </View>
 
       <Pressable
         {...pressHandlers}
@@ -243,14 +266,36 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgSurface,
   },
 
-  // 카드 안쪽 여백은 모두 L 로 맞춘다 (맨 위만 XXL)
-  profileBar: {
+  // 프로필 줄: 왼쪽 프로필, 오른쪽 작성 시간 + 케밥 버튼.
+  // 카드 안쪽 여백은 모두 L 로 맞추고, 위 카드 · 디바이더와 떨어져 보이도록 맨 위만 XXL
+  profileRow: {
+    width: '100%',
+    alignSelf: 'stretch',
+    paddingTop: padding.XXL,
     paddingHorizontal: padding.L,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
 
-  // 위 카드 · 디바이더와 떨어져 보이도록 카드 맨 위만 한 단계 크게 둔다
-  profileBarContent: {
-    paddingTop: padding.XXL,
+  profileArea: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  profileActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: gap.M,
+    flexShrink: 0,
+  },
+
+  date: {
+    ...typo.suitCaptionMedium600,
+    flexShrink: 1,
+    color: colors.fgNeutralQuaternary,
   },
 
   actionBar: {
