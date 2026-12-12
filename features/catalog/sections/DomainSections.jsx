@@ -8,7 +8,6 @@ import { FONT } from '../../../shared/styles/fontType';
 import { PATTERNS, STAMPS } from '../../../shared/data/envelopeData';
 
 // feed
-import ProfileBar from '../../feed/components/ProfileBar';
 import PostCard from '../../feed/home/components/PostCard';
 import FeedListState from '../../feed/home/components/FeedListState';
 import Comment from '../../feed/detail/components/Comment';
@@ -103,7 +102,6 @@ const stretch = { alignItems: 'stretch' };
 
 // ── Feed ──────────────────────────────────────────────────
 const FeedSection = () => {
-  const [isFollowing, setIsFollowing] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -111,22 +109,10 @@ const FeedSection = () => {
 
   return (
     <CatalogSection title="Feed">
-      <Specimen name="ProfileBar" note="팔로우 전 / 팔로잉 / 팔로우 버튼 없음 · font kyobo / suit" contentStyle={stretch}>
-        <ProfileBar
-          imageUri={SAMPLE_IMAGE_URI}
-          username="mongle"
-          isFollowing={isFollowing}
-          onPressProfile={noop}
-          onPressFollow={() => setIsFollowing(value => !value)}
-        />
-        <ProfileBar imageUri={SAMPLE_IMAGE_URI} username="mongle" isFollowing onPressFollow={noop} />
-        <ProfileBar imageUri={SAMPLE_IMAGE_URI} username="mongle" font={FONT.SUIT} showFollowButton={false} />
-      </Specimen>
-
       <Specimen name="PostCard" note="텍스트 / 이미지 2장" contentStyle={stretch} dark>
         <PostCard
           style={styles.postCard}
-          profileProps={{ imageUri: SAMPLE_IMAGE_URI, username: 'mongle', isFollowing, onPressFollow: () => setIsFollowing(value => !value) }}
+          profileProps={{ imageUri: SAMPLE_IMAGE_URI, username: 'mongle' }}
           musicProps={{ ...SAMPLE_MUSIC, isPlaying, onPressPlayback: () => setIsPlaying(value => !value) }}
           actionProps={{
             createdAt: SAMPLE_DATE,

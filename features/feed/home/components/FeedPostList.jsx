@@ -10,7 +10,7 @@ import { gap, padding } from '../../../../shared/styles/token';
 import FeedListState from './FeedListState';
 import PostCard from './PostCard';
 import Skeleton from '../../../../shared/components/feedback/Skeleton';
-import { getSnapProps } from '../hooks/useFeedListLayout';
+import { Divider, DIVIDER_TYPE } from '../../../../shared/components/atomic/Divider';
 
 const VIEWABILITY_CONFIG = {
   viewAreaCoveragePercentThreshold: 50,
@@ -49,8 +49,7 @@ const FeedPostList = forwardRef(
       emptyComponent,
       renderItem,
       extraData,
-      getItemLayout,
-      snapInterval,
+      skeletonHeight,
       paddingTop,
       paddingBottom,
       onLayout,
@@ -69,12 +68,20 @@ const FeedPostList = forwardRef(
       ref,
       () => ({
         scrollToTop: () => listRef.current?.scrollToOffset({ offset: 0, animated: true }),
-        // index 번째 게시물이 보이도록 그 게시물의 스냅 위치로 스크롤한다
+        // index 번째 게시물의 위쪽이 목록 위 여백 자리에 오도록 스크롤한다
         scrollToPost: index =>
-          listRef.current?.scrollToOffset({ offset: index * snapInterval, animated: true }),
+          listRef.current?.scrollToIndex({ index, viewOffset: paddingTop, animated: true }),
       }),
-      [snapInterval]
+      [paddingTop]
     );
+
+    // 카드 높이가 제각각이라 아직 그리지 않은 게시물이면 실패한다. 근처까지 내려 그리게 한 뒤 다시 시도한다
+    const handleScrollToIndexFailed = useCallback(({ index, averageItemLength }) => {
+      listRef.current?.scrollToOffset({ offset: index * averageItemLength, animated: false });
+      requestAnimationFrame(() => {
+        listRef.current?.scrollToIndex({ index, viewOffset: paddingTop, animated: true });
+      });
+    }, [paddingTop]);
 
     const { isPullRefreshing, handleRefresh } = usePullRefresh({
       refetch: refetchFeed,
@@ -180,11 +187,6 @@ const FeedPostList = forwardRef(
       void fetchNextPage();
     }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
-    const { snapToInterval, snapToOffsets } = useMemo(
-      () => getSnapProps(posts.length, snapInterval),
-      [posts.length, snapInterval]
-    );
-
     const contentContainerStyle = useMemo(
       () => [
         styles.postList,
@@ -194,7 +196,15 @@ const FeedPostList = forwardRef(
       [paddingBottom, paddingTop, posts.length]
     );
 
-    const renderPostSeparator = useCallback(() => <View style={styles.postSeparator} />, []);
+    // 카드 사이는 화면 끝까지 닿는 회색 면 디바이더로 나눈다
+    const renderPostSeparator = useCallback(
+      () => (
+        <View style={styles.postSeparator}>
+          <Divider type={DIVIDER_TYPE.FILL} />
+        </View>
+      ),
+      []
+    );
 
     const renderListFooter = useCallback(() => {
       if (!isFetchingNextPage) return null;
@@ -212,8 +222,8 @@ const FeedPostList = forwardRef(
       if (isLoading) {
         return (
           <Skeleton.Group style={[styles.skeleton, { paddingTop, paddingBottom }]}>
-            <PostCard.Skeleton height={Math.max(snapInterval - gap.M, 0)} />
-            <PostCard.Skeleton height={Math.max(snapInterval - gap.M, 0)} />
+            <PostCard.Skeleton height={skeletonHeight} />
+            <PostCard.Skeleton height={skeletonHeight} />
           </Skeleton.Group>
         );
       }
@@ -221,7 +231,7 @@ const FeedPostList = forwardRef(
       if (error && pageCount === 0) return <Empty type="error" onButtonPress={() => refetchFeed()} />;
 
       return emptyComponent;
-    }, [emptyComponent, error, isConfigured, isLoading, pageCount, paddingBottom, paddingTop, refetchFeed, snapInterval]);
+    }, [emptyComponent, error, isConfigured, isLoading, pageCount, paddingBottom, paddingTop, refetchFeed, skeletonHeight]);
 
     return (
       <View
@@ -236,7 +246,6 @@ const FeedPostList = forwardRef(
             data={posts}
             extraData={extraData}
             keyExtractor={keyExtractor}
-            getItemLayout={getItemLayout}
             renderItem={renderItem}
             ItemSeparatorComponent={renderPostSeparator}
             contentContainerStyle={contentContainerStyle}
@@ -245,10 +254,7 @@ const FeedPostList = forwardRef(
             scrollEventThrottle={16}
             onViewableItemsChanged={handleViewableItemsChanged}
             viewabilityConfig={VIEWABILITY_CONFIG}
-            snapToInterval={snapToInterval}
-            snapToOffsets={snapToOffsets}
-            decelerationRate="fast"
-            disableIntervalMomentum
+            onScrollToIndexFailed={handleScrollToIndexFailed}
             showsVerticalScrollIndicator={false}
             removeClippedSubviews={Platform.OS === 'android'}
             initialNumToRender={3}
@@ -284,13 +290,14 @@ const styles = StyleSheet.create({
   emptyPostList: {
     justifyContent: 'center',
   },
+  // 목록 좌우 여백을 넘어 화면 끝까지 닿게 한다
   postSeparator: {
-    height: gap.M,
+    marginHorizontal: -padding.M,
   },
   // 카드 두 장 중 둘째는 화면 아래로 넘쳐 잘린다
   skeleton: {
     flex: 1,
-    gap: gap.M,
+    gap: gap.L,
     overflow: 'hidden',
   },
   footerLoading: {

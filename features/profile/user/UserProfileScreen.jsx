@@ -116,7 +116,7 @@ const UserProfileScreen = () => {
   const showMore = !followStatus?.isMe && !hidesPosts;
   const nickname = isWithdrawn ? WITHDRAWN_USER_NICKNAME : (user?.nickname ?? '');
   const userCode = isUnknown ? UNKNOWN_USER_CODE : user?.userCode;
-  // 팔로우해야 하면 '팔로우'(Solid), 팔로우 중이면 '팔로잉'(Ghost). 피드 ProfileBar 와 같다
+  // 팔로우해야 하면 '팔로우'(Solid), 팔로우 중이면 '팔로잉'(Ghost). 피드 상세 프로필 줄과 같다
   const followVariant = isFollowing ? BUTTON_VARIANT.GHOST : BUTTON_VARIANT.SOLID;
   const followLabel = isFollowing ? '팔로잉' : '팔로우';
   // 팔로우 상태를 받기 전에는 '팔로우' → '팔로잉'으로 바뀌어 보이지 않게 자리만 잡아 둔다.

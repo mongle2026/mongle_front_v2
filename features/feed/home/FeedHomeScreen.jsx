@@ -21,9 +21,11 @@ import { useIsSignedIn } from '../../../shared/auth/useAuthStore';
 import { colors } from '../../../shared/styles/color';
 
 import FeedPostItem from './components/FeedPostItem';
+import FeedCardMenuOverlay from './components/FeedCardMenuOverlay';
 import FeedPostList from './components/FeedPostList';
 import useFeedActions from '../hooks/useFeedActions';
 import useFeedHome from './hooks/useFeedHome';
+import useFeedCardMenu from './hooks/useFeedCardMenu';
 import useFeedListLayout from './hooks/useFeedListLayout';
 import useNotificationDeniedToast from './hooks/useNotificationDeniedToast';
 import useBrowseNotificationPermission from './hooks/useBrowseNotificationPermission';
@@ -82,14 +84,24 @@ const FeedHomeScreen = ({ navigation, route }) => {
     latest,
     following,
     isConfigured,
-    handlePressFollow,
-    pendingTargetUserIds,
   } = useFeedHome({ userId, loadLatest: hasOpenedLatest, loadFollowing: hasOpenedFollowing });
 
   const {
     handlePressLike,
     handlePressBookmark,
   } = useFeedActions({ userId });
+
+  // 카드 케밥 메뉴 (피드 상세 더보기 메뉴와 같은 항목)
+  const {
+    menu: cardMenu,
+    openMenu: handlePressMenu,
+    closeMenu: closeCardMenu,
+    isDeletingFeed,
+    handlePressEdit,
+    handlePressDelete,
+    handlePressReport,
+    handlePressBlock,
+  } = useFeedCardMenu({ navigation, userId });
 
   const isFocused = useIsFocused();
   const isCoachmarkRestored = useFeedCoachmarkStore(state => state.isRestored);
@@ -116,11 +128,9 @@ const FeedHomeScreen = ({ navigation, route }) => {
   });
 
   const {
-    postCardHeight,
-    snapInterval,
+    skeletonHeight,
     paddingTop,
     paddingBottom,
-    getItemLayout,
     handleListLayout,
   } = useFeedListLayout();
 
@@ -292,13 +302,9 @@ const FeedHomeScreen = ({ navigation, route }) => {
   }));
 
   const feedExtraData = useMemo(
-    () => ({ playingFeedId, pendingTargetUserIds }),
-    [pendingTargetUserIds, playingFeedId]
+    () => ({ playingFeedId }),
+    [playingFeedId]
   );
-
-  // 카드마다 새 객체를 넘기면 FeedPostItem memo가 깨져서
-  // 재생 중인 카드가 바뀔 때마다 보이는 카드 전부가 다시 그려진다
-  const cardStyle = useMemo(() => ({ height: postCardHeight }), [postCardHeight]);
 
   const handlePressPost = useCallback(
     item => {
@@ -336,36 +342,31 @@ const FeedHomeScreen = ({ navigation, route }) => {
   const renderPost = useCallback(
     ({ item }) => {
       const feedId = String(item.feedId);
-      const targetUserId = String(item?.user?.userId ?? '');
       const isMusicPlaying = playingFeedId === feedId;
 
       return (
         <FeedPostItem
           item={item}
           userId={userId}
-          cardStyle={cardStyle}
-          followDisabled={pendingTargetUserIds.has(targetUserId)}
           isMusicPlaying={isMusicPlaying}
           onPressPost={handlePressPost}
           onPressProfile={handlePressProfile}
           onPressComment={handlePressComment}
           onPressLike={handlePressLike}
           onPressBookmark={handlePressBookmark}
-          onPressFollow={handlePressFollow}
+          onPressMenu={handlePressMenu}
           onPressMusicPlayback={handlePressMusicPlayback}
         />
       );
     },
     [
-      cardStyle,
       handlePressBookmark,
       handlePressComment,
-      handlePressFollow,
       handlePressLike,
+      handlePressMenu,
       handlePressMusicPlayback,
       handlePressPost,
       handlePressProfile,
-      pendingTargetUserIds,
       playingFeedId,
       userId,
     ]
@@ -408,6 +409,7 @@ const FeedHomeScreen = ({ navigation, route }) => {
               onChangeTab={handleChangeTab}
               onPressButton={handlePressBell}
               showDot={hasUnreadNotification}
+              style={styles.topNavigation}
             />
           </Animated.View>
         </Animated.View>
@@ -429,8 +431,7 @@ const FeedHomeScreen = ({ navigation, route }) => {
           emptyComponent={recommendedEmpty}
           renderItem={renderPost}
           extraData={feedExtraData}
-          getItemLayout={getItemLayout}
-          snapInterval={snapInterval}
+          skeletonHeight={skeletonHeight}
           paddingTop={paddingTop}
           paddingBottom={paddingBottom}
           onLayout={handleListLayout}
@@ -449,8 +450,7 @@ const FeedHomeScreen = ({ navigation, route }) => {
             emptyComponent={recommendedEmpty}
             renderItem={renderPost}
             extraData={feedExtraData}
-            getItemLayout={getItemLayout}
-            snapInterval={snapInterval}
+            skeletonHeight={skeletonHeight}
             paddingTop={paddingTop}
             paddingBottom={paddingBottom}
             onLayout={handleListLayout}
@@ -470,8 +470,7 @@ const FeedHomeScreen = ({ navigation, route }) => {
             emptyComponent={followingEmpty}
             renderItem={renderPost}
             extraData={feedExtraData}
-            getItemLayout={getItemLayout}
-            snapInterval={snapInterval}
+            skeletonHeight={skeletonHeight}
             paddingTop={paddingTop}
             paddingBottom={paddingBottom}
             onLayout={handleListLayout}
@@ -496,6 +495,20 @@ const FeedHomeScreen = ({ navigation, route }) => {
       </Animated.View>
       </TabSwipeArea>
 
+      {cardMenu && (
+        <FeedCardMenuOverlay
+          // 다른 카드의 메뉴를 열면 위치를 처음부터 다시 잰다
+          key={String(cardMenu.feed.feedId)}
+          menu={cardMenu}
+          bottomInset={fabHeight}
+          onClose={closeCardMenu}
+          onPressEdit={handlePressEdit}
+          onPressDelete={handlePressDelete}
+          deleteDisabled={isDeletingFeed}
+          onPressReport={handlePressReport}
+          onPressBlock={handlePressBlock}
+        />
+      )}
     </View>
   );
 };
@@ -504,12 +517,16 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     position: 'relative',
-    backgroundColor: colors.bgBase,
+    backgroundColor: colors.bgSurface,
   },
   topSafeArea: {
     width: '100%',
     zIndex: 10,
-    backgroundColor: colors.bgBase,
+    backgroundColor: colors.bgSurface,
+  },
+  // 공용 TopNavigation 은 bgBase 라서 피드 홈에서만 흰색으로 덮는다
+  topNavigation: {
+    backgroundColor: colors.bgSurface,
   },
   // 접히는 동안 높이를 줄여 아래로 넘친 부분을 잘라낸다
   navContainer: {
@@ -526,7 +543,7 @@ const styles = StyleSheet.create({
   loginEmpty: {
     ...StyleSheet.absoluteFill,
     justifyContent: 'center',
-    backgroundColor: colors.bgBase,
+    backgroundColor: colors.bgSurface,
   },
 });
 
