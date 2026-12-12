@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import TopNavigation from '../../shared/components/navigation/topnavigation/TopNavigation';
 import TabBar from '../../shared/components/navigation/tabbar/TabBar';
+import TabSwipeArea from '../../shared/components/navigation/tabswipe/TabSwipeArea';
 import useCurrentUser from '../../shared/hooks/useCurrentUser';
 import { useIsSignedIn } from '../../shared/auth/useAuthStore';
 import Empty from '../../shared/components/content/Empty';
@@ -23,6 +24,7 @@ const ARCHIVE_TABS = [
 
 /* TabBar 는 인덱스 기반이라 key 와 매핑한다 */
 const ARCHIVE_TAB_LABELS = ARCHIVE_TABS.map(tab => tab.label);
+const ARCHIVE_TAB_KEYS = ARCHIVE_TABS.map(tab => tab.key);
 
 // route.params.tab 으로 열 탭을 지정할 수 있다 (예: 북마크 토스트의 '이동' → ARCHIVE_TAB.BOOKMARK)
 const ArchiveScreen = ({ navigation, route }) => {
@@ -96,34 +98,42 @@ const ArchiveScreen = ({ navigation, route }) => {
         onChange={handleChangeTab}
       />
 
-      {/* 로그인하지 않았으면 내 기록/북마크 탭 아래에 엠티뷰만 보여준다 */}
-      {isSignedIn ? (
-        <>
-          {activeTab === ARCHIVE_TAB.MYFEED && (
-            <MyFeedSection
-              navigation={navigation}
-              userId={userId}
-              onPressWriteFeed={handlePressWriteFeed}
-              onPressGenreMore={handlePressGenreMore}
-              onPressGenre={handlePressGenre}
-              onPressAllFeed={handlePressAllFeed}
-            />
-          )}
+      {/* 본문을 좌우로 밀면 내 기록 · 북마크 탭이 바뀐다 */}
+      <TabSwipeArea
+        tabKeys={ARCHIVE_TAB_KEYS}
+        activeTab={activeTab}
+        onChangeTab={setActiveTab}
+        style={styles.content}
+      >
+        {/* 로그인하지 않았으면 내 기록/북마크 탭 아래에 엠티뷰만 보여준다 */}
+        {isSignedIn ? (
+          <>
+            {activeTab === ARCHIVE_TAB.MYFEED && (
+              <MyFeedSection
+                navigation={navigation}
+                userId={userId}
+                onPressWriteFeed={handlePressWriteFeed}
+                onPressGenreMore={handlePressGenreMore}
+                onPressGenre={handlePressGenre}
+                onPressAllFeed={handlePressAllFeed}
+              />
+            )}
 
-          {activeTab === ARCHIVE_TAB.BOOKMARK && (
-            <BookmarkSection navigation={navigation} userId={userId} />
-          )}
-        </>
-      ) : (
-        <View style={styles.loginEmpty}>
-          <Empty
-            type="login"
-            title="로그인이 필요해요"
-            buttonLabel="로그인하러 가기"
-            onButtonPress={handlePressLogin}
-          />
-        </View>
-      )}
+            {activeTab === ARCHIVE_TAB.BOOKMARK && (
+              <BookmarkSection navigation={navigation} userId={userId} />
+            )}
+          </>
+        ) : (
+          <View style={styles.loginEmpty}>
+            <Empty
+              type="login"
+              title="로그인이 필요해요"
+              buttonLabel="로그인하러 가기"
+              onButtonPress={handlePressLogin}
+            />
+          </View>
+        )}
+      </TabSwipeArea>
     </View>
   );
 };
@@ -138,6 +148,9 @@ const styles = StyleSheet.create({
     width: '100%',
     zIndex: 10,
     backgroundColor: colors.bgBase,
+  },
+  content: {
+    flex: 1,
   },
   loginEmpty: {
     flex: 1,

@@ -13,6 +13,7 @@ import { BOTTOM_NAVIGATION_OVERFLOW } from '../../../shared/components/navigatio
 import { useWriteButtonCoachmark } from '../../../shared/components/navigation/bottomnavigation/WriteMenu';
 import Empty from '../../../shared/components/content/Empty';
 import TopNavigation from '../../../shared/components/navigation/topnavigation/TopNavigation';
+import TabSwipeArea from '../../../shared/components/navigation/tabswipe/TabSwipeArea';
 import { FEED_TAB, FEED_TOP_NAVIGATION_TABS } from '../constants';
 import useFeedMusicPlayback from '../../../shared/hooks/useFeedMusicPlayback';
 import useCurrentUser from '../../../shared/hooks/useCurrentUser';
@@ -36,6 +37,7 @@ import { hasId, isSameId } from '../../../shared/utils/id';
 const TAB_SWITCH_OFFSET = 24;
 const TAB_SWITCH_TIMING = { duration: 280, easing: Easing.out(Easing.cubic) };
 const getTabIndex = tab => FEED_TOP_NAVIGATION_TABS.findIndex(item => item.key === tab);
+const FEED_TAB_KEYS = FEED_TOP_NAVIGATION_TABS.map(item => item.key);
 
 // 신고 후 피드 상세가 닫히는 전환(ios_from_right)이 끝난 뒤에 다음 글로 스크롤한다
 const REPORTED_FEED_SCROLL_DELAY = 350;
@@ -411,6 +413,13 @@ const FeedHomeScreen = ({ navigation, route }) => {
         </Animated.View>
       </SafeAreaView>
 
+      {/* 본문을 좌우로 밀면 옆 탭으로 넘어간다 */}
+      <TabSwipeArea
+        tabKeys={FEED_TAB_KEYS}
+        activeTab={activeTab}
+        onChangeTab={handleChangeTab}
+        style={styles.listTransition}
+      >
       <Animated.View style={[styles.listTransition, tabSwitchStyle]}>
         <FeedPostList
           ref={recommendedListRef}
@@ -485,6 +494,7 @@ const FeedHomeScreen = ({ navigation, route }) => {
           </View>
         )}
       </Animated.View>
+      </TabSwipeArea>
 
     </View>
   );
