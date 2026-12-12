@@ -336,16 +336,17 @@ const CommentComposer = ({
     // 전송에 실패하면 쓰던 글을 되돌려 준다
     setValue('');
 
-    const isSubmitted = await onSubmit?.(content, visibility);
+    // 답글이면 원댓글의 범위를 넘긴다 (서버에는 보내지 않고, 먼저 그리는 임시 답글의 자물쇠 표시에만 쓰인다)
+    const isSubmitted = await onSubmit?.(content, effectiveVisibility);
 
     if (!isSubmitted) {
       setValue(previous => previous || content);
     }
   }, [
+    effectiveVisibility,
     isSubmitDisabled,
     onSubmit,
     value,
-    visibility,
   ]);
 
   const lockIcon = (
