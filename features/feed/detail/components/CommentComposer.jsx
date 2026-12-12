@@ -82,8 +82,8 @@ const CommentComposer = ({
 }) => {
   const [value, setValue] = useState('');
 
-  // 새 댓글의 공개 범위. 일반 댓글로 시작하고, 고른 값은 화면에 있는 동안 유지한다
-  const [visibility, setVisibility] = useState(COMMENT_VISIBILITY.PUBLIC);
+  // 새 댓글의 공개 범위. 비밀 댓글(글 작성자와 나만 봄)로 시작하고, 고른 값은 화면에 있는 동안 유지한다
+  const [visibility, setVisibility] = useState(COMMENT_VISIBILITY.PRIVATE);
 
   const toggleVisibility = useCallback(() => {
     setVisibility(previous =>
