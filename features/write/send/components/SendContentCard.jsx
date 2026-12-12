@@ -43,7 +43,7 @@ const SendContentCard = ({ kind, uri, layout, columnBottom, sinkOffset, contentO
           top,
           width: size,
           height: size,
-          borderRadius: kind === 'music' ? radius.XS : radius.XL,
+          borderRadius: kind === 'music' ? radius.XS : radius.L,
         },
         animatedStyle,
       ]}

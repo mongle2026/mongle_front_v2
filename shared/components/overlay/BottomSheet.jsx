@@ -348,8 +348,8 @@ export default BottomSheet;
 
 const styles = StyleSheet.create({
   container: {
-    borderTopLeftRadius: radius.XL,
-    borderTopRightRadius: radius.XL,
+    borderTopLeftRadius: radius.L,
+    borderTopRightRadius: radius.L,
 
     ...shadow.middleUp,
   },
@@ -360,8 +360,8 @@ const styles = StyleSheet.create({
   },
 
   background: {
-    borderTopLeftRadius: radius.XL,
-    borderTopRightRadius: radius.XL,
+    borderTopLeftRadius: radius.L,
+    borderTopRightRadius: radius.L,
 
     backgroundColor:
       colors.bgSurface,

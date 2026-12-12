@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   },
 
   commentDeleteItem: {
-    borderRadius: radius.XL,
+    borderRadius: radius.L,
     ...shadow.middleDown,
   },
 });

@@ -9,7 +9,7 @@
 | `radius.XS` | 5 | 짧은 변 24 이하 |
 | `radius.S` | 8 | 짧은 변 25~36 |
 | `radius.M` | 10 | 짧은 변 37~48 |
-| `radius.XL` | 12 | 짧은 변 49 이상 |
+| `radius.L` | 12 | 짧은 변 49 이상 |
 | `radius[999]` | 999 | 원형 · 알약 모양 |
 
 ## 기본 규칙: 짧은 변으로 정한다
@@ -21,7 +21,7 @@
 | 24 이하 | XS | ProfileImg S, IconButton S, UsernameTag, TabBar 밑줄, BottomSheet 손잡이 |
 | 25~36 | S | Button S · M, ProfileImg M, IconButton M · L, TopNavigation Item, 작성 LabeledButton |
 | 37~48 | M | Button L, FAB, SearchField, TextField, Toast, LabeledButton M |
-| 49 이상 | XL | Button XL, Dialog, BottomSheet, Menu, Comment, ListRow, WriteImg, Templete, StampItem, PatternItem |
+| 49 이상 | L | Button XL, Dialog, BottomSheet, Menu, Comment, ListRow, WriteImg, Templete, StampItem, PatternItem |
 
 - 높이가 내용에 따라 변하는 요소는 한 줄일 때의 높이로 정합니다.
 - 배경이 없어 모서리가 보이지 않는 컨테이너도 같은 규칙을 따릅니다.
@@ -36,9 +36,9 @@
 | 카드를 꽉 채우는 커버 (GenreCard, ProfileMusicCard) | M | 카드 모서리와 같아야 틈이 생기지 않는다. `MusicCoverImg`의 `borderRadius` prop으로 넘긴다 |
 | 앨범 커버 (`MusicCoverImg` 기본값) | XS | 크게 표시해도 네모난 재킷처럼 보이게 한다 |
 | 카드 안쪽 사진 (OthersPostCard, ShortPostCard의 `WriteImg`) | XS | 위쪽 앨범 커버(XS)와 맞추고, 카드(M)보다 덜 둥글게 한다 |
-| 템플릿 봉투 썸네일 (`Templete`의 `patternSlot`) | XS | 면이 꽉 찬 썸네일은 XL이면 너무 둥글다. 우표 슬롯과 바깥 container는 XL |
-| ProfileImg L (40, ListRow 이미지) | S | 행 배경(XL) 안의 작은 이미지라 한 단계 덜 둥글게 한다 |
-| 전송 카드 (`SendContentCard`) | 음악 XS, 그 외 XL | 음악 장은 앨범 커버와 맞춘다 |
+| 템플릿 봉투 썸네일 (`Templete`의 `patternSlot`) | XS | 면이 꽉 찬 썸네일은 L이면 너무 둥글다. 우표 슬롯과 바깥 container는 L |
+| ProfileImg L (40, ListRow 이미지) | S | 행 배경(L) 안의 작은 이미지라 한 단계 덜 둥글게 한다 |
+| 전송 카드 (`SendContentCard`) | 음악 XS, 그 외 L | 음악 장은 앨범 커버와 맞춘다 |
 | 원형 · 알약: Tabs 항목과 활성 칩, 토글, 체크, 재생 버튼, 색상 칩, 숫자 · 프로필 배지, 실패 아이콘 원, 점, 로딩 꽃잎 | 999 | 크기와 상관없이 `radius[999]`. `크기 / 2` 같은 계산값을 쓰지 않는다 |
 
 ## 새 요소에 적용하는 순서

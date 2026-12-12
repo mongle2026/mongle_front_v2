@@ -39,7 +39,7 @@ export const WriteImg = memo(
     style,
     pointerEvents,
     ratio = WRITE_IMG_RATIO.FOUR_THREE,
-    borderRadius = radius.XL,
+    borderRadius = radius.L,
     effect = WRITE_IMG_EFFECT.FILM,
   }) => {
     const aspectRatio =

@@ -145,7 +145,7 @@ const ProfileInfoEditScreen = () => {
 
         {/* 가운데 큰 프로필 사진과 입력칸 두 개 자리 */}
         <Skeleton.Group style={styles.skeleton}>
-          <Skeleton width={104} height={104} radius={radius.XL} />
+          <Skeleton width={104} height={104} radius={radius.L} />
           <View style={styles.skeletonFields}>
             <Skeleton height={44} radius={radius.M} />
             <Skeleton height={44} radius={radius.M} />

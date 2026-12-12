@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: gap.M,
 
-    borderRadius: radius.XL,
+    borderRadius: radius.L,
     backgroundColor: colors.fillSurface,
   },
 

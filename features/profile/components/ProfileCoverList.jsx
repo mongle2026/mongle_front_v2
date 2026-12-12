@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: padding.L,
     // 커버 그리드 아래 여백(padding.XXL + 하단 inset)은 contentContainerStyle 에서 준다
     flexDirection: 'column',
-    borderRadius: radius.XL,
+    borderRadius: radius.L,
   },
 
   // 실패 화면을 프로필 정보 아래 남은 높이 가운데에 둔다

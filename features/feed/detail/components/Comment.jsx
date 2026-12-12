@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: gap.M,
-    borderRadius: radius.XL,
+    borderRadius: radius.L,
     backgroundColor: colors.fillSurface,
   },
 
