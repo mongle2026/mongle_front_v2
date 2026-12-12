@@ -86,6 +86,10 @@ import OutlinedLetter24 from '../../../assets/icons/outlined/ic_letter_24.svg';
 import OutlinedLetter16 from '../../../assets/icons/outlined/ic_letter_16.svg';
 import FilledLetter24 from '../../../assets/icons/filled/ic_letter_24.svg';
 import FilledLetter16 from '../../../assets/icons/filled/ic_letter_16.svg';
+import OutlinedLock24 from '../../../assets/icons/outlined/ic_lock_24.svg';
+import OutlinedLock16 from '../../../assets/icons/outlined/ic_lock_16.svg';
+import FilledLock24 from '../../../assets/icons/filled/ic_lock_24.svg';
+import FilledLock16 from '../../../assets/icons/filled/ic_lock_16.svg';
 import OutlinedMusic24 from '../../../assets/icons/outlined/ic_music_24.svg';
 import OutlinedMusic16 from '../../../assets/icons/outlined/ic_music_16.svg';
 import FilledMusic24 from '../../../assets/icons/filled/ic_music_24.svg';
@@ -130,6 +134,10 @@ import OutlinedTrash24 from '../../../assets/icons/outlined/ic_trash_24.svg';
 import OutlinedTrash16 from '../../../assets/icons/outlined/ic_trash_16.svg';
 import FilledTrash24 from '../../../assets/icons/filled/ic_trash_24.svg';
 import FilledTrash16 from '../../../assets/icons/filled/ic_trash_16.svg';
+import OutlinedUnlock24 from '../../../assets/icons/outlined/ic_unlock_24.svg';
+import OutlinedUnlock16 from '../../../assets/icons/outlined/ic_unlock_16.svg';
+import FilledUnlock24 from '../../../assets/icons/filled/ic_unlock_24.svg';
+import FilledUnlock16 from '../../../assets/icons/filled/ic_unlock_16.svg';
 import OutlinedX24 from '../../../assets/icons/outlined/ic_x_24.svg';
 import OutlinedX16 from '../../../assets/icons/outlined/ic_x_16.svg';
 
@@ -161,6 +169,7 @@ const ICONS = {
   kebab: { filled: { 24: FilledKebab24, 16: FilledKebab16 } },
   keyboard_hide: { outlined: { 24: OutlinedKeyboardHide24, 16: OutlinedKeyboardHide16 }, filled: { 24: FilledKeyboardHide24, 16: FilledKeyboardHide16 } },
   letter: { outlined: { 24: OutlinedLetter24, 16: OutlinedLetter16 }, filled: { 24: FilledLetter24, 16: FilledLetter16 } },
+  lock: { outlined: { 24: OutlinedLock24, 16: OutlinedLock16 }, filled: { 24: FilledLock24, 16: FilledLock16 } },
   music: { outlined: { 24: OutlinedMusic24, 16: OutlinedMusic16 }, filled: { 24: FilledMusic24, 16: FilledMusic16 } },
   pause: { outlined: { 24: OutlinedPause24, 16: OutlinedPause16 }, filled: { 24: FilledPause24, 16: FilledPause16 } },
   pencil: { outlined: { 24: OutlinedPencil24, 16: OutlinedPencil16 }, filled: { 24: FilledPencil24, 16: FilledPencil16 } },
@@ -173,6 +182,7 @@ const ICONS = {
   settings: { outlined: { 24: OutlinedSettings24, 16: OutlinedSettings16 }, filled: { 24: FilledSettings24, 16: FilledSettings16 } },
   share: { outlined: { 24: OutlinedShare24, 16: OutlinedShare16 }, filled: { 24: FilledShare24, 16: FilledShare16 } },
   trash: { outlined: { 24: OutlinedTrash24, 16: OutlinedTrash16 }, filled: { 24: FilledTrash24, 16: FilledTrash16 } },
+  unlock: { outlined: { 24: OutlinedUnlock24, 16: OutlinedUnlock16 }, filled: { 24: FilledUnlock24, 16: FilledUnlock16 } },
   x: { outlined: { 24: OutlinedX24, 16: OutlinedX16 } },
 };
 
