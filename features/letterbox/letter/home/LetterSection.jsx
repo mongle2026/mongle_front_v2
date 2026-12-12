@@ -7,10 +7,12 @@ import Empty from '../../../../shared/components/content/Empty';
 import PullToRefresh from '../../../../shared/components/layout/PullToRefresh';
 import Tabs, { TABS_BOTTOM_FADE_HEIGHT } from '../../../../shared/components/navigation/tabs/Tabs';
 import usePullRefresh from '../../../../shared/hooks/usePullRefresh';
+import { useDialog } from '../../../../shared/providers/DialogProvider';
 import { gap, padding } from '../../../../shared/styles/token';
 
 import { letterboxKeys } from '../../api/letterboxKeys';
 import Card from '../../components/Card';
+import EnvelopePreview from '../../components/EnvelopePreview';
 import { LetterListSkeleton } from '../../components/LetterSkeletons';
 import useLetterBox from './hooks/useLetterBox';
 import UnreadLetterStack from './components/UnreadLetterStack';
@@ -58,10 +60,15 @@ const letterKeyExtractor = letter => String(letter.letterId);
 const renderLetterSeparator = () => <View style={styles.letterSeparator} />;
 
 // 목록이 다시 그려져도 편지가 그대로면 카드(봉투 SVG)를 다시 그리지 않게 onPress 를 고정한다
-const LetterCard = memo(({ letter, showType, onPressLetter }) => {
+const LetterCard = memo(({ letter, showType, onPressLetter, onPressEnvelope }) => {
   const handlePress = useCallback(() => onPressLetter?.(letter), [letter, onPressLetter]);
-  return <Card letter={letter} showType={showType} onPress={handlePress} />;
+  const handlePressEnvelope = useCallback(() => onPressEnvelope?.(letter), [letter, onPressEnvelope]);
+  return (
+    <Card letter={letter} showType={showType} onPress={handlePress} onPressEnvelope={handlePressEnvelope} />
+  );
 });
+
+const ENVELOPE_PREVIEW_DIALOG_ID = 'letterbox-envelope-preview';
 
 // bottomInset: 목록 하단이 FAB에 가려지지 않도록 확보할 여백
 // onPressLetter: 편지 카드를 누르면 letter 객체와 함께 호출
@@ -71,6 +78,16 @@ const LetterCard = memo(({ letter, showType, onPressLetter }) => {
 const LetterSection = ({ userId, isSignedIn = true, bottomInset = 0, resetKey = 0, onPressLetter, onPressLogin }) => {
   const queryClient = useQueryClient();
   const letterListRef = useRef(null);
+  const { openDialog } = useDialog();
+
+  // 카드의 봉투를 누르면 딤을 깔고 봉투를 크게 보여준다. 봉투를 누르면 뒤집히고, 딤을 누르면 닫힌다
+  const handlePressEnvelope = useCallback(letter => {
+    openDialog({
+      id: ENVELOPE_PREVIEW_DIALOG_ID,
+      accessibilityLabel: '봉투 닫기',
+      renderContent: () => <EnvelopePreview letter={letter} />,
+    });
+  }, [openDialog]);
 
   // 기본 필터가 정해지기 전에는 null
   const [activeFilter, setActiveFilter] = useState(null);
@@ -163,8 +180,15 @@ const LetterSection = ({ userId, isSignedIn = true, bottomInset = 0, resetKey = 
   // 받은 / 보낸 / 나에게 쓴 편지 칩은 종류가 섞여 있는 '전체'에서만 보여준다
   const showsLetterType = activeFilter === LETTER_FILTER.ALL;
   const renderLetter = useCallback(
-    ({ item }) => <LetterCard letter={item} showType={showsLetterType} onPressLetter={onPressLetter} />,
-    [onPressLetter, showsLetterType]
+    ({ item }) => (
+      <LetterCard
+        letter={item}
+        showType={showsLetterType}
+        onPressLetter={onPressLetter}
+        onPressEnvelope={handlePressEnvelope}
+      />
+    ),
+    [handlePressEnvelope, onPressLetter, showsLetterType]
   );
 
   return (

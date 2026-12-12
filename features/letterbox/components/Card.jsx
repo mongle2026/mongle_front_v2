@@ -61,9 +61,10 @@ function isWhiteColor(hex) {
  * @param {boolean} [showType] 받은 / 보낸 / 나에게 쓴 편지 칩을 보여줄지. 편지 종류가 섞여 있는 '전체' 목록에서만 켠다.
  *   켜져 있으면 나에게 쓴 편지는 이름 뒤에 '(나)'를 붙인다
  * @param {() => void} [onPress]
+ * @param {() => void} [onPressEnvelope] 봉투 영역을 누르면 카드 onPress 대신 호출 (봉투 크게 보기)
  * @param {import('react-native').StyleProp<import('react-native').ViewStyle>} [style]
  */
-function Card({ letter = {}, type, showType = true, onPress, style }) {
+function Card({ letter = {}, type, showType = true, onPress, onPressEnvelope, style }) {
   const {
     profileImageUri,
     nickname = '',
@@ -126,24 +127,32 @@ function Card({ letter = {}, type, showType = true, onPress, style }) {
       <View style={styles.body}>
         {/* 봉투 + 뒤로 나온 CD(읽은 편지 · 보낸 편지) 또는 우표(안 읽은 편지). 가린 편지는 보여주지 않는다.
             봉투가 다 그려진 뒤(onReady) CD · 우표와 함께 한꺼번에 나타난다 */}
+        {/* 봉투 영역을 누르면 카드 대신 봉투 크게 보기(onPressEnvelope)가 눌린다 */}
         {!isBlinded && (
-          <Animated.View style={[styles.envelopeArea, envelopeFadeStyle]}>
-            {isReadType ? (
-              <CdCover imageUri={music.artworkUri} size={CD_SIZE} style={styles.cd} />
-            ) : (
-              <StampImage StampSvg={StampSvg} style={styles.stamp} pointerEvents="none" />
-            )}
-            <Letter
-              onReady={handleLetterReady}
-              type="front"
-              BackgroundSvg={FrontSvg}
-              FlapSvg={FlapSvg}
-              shadow={false}
-              style={styles.letter}
-            />
-            {/* 흰 봉투는 흰 카드에 묻히므로 그림자 대신 둘레에 옅은 선을 그린다. 봉투 그림이 테두리를 덮지 않게 위에 겹친다 */}
-            {isWhiteEnvelope && <View pointerEvents="none" style={styles.letterStroke} />}
-          </Animated.View>
+          <Pressable
+            onPress={onPressEnvelope}
+            disabled={!onPressEnvelope}
+            accessibilityRole={onPressEnvelope ? 'button' : undefined}
+            accessibilityLabel={onPressEnvelope ? '봉투 크게 보기' : undefined}
+          >
+            <Animated.View style={[styles.envelopeArea, envelopeFadeStyle]}>
+              {isReadType ? (
+                <CdCover imageUri={music.artworkUri} size={CD_SIZE} style={styles.cd} />
+              ) : (
+                <StampImage StampSvg={StampSvg} style={styles.stamp} pointerEvents="none" />
+              )}
+              <Letter
+                onReady={handleLetterReady}
+                type="front"
+                BackgroundSvg={FrontSvg}
+                FlapSvg={FlapSvg}
+                shadow={false}
+                style={styles.letter}
+              />
+              {/* 흰 봉투는 흰 카드에 묻히므로 그림자 대신 둘레에 옅은 선을 그린다. 봉투 그림이 테두리를 덮지 않게 위에 겹친다 */}
+              {isWhiteEnvelope && <View pointerEvents="none" style={styles.letterStroke} />}
+            </Animated.View>
+          </Pressable>
         )}
 
         <View style={styles.infoContainer}>
