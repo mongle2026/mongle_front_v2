@@ -6,7 +6,8 @@ const useCommentComposer=({createComment})=>{
 
   // 입력 중인 글자는 CommentComposer가 들고 있고,
   // 여기서는 전송 성공 여부만 돌려준다 (실패하면 CommentComposer가 입력한 글을 되돌림)
-  const handleSubmitComment=useCallback(async content=>{
+  // visibility 는 원댓글일 때만 쓰인다 (답글은 서버가 원댓글의 범위를 따른다)
+  const handleSubmitComment=useCallback(async(content,visibility)=>{
     const target=replyTarget;
 
     // 입력창이 바로 비워지므로 답글 대상도 함께 해제하고, 실패하면 되돌린다
@@ -17,6 +18,7 @@ const useCommentComposer=({createComment})=>{
         content,
         rootCommentId:target?.rootCommentId??null,
         replyToUserId:target?.userId??null,
+        visibility,
       });
 
       return true;
@@ -35,6 +37,7 @@ const useCommentComposer=({createComment})=>{
       rootCommentId:target.rootCommentId,
       userId:target.userId,
       userCode:target.userCode,
+      visibility:target.visibility,
     });
 
     setReplyFocusRequestKey(previous=>previous+1);

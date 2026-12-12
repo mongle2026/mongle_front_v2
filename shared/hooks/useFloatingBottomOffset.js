@@ -75,7 +75,7 @@ export function useKeyboardHeight() {
 }
 
 /**
- * 화면 하단에 붙는 바(작성 BottomBar · 댓글 입력바)의 위치 값.
+ * 화면 하단에 붙는 바(작성 BottomBar · 댓글 입력창)의 위치 값.
  *
  * bottom
  *   바를 화면 아래에서 얼마나 띄울지. 키보드가 올라와 있으면 키보드 높이,

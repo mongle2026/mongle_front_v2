@@ -16,7 +16,7 @@ const BLOCK_DIALOG_ID = 'user-block-dialog';
  * openBlockDialog({ targetUserId, userCode, toastBottomOffset }):
  * '[아이디]님을 차단할까요?' Dialog 를 띄우고, '차단'을 누르면 차단한 뒤 토스트를 띄운다.
  * - targetUserId: 차단할 사람의 publicId
- * - toastBottomOffset: 차단 완료 토스트 위치 (화면마다 CommentBar · 하단 안전영역 위)
+ * - toastBottomOffset: 차단 완료 토스트 위치 (화면마다 CommentComposer · 하단 안전영역 위)
  * 로그인하지 않았으면 차단 Dialog 대신 로그인 안내 Dialog 를 띄운다.
  */
 export default function useBlockDialog() {

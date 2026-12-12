@@ -12,6 +12,14 @@ import { formatDateDetail } from '../../../../shared/utils/dateUtils';
 import { feedCommentKeys } from '../../api/feedCache';
 import { hasId, isSameId } from '../../../../shared/utils/id';
 
+// 댓글 공개 범위 (서버 CommentVisibility). 보내지 않으면 서버가 PRIVATE 로 저장한다
+export const COMMENT_VISIBILITY = Object.freeze({
+  // 글 작성자와 댓글 작성자만 볼 수 있다 (비밀 댓글)
+  PRIVATE: 'PRIVATE',
+  // 글을 볼 수 있는 누구나 볼 수 있다
+  PUBLIC: 'PUBLIC',
+});
+
 const normalizeComment = ({
   comment,
   depth,
@@ -42,6 +50,9 @@ const normalizeComment = ({
     isRestricted: Boolean(comment.user?.isRestricted),
 
     comment: comment.content ?? '',
+
+    // 공개 범위. 답글은 서버가 원댓글과 같은 값으로 보내 준다
+    visibility: comment.visibility ?? COMMENT_VISIBILITY.PRIVATE,
 
     createdAt: comment.createdAt
       ? formatDateDetail(comment.createdAt)
@@ -184,6 +195,7 @@ export default function useFeedComments({
         content,
         rootCommentId = null,
         replyToUserId = null,
+        visibility = COMMENT_VISIBILITY.PRIVATE,
       }) => {
         const normalizedContent =
           String(content ?? '').trim();
@@ -214,6 +226,13 @@ export default function useFeedComments({
                     replyToUserId,
                   }
                 : {}),
+
+              // 답글은 서버가 원댓글의 범위를 따르므로 원댓글에만 보낸다
+              ...(rootCommentId
+                ? {}
+                : {
+                    visibility,
+                  }),
             },
           );
 
@@ -224,6 +243,7 @@ export default function useFeedComments({
       onMutate: async ({
         content,
         rootCommentId = null,
+        visibility = COMMENT_VISIBILITY.PRIVATE,
       }) => {
         const normalizedContent =
           String(content ?? '').trim();
@@ -258,6 +278,7 @@ export default function useFeedComments({
               },
               content: normalizedContent,
               rootCommentId: rootCommentId ?? null,
+              visibility,
               createdAt: now,
               updatedAt: now,
               isPending: true,

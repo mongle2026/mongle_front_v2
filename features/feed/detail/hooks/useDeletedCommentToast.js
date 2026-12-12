@@ -10,7 +10,7 @@ import { isSameId } from '../../../../shared/utils/id';
  *
  * 캐시가 오래돼 다시 받아오는 중이면 그 결과를 기다렸다가 확인한다.
  * (캐시가 아직 신선하면 다시 받아오지 않으므로 캐시 목록으로 바로 확인한다.)
- * Toast가 CommentBar 위에 뜨도록 CommentBar 높이가 잡힌 뒤에 띄운다.
+ * Toast가 CommentComposer 위에 뜨도록 CommentComposer 높이가 잡힌 뒤에 띄운다.
  */
 const useDeletedCommentToast = ({
   commentId,
@@ -19,14 +19,14 @@ const useDeletedCommentToast = ({
   isCommentsSettled,
   isFeedVisible,
   bottomOffset,
-  isCommentBarMeasured,
+  isCommentComposerMeasured,
 }) => {
   const { showToast } = useGlobalOverlay();
   const hasCheckedRef = useRef(false);
 
   useEffect(() => {
     if (hasCheckedRef.current || commentId == null) return;
-    if (!isFeedVisible || !isCommentsSettled || !isCommentBarMeasured) return;
+    if (!isFeedVisible || !isCommentsSettled || !isCommentComposerMeasured) return;
 
     hasCheckedRef.current = true;
 
@@ -45,7 +45,7 @@ const useDeletedCommentToast = ({
     bottomOffset,
     commentId,
     comments,
-    isCommentBarMeasured,
+    isCommentComposerMeasured,
     isCommentsSettled,
     isFeedVisible,
     isReply,

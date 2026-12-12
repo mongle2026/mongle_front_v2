@@ -19,7 +19,7 @@ import Icon from '../../../../shared/components/icon/Icon';
 // Button Icon S 의 아이콘 크기와 같게 그린다
 const ICON_SIZE = 20;
 
-// 글을 쓰기 시작하면 회색 화살표가 검정으로 서서히 바뀐다
+// 글을 쓰기 시작하면 버튼이 검정(Solid)으로 바뀌고 화살표가 흰색으로 서서히 바뀐다
 const ENABLE_TIMING = { duration: 180, easing: Easing.out(Easing.quad) };
 
 // 전송: 화살표가 위로 날아가며 사라지고, 아래에서 다시 올라와 제자리에 앉는다
@@ -34,7 +34,7 @@ const playSendHaptic = () => {
 };
 
 /**
- * 댓글 입력바의 전송(↑) 버튼.
+ * 댓글 입력창의 전송(↑) 버튼.
  * 비활성 ↔ 활성 색이 부드럽게 바뀌고, 누르면 화살표가 위로 날아갔다 돌아오며 전송된다.
  */
 const CommentSendButton = ({
@@ -55,7 +55,7 @@ const CommentSendButton = ({
     transform: [{ translateY: launchY.value }],
   }));
 
-  // 회색 · 검정 화살표를 겹쳐 두고 검정 쪽 투명도만 바꿔 색이 바뀌는 것처럼 보이게 한다
+  // 회색 · 흰색 화살표를 겹쳐 두고 흰색 쪽 투명도만 바꿔 색이 바뀌는 것처럼 보이게 한다
   const activeArrowStyle = useAnimatedStyle(() => ({
     opacity: enabledProgress.value,
   }));
@@ -81,7 +81,8 @@ const CommentSendButton = ({
 
   return (
     <Button
-      variant={BUTTON_VARIANT.PLAIN}
+      // Figma: 비활성 fillNeutralWeak · 활성 fillNeutralStrong
+      variant={disabled ? BUTTON_VARIANT.DISABLED : BUTTON_VARIANT.SOLID}
       size={BUTTON_SIZE.S}
       icon={
         <Animated.View style={[styles.arrow, arrowStyle]}>
@@ -95,19 +96,25 @@ const CommentSendButton = ({
             <Icon
               name="arrow_up"
               size={ICON_SIZE}
-              color={colors.fgNeutralPrimary}
+              color={colors.fgNeutralInverted}
             />
           </Animated.View>
         </Animated.View>
       }
       onPress={handlePress}
       disabled={disabled}
+      style={styles.button}
       accessibilityLabel={accessibilityLabel}
     />
   );
 };
 
 const styles = StyleSheet.create({
+  // Button 기본값(alignSelf: flex-start)을 덮어, 입력이 여러 줄이 돼도 버튼은 입력 줄 맨 아래에 붙어 있게 한다
+  button: {
+    alignSelf: 'flex-end',
+  },
+
   arrow: {
     width: ICON_SIZE,
     height: ICON_SIZE,

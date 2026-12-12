@@ -11,6 +11,7 @@ import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../../../shared/componen
 import LabeledButton from '../../../../shared/components/action/LabeledButton';
 import ProfileImg from '../../../../shared/components/atomic/ProfileImg';
 import FontFallbackText from '../../../../shared/components/atomic/FontFallbackText';
+import Icon from '../../../../shared/components/icon/Icon';
 
 import { colors } from '../../../../shared/styles/color';
 import { gap, padding, radius } from '../../../../shared/styles/token';
@@ -20,6 +21,9 @@ const BLINDED_AUTHOR_NAME = '(삭제된 댓글)';
 const BLINDED_COMMENT = '운영정책에 따라 삭제된 댓글이에요.';
 const RESTRICTED_AUTHOR_NAME = '(이용이 제한된 회원)';
 
+// Figma: detail/Comment 의 ic_lock (filled, 16)
+const SECRET_ICON_SIZE = 16;
+
 const Comment = ({
   userCode,
   // 탈퇴한 회원의 댓글이면 아이디 대신 닉네임(서버가 '(탈퇴한 회원)'으로 보낸다), 프로필 사진은 탈퇴 회원 이미지로 고정한다
@@ -28,6 +32,8 @@ const Comment = ({
   isRestricted = false,
   // 운영자가 가린 댓글이면 아이디 · 내용 · 프로필 사진을 가림 안내로 바꾸고 답글 달기를 막는다
   isBlinded = false,
+  // 비밀 댓글(글 작성자와 댓글 작성자만 봄)이면 아이디 앞에 자물쇠를 붙인다. 답글은 원댓글의 범위를 따른다
+  isSecret = false,
   nickname,
   comment,
   createdAt,
@@ -127,6 +133,16 @@ const Comment = ({
 
           <View style={styles.body}>
             <View style={styles.header}>
+              {isSecret && (
+                <Icon
+                  name="lock"
+                  variant="filled"
+                  size={SECRET_ICON_SIZE}
+                  color={colors.fgNeutralTertiary}
+                  accessibilityLabel="비밀 댓글"
+                />
+              )}
+
               <Text
                 numberOfLines={1}
                 ellipsizeMode="tail"

@@ -11,7 +11,7 @@ import { PATTERNS, STAMPS } from '../../../shared/data/envelopeData';
 import PostCard from '../../feed/home/components/PostCard';
 import FeedListState from '../../feed/home/components/FeedListState';
 import Comment from '../../feed/detail/components/Comment';
-import CommentBar from '../../feed/detail/components/CommentBar';
+import CommentComposer from '../../feed/detail/components/CommentComposer';
 import FeedDetailContent from '../../feed/detail/components/FeedDetailContent';
 
 // archive
@@ -52,6 +52,7 @@ import { CatalogSection, Specimen } from '../components/Specimen';
 // 단독으로 그리기 어려워 제외한다
 
 const noop = () => {};
+const submitSample = async () => true;
 
 const sampleUri = seed => `https://picsum.photos/seed/${seed}/400/400`;
 const SAMPLE_IMAGE_URI = sampleUri('mongle');
@@ -105,7 +106,6 @@ const FeedSection = () => {
   const [isLiked, setIsLiked] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [comment, setComment] = useState('');
 
   return (
     <CatalogSection title="Feed">
@@ -160,10 +160,10 @@ const FeedSection = () => {
         />
       </Specimen>
 
-      <Specimen name="CommentBar" note="댓글 / 답글 / disabled" contentStyle={stretch}>
-        <CommentBar value={comment} onChangeText={setComment} onSubmit={() => setComment('')} profileImageUri={SAMPLE_IMAGE_URI} />
-        <CommentBar profileImageUri={SAMPLE_IMAGE_URI} isReply targetUsername="user_001" onClose={noop} />
-        <CommentBar profileImageUri={SAMPLE_IMAGE_URI} disabled />
+      <Specimen name="CommentComposer" note="댓글 / 비밀 답글 / disabled" contentStyle={stretch}>
+        <CommentComposer targetUsername="mongle" onSubmit={submitSample} />
+        <CommentComposer isReply replyVisibility="PRIVATE" targetUsername="user_001" onClose={noop} />
+        <CommentComposer disabled />
       </Specimen>
 
       <Specimen name="FeedListState" note="loading / message" contentStyle={stretch}>

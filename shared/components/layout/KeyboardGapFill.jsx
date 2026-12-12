@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { colors } from '../../styles/color';
 
 /**
- * 키보드 위에 붙는 바(댓글 입력바 · 작성 BottomBar) 아래로 바 배경을 키보드 높이만큼 늘린다.
+ * 키보드 위에 붙는 바(댓글 입력창 · 작성 BottomBar) 아래로 바 배경을 키보드 높이만큼 늘린다.
  *
  * iOS 키보드는 윗모서리가 둥글어서, 바를 키보드 바로 위에 붙여도
  * 양쪽 둥근 모서리 틈으로 뒤의 화면(스크롤 내용)이 비쳐 보인다.

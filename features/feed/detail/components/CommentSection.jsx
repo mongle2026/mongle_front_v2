@@ -11,6 +11,7 @@ import Empty from '../../../../shared/components/content/Empty';
 import ListHeader from '../../../../shared/components/content/ListHeader';
 
 import Comment from './Comment';
+import { COMMENT_VISIBILITY } from '../hooks/useFeedComments';
 
 /*
  * 방금 보낸 댓글(서버 저장 전 임시 댓글)은 위에서 살짝 내려오며 나타나고,
@@ -26,7 +27,7 @@ const DELETED_COMMENT_EXITING = FadeOut.duration(180);
 const COMMENT_LAYOUT_TRANSITION = LinearTransition.duration(240).easing(Easing.out(Easing.cubic));
 
 const EMPTY_COMMENT_BODY =
-  '댓글은 글 작성자와 나만 볼 수 있어요.\n첫 댓글을 남겨 작성자와 이야기해보세요!';
+  '아직 댓글이 없어요.\n첫 댓글을 남겨 보세요!';
 
 const CommentSection = ({
   comments = [],
@@ -82,6 +83,8 @@ const CommentSection = ({
       rootCommentId: root.commentId,
       userId: comment.userId,
       userCode: comment.userCode,
+      // 답글은 원댓글의 공개 범위를 따른다 (입력창에 그대로 보여준다)
+      visibility: root.visibility,
     };
   };
 
@@ -120,6 +123,7 @@ const CommentSection = ({
                 isWithdrawn={comment.isWithdrawn}
                 isRestricted={comment.isRestricted}
                 isBlinded={comment.isBlinded}
+                isSecret={comment.visibility === COMMENT_VISIBILITY.PRIVATE}
                 nickname={comment.nickname}
                 comment={comment.comment}
                 createdAt={comment.createdAt}

@@ -10,7 +10,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /**
- * 키보드 위에 붙는 하단 바(댓글 입력바 · 작성 BottomBar)의 위치 값.
+ * 키보드 위에 붙는 하단 바(댓글 입력창 · 작성 BottomBar)의 위치 값.
  *
  * 바는 키보드 높이를 프레임마다 따라가며(useAnimatedKeyboard) 키보드와 한 몸처럼 아래에서 올라온다.
  * 안쪽 아래 여백은 항상 홈 인디케이터만큼 두고, 키보드가 올라오면 그 여백만큼은 키보드 뒤로 겹쳐서

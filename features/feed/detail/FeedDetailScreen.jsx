@@ -94,7 +94,7 @@ const FeedDetailScreen = ({ navigation, route }) => {
   const { isSignedIn, requireLogin } = useLoginDialog();
   const insets = useSafeAreaInsets();
 
-  const commentBarRef = useRef(null);
+  const commentComposerRef = useRef(null);
 
   const feedId = route?.params?.feedId;
 
@@ -113,29 +113,29 @@ const FeedDetailScreen = ({ navigation, route }) => {
   } = useScrollToComment({ shouldScrollToComment });
 
   /*
-   * 댓글 입력바 위치 (키보드에 붙어 움직인다).
-   * commentBarBottom  : 키보드가 다 올라왔을 때 바를 화면 아래에서 띄우는 값 (스크롤 여백 · 위치 계산용)
-   * commentBarPadding : 바 안쪽 아래 여백 (홈 인디케이터)
+   * 댓글 입력창 위치 (키보드에 붙어 움직인다).
+   * commentComposerBottom  : 키보드가 다 올라왔을 때 바를 화면 아래에서 띄우는 값 (스크롤 여백 · 위치 계산용)
+   * commentComposerPadding : 바 안쪽 아래 여백 (홈 인디케이터)
    */
   const {
     keyboardHeight,
     isKeyboardVisible,
-    barBottom: commentBarBottom,
-    barPadding: commentBarPadding,
-    barAnimatedStyle: commentBarAnimatedStyle,
+    barBottom: commentComposerBottom,
+    barPadding: commentComposerPadding,
+    barAnimatedStyle: commentComposerAnimatedStyle,
   } = useKeyboardAttachedBar();
 
   const [isFeedMenuOpen, setIsFeedMenuOpen] = useState(false);
-  const [measuredCommentBarHeight, setCommentBarHeight] = useState(0);
+  const [measuredCommentComposerHeight, setCommentComposerHeight] = useState(0);
 
   /*
-   * 비로그인 사용자에게는 댓글 입력바를 보여주지 않는다.
+   * 비로그인 사용자에게는 댓글 입력창를 보여주지 않는다.
    * 바가 없으면 Toast · 스크롤 여백 · 메뉴 위치는 바 대신 하단 안전영역을 기준으로 잡는다.
    * (재어 둔 바 높이에 SafeArea 여백이 포함돼 있으므로 같은 자리를 차지하는 값이다)
    */
-  const showCommentBar = isSignedIn;
-  const commentBarHeight = showCommentBar ? measuredCommentBarHeight : insets.bottom;
-  const isCommentBarMeasured = !showCommentBar || measuredCommentBarHeight > 0;
+  const showCommentComposer = isSignedIn;
+  const commentComposerHeight = showCommentComposer ? measuredCommentComposerHeight : insets.bottom;
+  const isCommentComposerMeasured = !showCommentComposer || measuredCommentComposerHeight > 0;
 
   const {
     feed,
@@ -156,7 +156,7 @@ const FeedDetailScreen = ({ navigation, route }) => {
         message: '기록을 삭제하지 못했습니다.',
         icon: 'alert',
         iconColor: colors.fgCriticalInverted,
-        bottomOffset: commentBarBottom + commentBarHeight,
+        bottomOffset: commentComposerBottom + commentComposerHeight,
       });
     },
   });
@@ -205,14 +205,14 @@ const FeedDetailScreen = ({ navigation, route }) => {
     comments,
     isCommentsSettled,
     isFeedVisible: Boolean(feed) && !isDeleted,
-    bottomOffset: commentBarBottom + commentBarHeight,
-    isCommentBarMeasured,
+    bottomOffset: commentComposerBottom + commentComposerHeight,
+    isCommentComposerMeasured,
   });
 
-  // 여기서 로그인해 가입하고 돌아왔으면 다른 Toast 처럼 CommentBar 위에 가입 완료 Toast 를 띄운다
+  // 여기서 로그인해 가입하고 돌아왔으면 다른 Toast 처럼 CommentComposer 위에 가입 완료 Toast 를 띄운다
   useSignupCompleteToast({
-    bottomOffset: commentBarBottom + commentBarHeight,
-    enabled: isCommentBarMeasured,
+    bottomOffset: commentComposerBottom + commentComposerHeight,
+    enabled: isCommentComposerMeasured,
   });
 
   const {
@@ -233,8 +233,8 @@ const FeedDetailScreen = ({ navigation, route }) => {
     scrollViewRef,
     requestKey: replyFocusRequestKey,
     isKeyboardVisible,
-    commentBarHeight,
-    commentBarBottom,
+    commentComposerHeight,
+    commentComposerBottom,
   });
 
   const {
@@ -246,8 +246,8 @@ const FeedDetailScreen = ({ navigation, route }) => {
     handlePressDeleteComment,
     refreshCommentMenuPosition,
   } = useCommentMenu({
-    commentBarHeight,
-    commentBarBottom,
+    commentComposerHeight,
+    commentComposerBottom,
     isKeyboardVisible,
     deleteComment,
     isDeletingComment,
@@ -258,8 +258,8 @@ const FeedDetailScreen = ({ navigation, route }) => {
     handlePressBookmark: toggleBookmark,
   } = useFeedActions({
     userId,
-    // 토스트를 CommentBar(닫힌/열린 상태 모두) 위로 띄운다.
-    floatingBarOffset: commentBarBottom + commentBarHeight,
+    // 토스트를 CommentComposer(닫힌/열린 상태 모두) 위로 띄운다.
+    floatingBarOffset: commentComposerBottom + commentComposerHeight,
   });
 
   const { toggleFollow, isTargetPending } = useFeedFollow({ userId });
@@ -418,10 +418,10 @@ const FeedDetailScreen = ({ navigation, route }) => {
       userCode: feed.user?.userCode,
       profileImageUrl: resolveMediaUri(feed.user?.profileImageUrl),
       preview: feed.record?.text,
-      // 돌아와서 뜨는 신고 결과 Toast 도 다른 Toast 처럼 CommentBar 위에 띄운다
-      toastBottomOffset: commentBarBottom + commentBarHeight,
+      // 돌아와서 뜨는 신고 결과 Toast 도 다른 Toast 처럼 CommentComposer 위에 띄운다
+      toastBottomOffset: commentComposerBottom + commentComposerHeight,
     });
-  }, [commentBarBottom, commentBarHeight, feed, navigation, requireLogin]);
+  }, [commentComposerBottom, commentComposerHeight, feed, navigation, requireLogin]);
 
   const handlePressBlock = useCallback(() => {
     setIsFeedMenuOpen(false);
@@ -431,15 +431,15 @@ const FeedDetailScreen = ({ navigation, route }) => {
     openBlockDialog({
       targetUserId: feed.user?.userId,
       userCode: feed.user?.userCode,
-      // 차단 완료 Toast 도 다른 Toast 처럼 CommentBar 위에 띄운다
-      toastBottomOffset: commentBarBottom + commentBarHeight,
+      // 차단 완료 Toast 도 다른 Toast 처럼 CommentComposer 위에 띄운다
+      toastBottomOffset: commentComposerBottom + commentComposerHeight,
     });
-  }, [commentBarBottom, commentBarHeight, feed, openBlockDialog]);
+  }, [commentComposerBottom, commentComposerHeight, feed, openBlockDialog]);
 
-  const handleCommentBarLayout = useCallback(event => {
+  const handleCommentComposerLayout = useCallback(event => {
     const height = event.nativeEvent.layout.height;
 
-    setCommentBarHeight(previousHeight =>
+    setCommentComposerHeight(previousHeight =>
       previousHeight === height ? previousHeight : height,
     );
   }, []);
@@ -469,9 +469,9 @@ const FeedDetailScreen = ({ navigation, route }) => {
       userCode: comment.userCode,
       profileImageUrl: comment.profileImageUrl,
       preview: comment.comment,
-      toastBottomOffset: commentBarBottom + commentBarHeight,
+      toastBottomOffset: commentComposerBottom + commentComposerHeight,
     });
-  }, [closeCommentMenu, commentBarBottom, commentBarHeight, commentMenu, navigation, requireLogin]);
+  }, [closeCommentMenu, commentComposerBottom, commentComposerHeight, commentMenu, navigation, requireLogin]);
 
   const handlePressBlockCommentAuthor = useCallback(() => {
     const comment = commentMenu?.comment;
@@ -483,15 +483,15 @@ const FeedDetailScreen = ({ navigation, route }) => {
     openBlockDialog({
       targetUserId: comment.userId,
       userCode: comment.userCode,
-      toastBottomOffset: commentBarBottom + commentBarHeight,
+      toastBottomOffset: commentComposerBottom + commentComposerHeight,
     });
-  }, [closeCommentMenu, commentBarBottom, commentBarHeight, commentMenu, openBlockDialog]);
+  }, [closeCommentMenu, commentComposerBottom, commentComposerHeight, commentMenu, openBlockDialog]);
 
   const handlePressReply = useCallback(
     (replyTarget, commentRef) => {
       closeCommentMenu();
 
-      // 비로그인이면 입력바가 없으므로 답글 대신 로그인 안내 Dialog 를 띄운다
+      // 비로그인이면 입력창이 없으므로 답글 대신 로그인 안내 Dialog 를 띄운다
       if (!requireLogin(LOGIN_DIALOG_DESCRIPTION.COMMENT)) return;
 
       // 알림으로 들어왔을 때의 자동 스크롤이 뒤늦게 끼어들지 않게 막는다.
@@ -649,8 +649,8 @@ const FeedDetailScreen = ({ navigation, route }) => {
         style={styles.scroll}
         contentContainerStyle={[
           styles.scrollContent,
-          /* commentBarHeight 에 SafeArea 여백이 이미 포함돼 있습니다. */
-          { paddingBottom: commentBarHeight + commentBarBottom },
+          /* commentComposerHeight 에 SafeArea 여백이 이미 포함돼 있습니다. */
+          { paddingBottom: commentComposerHeight + commentComposerBottom },
         ]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -739,25 +739,26 @@ const FeedDetailScreen = ({ navigation, route }) => {
         </View>
       </ScrollView>
 
-      {showCommentBar && (
+      {showCommentComposer && (
         <Animated.View
-          ref={commentBarRef}
+          ref={commentComposerRef}
           collapsable={false}
-          onLayout={handleCommentBarLayout}
+          onLayout={handleCommentComposerLayout}
           style={[
-            styles.commentBarContainer,
-            { paddingBottom: commentBarPadding },
-            commentBarAnimatedStyle,
+            styles.commentComposerContainer,
+            commentComposerAnimatedStyle,
           ]}
         >
           <CommentComposer
             onSubmit={handleSubmitComment}
             onClose={handleCloseComposer}
             disabled={isCreatingComment}
-            profileImageUri={currentUser?.profileImageUri}
             targetUsername={replyTarget?.userCode ?? user.userCode ?? ''}
             isReply={!!replyTarget}
+            replyVisibility={replyTarget?.visibility}
             focusRequestKey={replyFocusRequestKey}
+            // 홈 인디케이터 여백은 입력창 안에서 둬서, 카드 아래 띠가 그 여백까지 덮게 한다
+            bottomInset={commentComposerPadding}
           />
 
           {/* iOS 키보드 둥근 모서리 틈으로 댓글 목록이 비치지 않게 바 배경을 키보드 뒤까지 늘린다 */}
@@ -847,13 +848,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  commentBarContainer: {
+  commentComposerContainer: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
     width: '100%',
-    backgroundColor: colors.bgSurface,
+    // 댓글 입력 카드가 떠 있는 모양이라 바 전체 배경은 비운다
     zIndex: 10,
     elevation: 10,
   },

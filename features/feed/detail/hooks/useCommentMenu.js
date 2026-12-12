@@ -5,8 +5,8 @@ import { useDialog } from '../../../../shared/providers/DialogProvider';
 import { useGlobalOverlay } from '../../../../shared/providers/GlobalOverlayProvider';
 
 const useCommentMenu = ({
-  commentBarHeight,
-  commentBarBottom,
+  commentComposerHeight,
+  commentComposerBottom,
   isKeyboardVisible,
   deleteComment,
   isDeletingComment,
@@ -85,14 +85,14 @@ const useCommentMenu = ({
 
     let isCancelled = false;
 
-    const updateMenuPosition = (anchor, overlayY, commentBarTop) => {
+    const updateMenuPosition = (anchor, overlayY, commentComposerTop) => {
       if (isCancelled) return;
 
       const anchorTop = anchor.y;
       const anchorBottom = anchor.y + anchor.height;
       const belowBottom = anchorBottom + menuHeight;
 
-      const shouldOpenAbove = belowBottom > commentBarTop;
+      const shouldOpenAbove = belowBottom > commentComposerTop;
 
       const menuTopInWindow = shouldOpenAbove
         ? anchorTop - menuHeight
@@ -118,23 +118,23 @@ const useCommentMenu = ({
     };
 
     // 바는 키보드를 따라 transform 으로 움직여서 재지 않고 최종 자리로 계산한다
-    const measureCommentBar = (anchor, overlayY) => {
+    const measureCommentComposer = (anchor, overlayY) => {
       updateMenuPosition(
         anchor,
         overlayY,
-        windowHeight - commentBarBottom - commentBarHeight,
+        windowHeight - commentComposerBottom - commentComposerHeight,
       );
     };
 
     const measureOverlay = anchor => {
       if (commentMenuOverlayRef.current) {
         commentMenuOverlayRef.current.measureInWindow((x, y) => {
-          measureCommentBar(anchor, y);
+          measureCommentComposer(anchor, y);
         });
         return;
       }
 
-      measureCommentBar(anchor, 0);
+      measureCommentComposer(anchor, 0);
     };
 
     // 키보드가 내려간 직후에는 ScrollView가 몇 프레임 늦게 스크롤을 당겨서
@@ -175,8 +175,8 @@ const useCommentMenu = ({
       }
     };
   }, [
-    commentBarHeight,
-    commentBarBottom,
+    commentComposerHeight,
+    commentComposerBottom,
     isKeyboardVisible,
     layoutKey,
     measureAnchor,
@@ -211,8 +211,8 @@ const useCommentMenu = ({
 
               showToast({
                 message: '댓글을 삭제했습니다.',
-                // 다른 토스트처럼 댓글 입력바 위에 띄운다
-                bottomOffset: commentBarBottom + commentBarHeight,
+                // 다른 토스트처럼 댓글 입력창 위에 띄운다
+                bottomOffset: commentComposerBottom + commentComposerHeight,
               });
             } catch { }
           }}
@@ -223,8 +223,8 @@ const useCommentMenu = ({
     closeCommentMenu,
     commentMenu,
     deleteComment,
-    commentBarBottom,
-    commentBarHeight,
+    commentComposerBottom,
+    commentComposerHeight,
     isDeletingComment,
     openDialog,
     showToast,
