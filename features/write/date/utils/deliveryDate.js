@@ -82,15 +82,17 @@ export const getDateString = value => {
 };
 
 /**
- * Date
+ * Date + 시간
  * ->
  * 백엔드 저장용 deliveryAt
  *
- * 2026-08-08
+ * (2026-08-08, 1290분)
  * ->
- * 2026-08-08T00:00:00+09:00
+ * 2026-08-08T21:30:00+09:00
+ *
+ * 시간이 없으면 0시 (즉시 발송도 오늘 0시로 보내 지난 시각으로 처리됩니다)
  */
-export const toDeliveryAt = date => {
+export const toDeliveryAt = (date, minutes = null) => {
   const dateString =
     getDateString(date);
 
@@ -98,8 +100,60 @@ export const toDeliveryAt = date => {
     return null;
   }
 
-  return `${dateString}T00:00:00${KOREA_TIMEZONE_OFFSET}`;
+  const totalMinutes = minutes ?? 0;
+  const hour = Math.floor(totalMinutes / 60);
+  const minute = totalMinutes % 60;
+
+  return `${dateString}T${pad2(hour)}:${pad2(minute)}:00${KOREA_TIMEZONE_OFFSET}`;
 };
+
+/**
+ * 백엔드 deliveryAt
+ * ->
+ * 도착 시간 (하루 중 몇 분째)
+ *
+ * 2026-08-08T21:30:00+09:00 -> 1290
+ *
+ * deliveryAtToDate처럼 문자열에서 시각만 꺼내
+ * 기기 timezone에 따라 시간이 밀리지 않게 합니다.
+ */
+export const deliveryAtToMinutes =
+  deliveryAt => {
+    if (typeof deliveryAt !== 'string') {
+      return null;
+    }
+
+    const match = deliveryAt.match(
+      /T(\d{2}):(\d{2})/,
+    );
+
+    return match
+      ? Number(match[1]) * 60 + Number(match[2])
+      : null;
+  };
+
+/**
+ * 날짜 + 시간 표시
+ *
+ * 0시는 날짜만 고른 기본값이라 날짜만 보여 줍니다.
+ * 26.08.08 / 26.08.08 21:30
+ */
+export const formatDeliveryDateTime =
+  deliveryAt => {
+    const date =
+      deliveryAtToDate(deliveryAt);
+
+    if (!date) {
+      return '';
+    }
+
+    const minutes =
+      deliveryAtToMinutes(deliveryAt);
+
+    return minutes
+      ? `${formatDate(date)} ${pad2(Math.floor(minutes / 60))}:${pad2(minutes % 60)}`
+      : formatDate(date);
+  };
 
 /**
  * 백엔드 deliveryAt
@@ -138,20 +192,17 @@ export const deliveryAtToDate =
 /**
  * 화면 표시용
  *
- * 2026-08-08T00:00:00+09:00
- * ->
- * 26.08.08에 도착
+ * 2026-08-08T00:00:00+09:00 -> 26.08.08에 도착
+ * 2026-08-08T21:30:00+09:00 -> 26.08.08 21:30에 도착
  */
 export const formatDeliveryDateLabel =
   deliveryAt => {
-    const date =
-      deliveryAtToDate(deliveryAt);
+    const label =
+      formatDeliveryDateTime(deliveryAt);
 
-    if (!date) {
-      return '';
-    }
-
-    return `${formatDate(date)}에 도착`;
+    return label
+      ? `${label}에 도착`
+      : '';
   };
 
 /**

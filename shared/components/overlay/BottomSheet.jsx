@@ -129,6 +129,8 @@ const BottomSheet = ({
   style,
   activeOffsetY,
   failOffsetX,
+  // false면 핸들로만 끌어 내릴 수 있다 (시트 안에서 세로로 굴리는 콘텐츠가 있을 때. 예: 시간 휠)
+  enableContentPanningGesture = true,
 }) => {
   const insets = useSafeAreaInsets();
 
@@ -293,6 +295,7 @@ const BottomSheet = ({
         // 방향 임계값을 좁혀 넘겨줄 수 있게 pass-through 합니다.
         activeOffsetY={activeOffsetY}
         failOffsetX={failOffsetX}
+        enableContentPanningGesture={enableContentPanningGesture}
         onClose={handleClose}
         animatedIndex={animatedIndex}
         footerComponent={footerComponent}

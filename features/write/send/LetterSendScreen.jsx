@@ -23,7 +23,7 @@ import { resolveMediaUri } from '../../../shared/utils/media';
 import { useLetterFormStore } from '../store/useLetterFormStore';
 import { useRecordFormStore } from '../store/useRecordFormStore';
 import useCreateLetter from '../envelope/hooks/useCreateLetter';
-import { deliveryAtToDate } from '../date/utils/deliveryDate';
+import { formatDeliveryDateTime } from '../date/utils/deliveryDate';
 
 import { BODY_ASPECT_RATIO } from './data/sendEnvelopeData';
 import SendEnvelope from './components/SendEnvelope';
@@ -409,8 +409,8 @@ const LetterSendFailed = ({ onClose, onWriteNewLetter }) => (
 );
 
 const LetterSendDone = ({ snapshot, onClose, onViewSentLetter, isOpeningSentLetter }) => {
-  // 도착일을 고르지 않았으면 오늘 도착한다
-  const arrivalDate = formatDate(deliveryAtToDate(snapshot.deliveryAt) ?? new Date());
+  // 도착일을 고르지 않았으면 오늘 도착한다. 시간을 골랐으면 시간까지 보여 준다
+  const arrivalDate = formatDeliveryDateTime(snapshot.deliveryAt) || formatDate(new Date());
 
   const title = snapshot.isToMe ? '미래의 나에게 편지를 보냈어요' : '편지를 보냈어요';
   const description = snapshot.isToMe

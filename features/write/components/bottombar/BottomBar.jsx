@@ -20,9 +20,9 @@ import { colors } from '../../../../shared/styles/color';
 import { padding } from '../../../../shared/styles/token';
 import { FONT, normalizeFont, } from '../../../../shared/styles/fontType';
 
-// Figma BottomBar/BottomBar: type=default · type=menu 모두 높이 36 (Button Icon M 기준).
-// 두 모드 높이를 같게 고정해 전환할 때 바와 그 위 내용이 들썩이지 않게 한다
-const BAR_HEIGHT = 36;
+// 모든 모드(기본 · 폰트 · 발송 설정) 높이 44 (Button Icon L 기준).
+// 모드 높이를 같게 고정해 전환할 때 바와 그 위 내용이 들썩이지 않게 한다
+const BAR_HEIGHT = 44;
 
 // 모드 전환: 폰트 선택은 오른쪽에서, 기본 아이콘은 왼쪽에서 살짝 밀려 들어온다
 const MODE_ENTER_DURATION = 220;
@@ -52,6 +52,8 @@ const BottomBarActions = ({
   onPressCamera,
   onPressImage,
   onPressFont,
+  onPressDelivery,
+  deliveryScheduled = false,
   onPressHideKeyboard,
   imageDisabled = false,
   keyboardVisible = false,
@@ -65,9 +67,8 @@ const BottomBarActions = ({
           <>
             <Button
               variant={BUTTON_VARIANT.PLAIN}
-              size={BUTTON_SIZE.M}
+              size={BUTTON_SIZE.L}
               icon="camera"
-              iconColor={colors.fgNeutralSecondary}
               onPress={onPressCamera}
               disabled={imageDisabled}
               accessibilityLabel="사진 촬영"
@@ -75,9 +76,8 @@ const BottomBarActions = ({
 
             <Button
               variant={BUTTON_VARIANT.PLAIN}
-              size={BUTTON_SIZE.M}
+              size={BUTTON_SIZE.L}
               icon="image"
-              iconColor={colors.fgNeutralSecondary}
               onPress={onPressImage}
               disabled={imageDisabled}
               accessibilityLabel="이미지 추가"
@@ -85,12 +85,23 @@ const BottomBarActions = ({
 
             <Button
               variant={BUTTON_VARIANT.PLAIN}
-              size={BUTTON_SIZE.M}
+              size={BUTTON_SIZE.L}
               icon="font"
-              iconColor={colors.fgNeutralSecondary}
               onPress={onPressFont}
               accessibilityLabel="폰트 선택"
             />
+
+            {/* 편지일 때만: 발송 설정 (즉시 · 예약 · 날짜 · 시간) */}
+            {onPressDelivery ? (
+              <Button
+                variant={BUTTON_VARIANT.PLAIN}
+                size={BUTTON_SIZE.L}
+                // 예약 날짜가 정해져 있으면 채운 달력으로 바꿔 '설정됨'을 보여 준다
+                icon={{ name: 'calendar', variant: deliveryScheduled ? 'filled' : 'outlined' }}
+                onPress={onPressDelivery}
+                accessibilityLabel={deliveryScheduled ? '발송 설정, 예약됨' : '발송 설정'}
+              />
+            ) : null}
           </>
         )}
       </View>
@@ -102,7 +113,7 @@ const BottomBarActions = ({
         >
           <Button
             variant={BUTTON_VARIANT.PLAIN}
-            size={BUTTON_SIZE.M}
+            size={BUTTON_SIZE.L}
             icon="keyboard_hide"
             onPress={onPressHideKeyboard}
             accessibilityLabel="키보드 숨기기"
@@ -132,8 +143,8 @@ const FontSelector = ({
   return (
     <>
       <Button
-        variant={BUTTON_VARIANT.PLAIN_WEAK}
-        size={BUTTON_SIZE.M}
+        variant={BUTTON_VARIANT.PLAIN}
+        size={BUTTON_SIZE.L}
         icon="chevron_left"
         onPress={onPressBack}
         accessibilityLabel="폰트 선택 닫기"
@@ -165,9 +176,16 @@ const BottomBar = ({
   onPressCamera,
   onPressImage,
   onPressFont,
+  // 있으면 달력 버튼을 보여 주고, 누르면 mode = delivery 로 바꾸는 쪽(부모)이 처리한다
+  onPressDelivery,
+  // 예약 날짜가 정해져 있으면 true (달력 아이콘을 채움으로)
+  deliveryScheduled = false,
   onPressHideKeyboard,
   onPressBack,
   onSelectFont,
+
+  // mode = delivery 일 때 뒤로가기 버튼 오른쪽에 그릴 내용
+  deliveryContent = null,
 
   style,
 }) => {
@@ -188,11 +206,47 @@ const BottomBar = ({
               onPressCamera={onPressCamera}
               onPressImage={onPressImage}
               onPressFont={onPressFont}
+              onPressDelivery={onPressDelivery}
+              deliveryScheduled={deliveryScheduled}
               onPressHideKeyboard={onPressHideKeyboard}
               imageDisabled={imageDisabled}
               keyboardVisible={keyboardVisible}
               showLeftActions={showLeftActions}
             />
+          </Animated.View>
+        ) : mode === 'delivery' ? (
+          <Animated.View
+            key="delivery"
+            style={[styles.mode, styles.modeDelivery]}
+            entering={FONT_MODE_ENTERING}
+            exiting={FONT_MODE_EXITING}
+          >
+            <View style={styles.deliveryLeft}>
+              <Button
+                variant={BUTTON_VARIANT.PLAIN}
+                size={BUTTON_SIZE.L}
+                icon="chevron_left"
+                onPress={onPressBack}
+                accessibilityLabel="발송 설정 닫기"
+              />
+
+              {deliveryContent}
+            </View>
+
+            {keyboardVisible && (
+              <Animated.View
+                entering={HIDE_KEYBOARD_ENTERING}
+                exiting={HIDE_KEYBOARD_EXITING}
+              >
+                <Button
+                  variant={BUTTON_VARIANT.PLAIN}
+                  size={BUTTON_SIZE.L}
+                  icon="keyboard_hide"
+                  onPress={onPressHideKeyboard}
+                  accessibilityLabel="키보드 숨기기"
+                />
+              </Animated.View>
+            )}
           </Animated.View>
         ) : (
           <Animated.View
@@ -241,6 +295,16 @@ const styles = StyleSheet.create({
 
   modeActions: {
     justifyContent: 'space-between',
+  },
+
+  modeDelivery: {
+    justifyContent: 'space-between',
+  },
+
+  deliveryLeft: {
+    flexShrink: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
 
 

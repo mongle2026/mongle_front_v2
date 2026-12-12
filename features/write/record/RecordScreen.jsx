@@ -1,11 +1,10 @@
-import React, { useCallback, useEffect } from 'react';
-import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Keyboard, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Icons
 
 // Shared Components & Providers
-import { Divider } from '../../../shared/components/atomic/Divider';
 import { Button, BUTTON_SIZE, BUTTON_VARIANT } from '../../../shared/components/action/Button';
 import Profile from '../../../shared/components/content/profile/Profile';
 import TopSubNavigation from '../../../shared/components/navigation/topnavigation/TopSubNavigation';
@@ -25,10 +24,13 @@ import { gap, padding } from '../../../shared/styles/token';
 // Feature Components, Stores & Utils
 import RecordEditorBody from './components/RecordEditorBody';
 import RecipientSelectBottomSheet from '../recipient/components/RecipientSelectBottomSheet';
-import DateSelectBottomSheet from '../date/components/DateSelectBottomSheet';
+import DeliveryBarContent from '../date/components/DeliveryBarContent';
+import DeliveryCalendarBottomSheet from '../date/components/DeliveryCalendarBottomSheet';
+import TimeWheel from '../date/components/TimeWheel';
+import useDeliverySetting from '../date/hooks/useDeliverySetting';
 import { useRecordFormStore } from '../store/useRecordFormStore';
 import { useLetterFormStore } from '../store/useLetterFormStore';
-import { deliveryAtToDate, formatDeliveryDateLabel, toDeliveryAt } from '../date/utils/deliveryDate';
+import { deliveryAtToDate, toDeliveryAt } from '../date/utils/deliveryDate';
 
 // Hooks
 import useRecordEditor from './hooks/useRecordEditor';
@@ -58,7 +60,6 @@ const RecordScreen = ({ navigation, route }) => {
     hasMusic,
     hasContent,
     normalizedFont,
-    dateTypography,
     bottomOffset,
   } = editor;
 
@@ -123,9 +124,16 @@ const RecordScreen = ({ navigation, route }) => {
     }
   }, [isLetter, canSelectToday, deliveryAt, setDeliveryAt]);
 
-  /* 다음 버튼 활성 색상 조건 */
+  /* 하단 바 발송 설정 (즉시 · 예약 · 날짜 · 시간) */
+  const deliverySetting = useDeliverySetting({
+    deliveryAt,
+    setDeliveryAt,
+    allowToday: canSelectToday,
+  });
+
+  /* 다음 버튼 활성 색상 조건 (도착일이 비어 있으면 즉시 = 기본값) */
   const hasRecipient = !isLetter || Boolean(receiver);
-  const hasDeliveryDate = !isLetter || Boolean(deliveryAt);
+  const hasDeliveryDate = true;
   const isNextReady = hasMusic && hasContent && hasRecipient && hasDeliveryDate;
   const nextTextColor = isNextReady ? colors.fgNeutralPrimary : colors.fgDisabled;
 
@@ -189,7 +197,6 @@ const RecordScreen = ({ navigation, route }) => {
       if (!isNextReady) {
         const missingToastMessage =
           (!hasRecipient && '수신인을 선택해 주세요.') ||
-          (!hasDeliveryDate && '도착일을 선택해 주세요.') ||
           (!hasMusic && '음악을 선택해 주세요.') ||
           '메시지를 작성하거나 사진을 첨부해 주세요.';
 
@@ -217,6 +224,13 @@ const RecordScreen = ({ navigation, route }) => {
        * 편지는 저장 대신 봉투 선택 화면으로 이동합니다.
        */
       if (isLetter) {
+        // 도착일을 고르지 않았으면 즉시(오늘)로 정해서 넘깁니다
+        if (!deliveryAt) {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          setDeliveryAt(toDeliveryAt(today, null));
+        }
+
         navigation?.navigate('Envelope');
         return;
       }
@@ -225,6 +239,8 @@ const RecordScreen = ({ navigation, route }) => {
     }, [
       bottomOffset,
       createFeed,
+      deliveryAt,
+      setDeliveryAt,
       hasDeliveryDate,
       hasMusic,
       hasRecipient,
@@ -246,30 +262,65 @@ const RecordScreen = ({ navigation, route }) => {
     });
   }, [openFullScreenSheet, userId]);
 
-  /* 날짜 선택 완료 및 BottomSheet 열기 */
-  const handleConfirmDate = useCallback(
-    selectedDate => {
-      const nextDeliveryAt = toDeliveryAt(selectedDate);
-      if (!nextDeliveryAt) return;
-      setDeliveryAt(nextDeliveryAt);
-    },
-    [setDeliveryAt],
-  );
+  /* 발송 설정의 날짜 버튼: 달력 시트 */
+  const {
+    isNow: isDeliveryNow,
+    handleSelectDate: handleSelectDeliveryDate,
+    handleSelectNow: handleSelectDeliveryNow,
+    handleCloseTime,
+  } = deliverySetting;
 
   const handleOpenDateSelect = useCallback(() => {
+    handleCloseTime();
     openFullScreenSheet({
       id: DATE_SELECT_OVERLAY_ID,
       accessibilityLabel: '날짜 선택 닫기',
       renderContent: ({ close }) => (
-        <DateSelectBottomSheet
-          initialDate={deliveryAtToDate(deliveryAt)}
+        <DeliveryCalendarBottomSheet
+          selectedDate={deliveryAtToDate(deliveryAt)}
+          isNow={isDeliveryNow}
           allowToday={canSelectToday}
-          onConfirm={handleConfirmDate}
+          onSelectDate={handleSelectDeliveryDate}
+          onSelectNow={handleSelectDeliveryNow}
           onClose={close}
         />
       ),
     });
-  }, [openFullScreenSheet, deliveryAt, handleConfirmDate, canSelectToday]);
+  }, [openFullScreenSheet, deliveryAt, isDeliveryNow, canSelectToday, handleSelectDeliveryDate, handleSelectDeliveryNow, handleCloseTime]);
+
+  /* 시간 휠을 시간 글자 오른쪽 끝에 맞춰 띄우기 위한 위치 */
+  const { width: windowWidth } = useWindowDimensions();
+  const [timeRight, setTimeRight] = useState(null);
+
+  /* 바가 발송 설정 모드가 아니면 시간 휠도 닫습니다 */
+  const isDeliveryMode = editor.bottomBarMode === 'delivery';
+
+  useEffect(() => {
+    if (!isDeliveryMode) handleCloseTime();
+  }, [isDeliveryMode, handleCloseTime]);
+
+  const deliveryContent = isLetter ? (
+    <DeliveryBarContent
+      setting={deliverySetting}
+      onPressDate={handleOpenDateSelect}
+      onTimeRightChange={setTimeRight}
+    />
+  ) : null;
+
+  const timePopover =
+    isLetter && isDeliveryMode && deliverySetting.isTimeOpen ? (
+      <TimeWheel
+        minutes={deliverySetting.minutes}
+        minMinutes={deliverySetting.minMinutes}
+        onChange={deliverySetting.handleSelectMinutes}
+        // 하단 바 시간 버튼 바로 위에, 버튼 쪽에서 커지며 열립니다
+        transformOrigin="right bottom"
+        style={[
+          styles.timePopover,
+          timeRight != null && { right: Math.max(padding.XS, windowWidth - timeRight) },
+        ]}
+      />
+    ) : null;
 
   const letterHeader = isLetter && (
     <>
@@ -277,7 +328,6 @@ const RecordScreen = ({ navigation, route }) => {
         style={[
           styles.recipientAndDateContainer,
           !receiver && styles.recipientAndDateContainerBeforeSelect,
-          !deliveryAt && styles.recipientAndDateContainerDateButton,
         ]}
       >
         {receiver ? (
@@ -301,37 +351,12 @@ const RecordScreen = ({ navigation, route }) => {
             icon={{ name: 'profile', variant: 'filled' }}
             onPress={handleOpenRecipientSelect}
           >
-            수신인 선택
+            받는 사람
           </Button>
         )}
 
-        {deliveryAt ? (
-          <Pressable
-            style={styles.dateContainer}
-            onPress={handleOpenDateSelect}
-            accessibilityRole="button"
-            accessibilityLabel="도착 날짜 다시 선택"
-          >
-            <Text style={[styles.dateText, dateTypography]}>
-              {formatDeliveryDateLabel(deliveryAt)}
-            </Text>
-          </Pressable>
-        ) : (
-          <Button
-            variant={BUTTON_VARIANT.WEAK}
-            size={BUTTON_SIZE.M}
-            icon={{ name: 'calendar', variant: 'filled' }}
-            onPress={handleOpenDateSelect}
-            style={styles.dateSelectButton}
-          >
-            도착일 선택
-          </Button>
-        )}
       </View>
 
-      <View style={styles.dividerContainer}>
-        <Divider />
-      </View>
     </>
   );
 
@@ -350,6 +375,10 @@ const RecordScreen = ({ navigation, route }) => {
       <RecordEditorBody
         editor={editor}
         header={letterHeader}
+        deliveryContent={deliveryContent}
+        deliveryScheduled={isLetter && !isDeliveryNow}
+        bottomBarPopover={timePopover}
+        onClosePopover={handleCloseTime}
         placeholder={
           isLetter
             ? '음악과 함께 보낼 메시지를 작성해 주세요.'
@@ -377,28 +406,10 @@ const styles = StyleSheet.create({
     paddingVertical: padding.S,
     paddingHorizontal: padding.L,
   },
-  recipientAndDateContainerDateButton: {
-    paddingRight: padding.L,
-  },
-  dateSelectButton: {
-    alignSelf: 'center',
-  },
-  dateContainer: {
-    paddingVertical: padding.M,
-    paddingHorizontal: padding.L,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: gap.S,
-  },
-  dateText: {
-    color: colors.fgNeutralPrimary,
-    includeFontPadding: false,
-  },
-  dividerContainer: {
-    width: '100%',
-    paddingVertical: padding.XXS,
-    paddingHorizontal: padding.L,
-    flexDirection: 'column',
-    alignItems: 'flex-start',
+  // 바 위쪽 끝 기준점에서 gap.M 위, 시간 버튼이 있는 오른쪽에 붙입니다
+  timePopover: {
+    position: 'absolute',
+    bottom: gap.M,
+    right: padding.XS,
   },
 });

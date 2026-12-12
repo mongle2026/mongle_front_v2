@@ -16,6 +16,28 @@ export const DATE_PRESET_LABEL = Object.freeze({
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+export const MINUTES_PER_DAY = 24 * 60;
+
+/**
+ * 도착 시간은 하루 중 몇 분째인지(0 ~ 1439)로 다룹니다.
+ * 날짜만 고르면 지금처럼 그날 0시(0분째)에 도착합니다.
+ */
+export const DEFAULT_DELIVERY_MINUTES = 0;
+
+/**
+ * 오늘 고를 수 있는 가장 이른 시간 (다음 정시)
+ * 지금 시각이 들어 있는 시는 고를 수 없습니다. (18:40이면 19:00부터)
+ * 지금이 23시대면 1440 → 오늘은 고를 시간이 없어 '즉시'만 됩니다
+ */
+export const getMinMinutesOfToday = (now = new Date()) =>
+  (now.getHours() + 1) * 60;
+
+/**
+ * 540 -> 9:00 / 1290 -> 21:30 (시간 버튼처럼 좁은 곳에 쓰는 24시간 표기)
+ */
+export const formatClockLabel = minutes =>
+  `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
+
 /**
  * N일 뒤
  */
@@ -175,64 +197,33 @@ export const getPresetByDate = ({
 };
 
 /**
- * ListHeader + 하단 선택 버튼 문구 생성
+ * 날짜 · 시간 버튼과 결과 문장 문구
+ *
+ * isNow: '지금' (즉시 발송)
+ * selectedMinutes: 도착 시간 (하루 중 몇 분째)
+ *
+ * dateLabel: 2026년 8월 12일
+ * timeLabel: 21:30 / 지금
+ * summary: 8월 15일 21:30에 편지 도착 / 편지를 보내면 바로 도착
  */
 export const createDateSelectCopy = ({
-  today,
   selectedDate,
-  presetDates,
+  selectedMinutes,
+  isNow = false,
 }) => {
-  if (!selectedDate) {
-    return {
-      title:
-        '편지가 도착할 날짜를 선택해 주세요.',
-      informativeText: undefined,
-      confirmLabel:
-        '날짜 선택은 최대 1년까지 가능합니다.',
-    };
-  }
-
-  const matchedPreset =
-    getPresetByDate({
-      selectedDate,
-      presetDates,
-    });
-
-  const relativeText = matchedPreset
-    ? DATE_PRESET_LABEL[matchedPreset]
-    : `${getDifferenceInDays(
-      today,
-      selectedDate,
-    )}일 뒤`;
-
-  const year =
-    selectedDate.getFullYear();
-
-  const month = String(
-    selectedDate.getMonth() + 1,
-  ).padStart(2, '0');
-
-  const day = String(
-    selectedDate.getDate(),
-  ).padStart(2, '0');
-
-  if (matchedPreset === DATE_PRESET.NOW) {
-    return {
-      informativeText:
-        '편지를 전송하면 바로',
-      title:
-        '편지가 도착합니다.',
-      confirmLabel:
-        '즉시 발송 선택',
-    };
-  }
+  const year = selectedDate.getFullYear();
+  const month = selectedDate.getMonth() + 1;
+  const day = selectedDate.getDate();
+  const clock = formatClockLabel(
+    selectedMinutes ?? DEFAULT_DELIVERY_MINUTES,
+  );
 
   return {
-    informativeText:
-      `${relativeText} 0시`,
-    title:
-      '에 편지가 도착합니다.',
-    confirmLabel:
-      `${year}년 ${month}월 ${day}일 선택`,
+    dateLabel: `${year}년 ${month}월 ${day}일`,
+    timeLabel: isNow ? '지금' : clock,
+    summary: isNow
+      ? '편지를 보내면 바로 도착'
+      : `${month}월 ${day}일 ${clock}에 편지 도착`,
+    confirmLabel: '적용',
   };
 };

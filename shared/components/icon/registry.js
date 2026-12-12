@@ -50,6 +50,10 @@ import OutlinedCircleinfo24 from '../../../assets/icons/outlined/ic_circleinfo_2
 import OutlinedCircleinfo16 from '../../../assets/icons/outlined/ic_circleinfo_16.svg';
 import FilledCircleinfo24 from '../../../assets/icons/filled/ic_circleinfo_24.svg';
 import FilledCircleinfo16 from '../../../assets/icons/filled/ic_circleinfo_16.svg';
+import OutlinedClock24 from '../../../assets/icons/outlined/ic_clock_24.svg';
+import OutlinedClock16 from '../../../assets/icons/outlined/ic_clock_16.svg';
+import FilledClock24 from '../../../assets/icons/filled/ic_clock_24.svg';
+import FilledClock16 from '../../../assets/icons/filled/ic_clock_16.svg';
 import OutlinedComment24 from '../../../assets/icons/outlined/ic_comment_24.svg';
 import OutlinedComment16 from '../../../assets/icons/outlined/ic_comment_16.svg';
 import FilledComment24 from '../../../assets/icons/filled/ic_comment_24.svg';
@@ -151,6 +155,7 @@ const ICONS = {
   circlecheck: { outlined: { 24: OutlinedCirclecheck24, 16: OutlinedCirclecheck16 }, filled: { 24: FilledCirclecheck24, 16: FilledCirclecheck16 } },
   circleexclamation: { outlined: { 24: OutlinedCircleexclamation24, 16: OutlinedCircleexclamation16 }, filled: { 24: FilledCircleexclamation24, 16: FilledCircleexclamation16 } },
   circleinfo: { outlined: { 24: OutlinedCircleinfo24, 16: OutlinedCircleinfo16 }, filled: { 24: FilledCircleinfo24, 16: FilledCircleinfo16 } },
+  clock: { outlined: { 24: OutlinedClock24, 16: OutlinedClock16 }, filled: { 24: FilledClock24, 16: FilledClock16 } },
   comment: { outlined: { 24: OutlinedComment24, 16: OutlinedComment16 }, filled: { 24: FilledComment24, 16: FilledComment16 } },
   feed: { outlined: { 24: OutlinedFeed24, 16: OutlinedFeed16 }, filled: { 24: FilledFeed24, 16: FilledFeed16 } },
   flag: { outlined: { 24: OutlinedFlag24, 16: OutlinedFlag16 }, filled: { 24: FilledFlag24, 16: FilledFlag16 } },

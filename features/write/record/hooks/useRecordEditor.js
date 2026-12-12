@@ -84,6 +84,7 @@ export default function useRecordEditor({
     bottomBarMode,
     handleBottomBarLayout,
     handleShowFontMode,
+    handleShowDeliveryMode,
     handleShowActionsMode,
   } = useBottomBarPanel();
 
@@ -163,6 +164,7 @@ export default function useRecordEditor({
     bottomBarMode,
     handleBottomBarLayout,
     handleShowFontMode,
+    handleShowDeliveryMode,
     handleShowActionsMode,
 
     scrollViewRef,

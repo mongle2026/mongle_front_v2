@@ -152,12 +152,18 @@ const RecordTextInput = memo(({
  * 음악 · 본문 입력 · 이미지 목록 · 하단 바를 그립니다.
  *
  * editor: useRecordEditor 반환값
- * header: 음악 위에 들어갈 영역 (편지의 수신인 / 도착일)
+ * header: 음악 위에 들어갈 영역 (편지의 수신인)
+ * deliveryContent: 있으면 하단 바에 달력 버튼이 생기고, 누르면 바가 이 내용으로 바뀝니다 (편지 발송 설정)
+ * bottomBarPopover: 하단 바 바로 위에 띄울 내용 (시간 휠). 바깥을 누르면 onClosePopover
  */
 const RecordEditorBody = ({
   editor,
   placeholder,
   header = null,
+  deliveryContent = null,
+  deliveryScheduled = false,
+  bottomBarPopover = null,
+  onClosePopover,
 }) => {
   const {
     music,
@@ -185,6 +191,7 @@ const RecordEditorBody = ({
     bottomBarMode,
     handleBottomBarLayout,
     handleShowFontMode,
+    handleShowDeliveryMode,
     handleShowActionsMode,
     scrollViewRef,
     textInputRef,
@@ -296,6 +303,15 @@ const RecordEditorBody = ({
         </View>
       </ScrollView>
 
+      {/* 하단 바 위 팝오버 바깥을 누르면 닫힘 */}
+      {bottomBarPopover ? (
+        <Pressable
+          style={[StyleSheet.absoluteFill, styles.popoverDismiss]}
+          onPress={onClosePopover}
+          accessibilityLabel="닫기"
+        />
+      ) : null}
+
       <Animated.View
         style={[
           styles.bottomBarContainer,
@@ -312,10 +328,20 @@ const RecordEditorBody = ({
           onPressCamera={handlePressCamera}
           onPressImage={handlePressImage}
           onPressFont={handleShowFontMode}
+          onPressDelivery={deliveryContent ? handleShowDeliveryMode : undefined}
+          deliveryScheduled={deliveryScheduled}
           onPressHideKeyboard={handlePressHideKeyboard}
           onPressBack={handleShowActionsMode}
           onSelectFont={handleSelectFont}
+          deliveryContent={deliveryContent}
         />
+
+        {/* 바 위쪽 끝(높이 0) 기준점: 팝오버를 이 기준점 위로 띄워 바의 버튼을 가리지 않게 한다 */}
+        {bottomBarPopover ? (
+          <View pointerEvents="box-none" style={styles.popoverAnchor}>
+            {bottomBarPopover}
+          </View>
+        ) : null}
 
         {/* iOS 키보드 둥근 모서리 틈으로 뒤 화면이 비치지 않게 바 배경을 키보드 뒤까지 늘린다 */}
         <KeyboardGapFill height={keyboardHeight} />
@@ -391,6 +417,18 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     includeFontPadding: false,
   },
+  popoverDismiss: {
+    zIndex: 9,
+  },
+
+  popoverAnchor: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 0,
+  },
+
   bottomBarContainer: {
     position: 'absolute',
     bottom: 0,
