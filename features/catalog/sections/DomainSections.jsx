@@ -102,7 +102,6 @@ const stretch = { alignItems: 'stretch' };
 
 // ── Feed ──────────────────────────────────────────────────
 const FeedSection = () => {
-  const [isFollowing, setIsFollowing] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -113,7 +112,7 @@ const FeedSection = () => {
       <Specimen name="PostCard" note="텍스트 / 이미지 2장" contentStyle={stretch} dark>
         <PostCard
           style={styles.postCard}
-          profileProps={{ imageUri: SAMPLE_IMAGE_URI, username: 'mongle', isFollowing, onPressFollow: () => setIsFollowing(value => !value) }}
+          profileProps={{ imageUri: SAMPLE_IMAGE_URI, username: 'mongle' }}
           musicProps={{ ...SAMPLE_MUSIC, isPlaying, onPressPlayback: () => setIsPlaying(value => !value) }}
           actionProps={{
             createdAt: SAMPLE_DATE,

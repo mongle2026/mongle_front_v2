@@ -80,8 +80,6 @@ const FeedHomeScreen = ({ navigation, route }) => {
     latest,
     following,
     isConfigured,
-    handlePressFollow,
-    pendingTargetUserIds,
   } = useFeedHome({ userId, loadLatest: hasOpenedLatest, loadFollowing: hasOpenedFollowing });
 
   const {
@@ -257,8 +255,8 @@ const FeedHomeScreen = ({ navigation, route }) => {
   }));
 
   const feedExtraData = useMemo(
-    () => ({ playingFeedId, pendingTargetUserIds }),
-    [pendingTargetUserIds, playingFeedId]
+    () => ({ playingFeedId }),
+    [playingFeedId]
   );
 
   const handlePressPost = useCallback(
@@ -297,21 +295,18 @@ const FeedHomeScreen = ({ navigation, route }) => {
   const renderPost = useCallback(
     ({ item }) => {
       const feedId = String(item.feedId);
-      const targetUserId = String(item?.user?.userId ?? '');
       const isMusicPlaying = playingFeedId === feedId;
 
       return (
         <FeedPostItem
           item={item}
           userId={userId}
-          followDisabled={pendingTargetUserIds.has(targetUserId)}
           isMusicPlaying={isMusicPlaying}
           onPressPost={handlePressPost}
           onPressProfile={handlePressProfile}
           onPressComment={handlePressComment}
           onPressLike={handlePressLike}
           onPressBookmark={handlePressBookmark}
-          onPressFollow={handlePressFollow}
           onPressMusicPlayback={handlePressMusicPlayback}
         />
       );
@@ -319,12 +314,10 @@ const FeedHomeScreen = ({ navigation, route }) => {
     [
       handlePressBookmark,
       handlePressComment,
-      handlePressFollow,
       handlePressLike,
       handlePressMusicPlayback,
       handlePressPost,
       handlePressProfile,
-      pendingTargetUserIds,
       playingFeedId,
       userId,
     ]

@@ -11,14 +11,12 @@ const FeedPostItem = ({
   item,
   userId,
   cardStyle,
-  followDisabled = false,
   isMusicPlaying = false,
   onPressPost,
   onPressProfile,
   onPressComment,
   onPressLike,
   onPressBookmark,
-  onPressFollow,
   onPressMusicPlayback,
 }) => {
   const feedId = item?.feedId;
@@ -61,10 +59,6 @@ const FeedPostItem = ({
     onPressBookmark?.(item);
   }, [item, onPressBookmark]);
 
-  const handleFollow = useCallback(() => {
-    onPressFollow?.(item);
-  }, [item, onPressFollow]);
-
   const handleMusicPlayback = useCallback(() => {
     if (!musicPreviewUri) return;
 
@@ -95,11 +89,8 @@ const FeedPostItem = ({
         imageUri: profileImageUri,
         username: user?.userCode ?? '',
         isFollowing,
-        showFollowButton: !isMine,
-        followDisabled,
         // 내 글이면 프로필로 이동하지 않는다
         onPressProfile: isMine ? undefined : handleProfile,
-        onPressFollow: handleFollow,
       }}
       musicProps={{
         imageSource: musicImageSource,

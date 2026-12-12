@@ -179,23 +179,23 @@ const PostCard = ({
         style={styles.pressArea}
       >
         <View style={styles.contentArea}>
-          <View style={styles.textContainer}>
-            <View style={styles.textViewport}>
-              {shouldMeasureContent && (
-                <FontFallbackText
-                  aria-hidden
-                  pointerEvents="none"
-                  onTextLayout={handleMeasureTextLayout}
-                  style={[
-                    styles.contentText,
-                    contentFontStyle,
-                    styles.measureText,
-                  ]}
-                >
-                  {content}
-                </FontFallbackText>
-              )}
-              {hasContent && (
+          {hasContent && (
+            <View style={styles.textContainer}>
+              <View style={styles.textViewport}>
+                {shouldMeasureContent && (
+                  <FontFallbackText
+                    aria-hidden
+                    pointerEvents="none"
+                    onTextLayout={handleMeasureTextLayout}
+                    style={[
+                      styles.contentText,
+                      contentFontStyle,
+                      styles.measureText,
+                    ]}
+                  >
+                    {content}
+                  </FontFallbackText>
+                )}
                 <FontFallbackText
                   numberOfLines={textNumberOfLines}
                   ellipsizeMode="tail"
@@ -206,9 +206,9 @@ const PostCard = ({
                 >
                   {displayContent}
                 </FontFallbackText>
-              )}
+              </View>
             </View>
-          </View>
+          )}
 
           {hasImages && (
             <View style={styles.imageContainer}>
@@ -258,7 +258,13 @@ const styles = StyleSheet.create({
     flexShrink: 0,
 
     flexDirection: 'column',
-    alignItems: 'center',
+    alignItems: 'stretch',
+
+    // 카드 여백은 카드가 갖는다: 위아래 XXL(위 카드 · 디바이더와 떨어져 보이게), 좌우 L.
+    // 줄(프로필 · 본문 · 이미지 · 음악 · 버튼) 사이는 모두 M
+    paddingVertical: padding.XXL,
+    paddingHorizontal: padding.L,
+    gap: gap.M,
 
     borderRadius: radius.M,
     overflow: 'hidden',
@@ -266,16 +272,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgSurface,
   },
 
-  // 프로필 줄: 왼쪽 프로필, 오른쪽 작성 시간 + 케밥 버튼.
-  // 카드 안쪽 여백은 모두 L 로 맞추고, 위 카드 · 디바이더와 떨어져 보이도록 맨 위만 XXL
+  // 프로필 줄: 왼쪽 프로필, 오른쪽 작성 시간 + 케밥 버튼. 둘 다 줄 아래쪽에 맞춘다
   profileRow: {
     width: '100%',
     alignSelf: 'stretch',
-    paddingTop: padding.XXL,
-    paddingHorizontal: padding.L,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-end',
   },
 
   profileArea: {
@@ -298,18 +301,19 @@ const styles = StyleSheet.create({
     color: colors.fgNeutralQuaternary,
   },
 
+  // 날짜는 프로필 줄에 있으므로 버튼만 오른쪽에 붙인다. 여백은 카드가 갖는다.
+  // ActionBar 기본 여백을 하나씩 덮어쓴다 (RN 은 padding 묶음보다 개별 값을 먼저 쓴다)
   actionBar: {
-    paddingVertical: padding.L,
-    paddingLeft: padding.L,
-    paddingRight: padding.L,
+    paddingVertical: 0,
+    paddingLeft: 0,
+    paddingRight: 0,
+    backgroundColor: 'transparent',
   },
 
-  // 본문 아래 음악 카드를 회색 면으로 감싸 본문 · 버튼 줄과 구분한다. 카드 좌우 안쪽 여백(L)에 맞춰 들여 둔다
+  // 본문 아래 음악 카드를 색 면으로 감싸 본문 · 버튼 줄과 구분한다
   musicCard: {
     width: 'auto',
     alignSelf: 'stretch',
-    marginTop: gap.M,
-    marginHorizontal: padding.L,
     borderRadius: radius.M,
     overflow: 'hidden',
   },
@@ -331,11 +335,13 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
 
+  // 본문 · 이미지 사이도 카드의 줄 간격(M)과 같게 둔다
   contentArea: {
     width: '100%',
     minWidth: 0,
     maxWidth: '100%',
     alignSelf: 'stretch',
+    gap: gap.M,
   },
 
   textContainer: {
@@ -343,9 +349,6 @@ const styles = StyleSheet.create({
     minWidth: 0,
     maxWidth: '100%',
     alignSelf: 'stretch',
-
-    paddingVertical: padding.L,
-    paddingHorizontal: padding.L,
 
     flexDirection: 'row',
     justifyContent: 'center',
@@ -387,9 +390,6 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     alignSelf: 'stretch',
 
-    paddingVertical: padding.L,
-    paddingHorizontal: padding.L,
-
     flexDirection: 'row',
     alignItems: 'flex-start',
 
@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
 const SKELETON_COVER_SIZE = 72;
 
 /**
- * 이 카드를 불러오는 동안 같은 자리에 두는 스켈레톤. 프로필 줄 · 음악 줄 · 본문을 같은 위치에 둔다 (팔로우 버튼 · 아래 버튼 줄은 그리지 않는다).
+ * 이 카드를 불러오는 동안 같은 자리에 두는 스켈레톤. 프로필 줄 · 본문 · 음악 줄을 같은 순서로 둔다 (케밥 · 아래 버튼 줄은 그리지 않는다).
  * 빛이 지나가는 박자는 바깥 Skeleton.Group 이 맞춘다.
  *
  * @param {number} height 카드 높이 (useFeedListLayout 의 skeletonHeight)
@@ -421,6 +421,10 @@ const PostCardSkeleton = memo(({ height }) => (
       <Skeleton width={80} height={24} />
     </View>
 
+    <View style={skeletonStyles.body}>
+      <Skeleton.Text lines={3} lineHeight={16} />
+    </View>
+
     <View style={skeletonStyles.music}>
       <Skeleton width={SKELETON_COVER_SIZE} height={SKELETON_COVER_SIZE} />
       <View style={skeletonStyles.musicText}>
@@ -428,18 +432,18 @@ const PostCardSkeleton = memo(({ height }) => (
         <Skeleton width="40%" height={14} />
       </View>
     </View>
-
-    <View style={skeletonStyles.body}>
-      <Skeleton.Text lines={3} lineHeight={16} />
-    </View>
   </View>
 ));
 
 PostCardSkeleton.displayName = 'PostCard.Skeleton';
 
 const skeletonStyles = StyleSheet.create({
+  // 실제 카드와 같은 여백 · 줄 간격
   card: {
     width: '100%',
+    paddingVertical: padding.XXL,
+    paddingHorizontal: padding.L,
+    gap: gap.M,
     borderRadius: radius.M,
     overflow: 'hidden',
     backgroundColor: colors.bgSurface,
@@ -448,14 +452,11 @@ const skeletonStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: gap.M,
-    paddingTop: padding.XXL,
-    paddingHorizontal: padding.L,
   },
   music: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: gap.M,
-    marginTop: gap.M,
     paddingVertical: padding.L,
     paddingHorizontal: padding.L,
   },
@@ -465,8 +466,6 @@ const skeletonStyles = StyleSheet.create({
   },
   body: {
     flex: 1,
-    paddingVertical: padding.L,
-    paddingHorizontal: padding.L,
   },
 });
 
