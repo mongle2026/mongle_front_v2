@@ -37,7 +37,7 @@ const REVIEW_LOGIN_TAP_WINDOW_MS = 3000;
 const LOGO_WIDTH = 104;
 const LOGO_HEIGHT = (LOGO_WIDTH * 50) / 120;
 
-// 카카오 · Apple 버튼 높이를 맞춘다. 모서리는 둘 다 radius.XL (카카오 가이드 12)
+// 카카오 · Apple 버튼 높이를 맞춘다. 모서리는 둘 다 radius.L (카카오 가이드 12)
 const SOCIAL_BUTTON_HEIGHT = 54;
 
 const KAKAO_SYMBOL_SIZE = 18;
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: padding.L,
     borderWidth: 1,
     borderColor: colors.strokeNeutralSecondary,
-    borderRadius: radius.XL,
+    borderRadius: radius.L,
     color: colors.fgNeutralPrimary,
   },
 
@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
     height: 48,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: radius.XL,
+    borderRadius: radius.L,
     backgroundColor: colors.fgNeutralPrimary,
   },
 
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: APPLE_BORDER_WIDTH,
     borderColor: '#BFBFBF',
-    borderRadius: radius.XL,
+    borderRadius: radius.L,
     backgroundColor: '#FFFFFF',
     // 로고 파일의 흰 배경이 모서리 테두리를 덮지 않게 자른다
     overflow: 'hidden',
@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: radius.XL,
+    borderRadius: radius.L,
     backgroundColor: '#FEE500',
   },
 

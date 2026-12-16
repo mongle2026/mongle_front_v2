@@ -19,7 +19,7 @@ const PROFILE_IMG_RADIUS = {
   M: radius.S,
   // 짧은 변 40이라 기준대로면 M이지만, ListRow 배경(XL) 안에서 덜 둥글게 보이도록 S
   L: radius.S,
-  XXL: radius.XL,
+  XXL: radius.L,
 };
 
 const ProfileImg = ({

@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     gap: gap.L,
-    borderRadius: radius.XL,
+    borderRadius: radius.L,
     backgroundColor: colors.bgSurface,
   },
   illustrationContainer: {

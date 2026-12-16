@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'center',
-    // 선택 시 그려지는 둥근 테두리(radius.XL) 안쪽에 우표가 들어오도록 여백을 둔다
+    // 선택 시 그려지는 둥근 테두리(radius.L) 안쪽에 우표가 들어오도록 여백을 둔다
     padding: STAMP_INSET,
   },
   itemActive: {
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    borderRadius: radius.XL,
+    borderRadius: radius.L,
     borderWidth: 1.6,
     borderColor: colors.strokeNeutralTertiary,
   },

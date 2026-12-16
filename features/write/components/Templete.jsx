@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     gap: padding.S,
     paddingVertical: padding.M, 
     paddingHorizontal: padding.L, 
-    borderRadius: radius.XL,
+    borderRadius: radius.L,
     borderWidth: 1.6,
     borderColor: 'transparent', 
     backgroundColor: colors.bgSurface, 
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
   },
   slot: {
     height: PREVIEW_HEIGHT,
-    borderRadius: radius.XL, 
+    borderRadius: radius.L, 
     backgroundColor: colors.strokeNeutralTertiary, // 이미지 로딩 전 lightgray 대체
     overflow: 'hidden',
   },

@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   },
 
   specimen: {
-    borderRadius: radius.XL,
+    borderRadius: radius.L,
     borderWidth: 1,
     borderColor: colors.strokeNeutralQuaternary,
     backgroundColor: colors.bgSurface,

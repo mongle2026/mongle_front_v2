@@ -80,7 +80,7 @@ const SIZE_STYLES = {
   [XL]: {
     minHeight: 52,
     paddingHorizontal: padding.XXL,
-    borderRadius: radius.XL,
+    borderRadius: radius.L,
   },
 };
 
@@ -109,7 +109,7 @@ const ICON_SIZE_STYLES = {
   [S]: { box: 28, iconSize: 20, borderRadius: radius.S, hitSlop: 8 },
   [M]: { box: 36, iconSize: 24, borderRadius: radius.S, hitSlop: 4 },
   [L]: { box: 44, iconSize: 28, borderRadius: radius.M, hitSlop: 0 },
-  [XL]: { box: 52, iconSize: 32, borderRadius: radius.XL, hitSlop: 0 },
+  [XL]: { box: 52, iconSize: 32, borderRadius: radius.L, hitSlop: 0 },
 };
 
 /**

@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   shadowContainer: {
     alignSelf: 'flex-start',
     transformOrigin: MENU_TRANSFORM_ORIGIN,
-    borderRadius: radius.XL,
+    borderRadius: radius.L,
     ...shadow.middleDown,
   },
   container: {
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'flex-start',
     gap: gap.XS,
-    borderRadius: radius.XL,
+    borderRadius: radius.L,
     backgroundColor: colors.bgBase,
     overflow: 'hidden',
   },

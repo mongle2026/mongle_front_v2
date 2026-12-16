@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     paddingTop: padding.M,
     paddingBottom: padding.XXL,
     flexDirection: 'column',
-    borderRadius: radius.XL,
+    borderRadius: radius.L,
   },
 
   // 실패 화면을 헤더 아래 남은 높이 가운데에 둔다
