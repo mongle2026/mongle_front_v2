@@ -18,6 +18,7 @@ import { getApiErrorMessage } from '../../shared/api/client';
 import useKakaoLogin from './hooks/useKakaoLogin';
 import useAppleLogin from './hooks/useAppleLogin';
 import useReviewLogin from './hooks/useReviewLogin';
+import useReviewLoginEnabled from './hooks/useReviewLoginEnabled';
 import { shouldAskNotificationPermission } from '../notification/push/registerPushToken';
 
 import { colors } from '../../shared/styles/color';
@@ -31,8 +32,6 @@ const ACCOUNT_BANNED_ERROR_CODE = 'ACCOUNT_BANNED';
 // 심사 제출 때 App Review 메모 · Play Console 앱 액세스에 여는 방법과 아이디/비밀번호를 적는다
 const REVIEW_LOGIN_TAP_COUNT = 7;
 const REVIEW_LOGIN_TAP_WINDOW_MS = 3000;
-// TODO(심사 로그인): App Store Connect 의 App Review Information, Play Console 의 앱 액세스에
-//   '로그인 화면 로고를 3초 안에 7번 누르기' 와 아이디/비밀번호 적기
 
 // 로고 모션은 원본(120 × 50)을 비율대로 줄여서 보여 준다
 const LOGO_WIDTH = 104;
@@ -71,6 +70,9 @@ const WelcomeScreen = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { showToast } = useGlobalOverlay();
+
+  // 앱 심사용 로그인 가능 여부
+  const isReviewLoginEnabled = useReviewLoginEnabled();
 
   // 온보딩의 로그인하기로 들어왔는지. 가입 완료 화면까지 넘겨서 가입 완료 Toast 를 띄울지 정한다
   const { isFromOnboarding = false } = useRoute().params ?? {};
@@ -149,6 +151,8 @@ const WelcomeScreen = () => {
   const [reviewPassword, setReviewPassword] = useState('');
 
   const handleLogoPress = () => {
+    if (!isReviewLoginEnabled || isReviewFormVisible) return;
+
     if (isReviewFormVisible) return;
 
     const now = Date.now();
@@ -206,7 +210,7 @@ const WelcomeScreen = () => {
         </Pressable>
         <Text style={styles.tagline}>당신의 추억이 음악으로 남는 곳</Text>
 
-        {/* TODO(심사 로그인): 작은 화면에서 키보드가 입력창을 가리는지 확인하고, 가리면 KeyboardAvoidingView 로 감싸기 */}
+        {/* 심사 로그인 */}
         {isReviewFormVisible && (
           <View style={styles.reviewForm}>
             <TextInput
