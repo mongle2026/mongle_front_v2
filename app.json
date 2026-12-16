@@ -22,7 +22,11 @@
         "foregroundImage": "./assets/logo/android_icon_foreground.png",
         "monochromeImage": "./assets/logo/android_icon_monochrome.png",
         "backgroundColor": "#FFFFFF"
-      }
+      },
+      "googleServicesFile": "./google-services.json",
+      "permissions": [
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ]
     },
     "plugins": [
       [
@@ -79,6 +83,12 @@
         "projectId": "9e37a753-32b7-4ca4-a598-eecbabaed0c9"
       }
     },
-    "owner": "enokimushroom"
+    "owner": "enokimushroom",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/9e37a753-32b7-4ca4-a598-eecbabaed0c9"
+    }
   }
 }
