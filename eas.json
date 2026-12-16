@@ -11,15 +11,18 @@
       "env": {
         "APP_VARIANT": "development"
       },
-      "node": "24.22.1"
+      "node": "24.22.1",
+      "channel": "development"
     },
     "preview": {
       "distribution": "internal",
-      "node": "24.22.1"
+      "node": "24.22.1",
+      "channel": "preview"
     },
     "production": {
       "autoIncrement": true,
-      "node": "24.22.1"
+      "node": "24.22.1",
+      "channel": "production"
     }
   },
   "submit": {
